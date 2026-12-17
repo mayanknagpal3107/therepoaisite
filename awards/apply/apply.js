@@ -155,9 +155,10 @@ const pickedChip = () => {
 };
 
 /* ---------- 0. signed out: the shared Repo login ---------- */
+const siteNav = () => window.RepoNav ? RepoNav.html({ current: 'awards', modeAttrs: 'data-rn-self' }) : bareTop();
 function renderStart() {
   A.className = 'ap ap-start';
-  A.innerHTML = bareTop() + `<main class="start">
+  A.innerHTML = siteNav() + `<main class="start">
     <section class="s-l">
       <p class="eyebrow"><b>The Repo Awards 2027</b> · Apply</p>
       ${pickedChip()}
@@ -507,7 +508,7 @@ function renderDone() {
   const first = (RP.val('person.name') || '').split(' ')[0];
   const sm = RP.missing('summit'), sb = RP.missing('secondBrain'), sa = RP.missing('summitApp');
   const ready = (ids, n) => `${n - ids.length} of ${n} details ready`;
-  A.innerHTML = bareTop() + `<main class="fin">
+  A.innerHTML = siteNav() + `<main class="fin">
     <div class="seal" aria-hidden="true">${S.cats.map(sl => glyph(sl, award(sl).family)).join('')}</div>
     <p class="eyebrow"><b>Application received</b> · ${esc(S.ref)}</p>
     <h1>Thank you, ${esc(first)}.<span>The jury will read your work.</span></h1>
