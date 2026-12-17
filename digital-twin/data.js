@@ -12,13 +12,13 @@
    ===================================================================== */
 window.TWIN = (() => {
 const GROUPS = [
-  { id: 'global', name: 'Global names' },
-  { id: 'saas', name: 'Global SaaS from India' },
-  { id: 'us', name: 'Indian-origin, built in the US' },
   { id: 'india', name: 'India-first builders' },
   { id: 'inv', name: 'Investors' },
+  { id: 'saas', name: 'Global SaaS from India' },
+  { id: 'us', name: 'Indian-origin, built in the US' },
   { id: 'eco', name: 'Ecosystem builders' },
-  { id: 'edu', name: 'Tech voices and educators' }
+  { id: 'edu', name: 'Tech voices and educators' },
+  { id: 'global', name: 'Global names' }
 ];
 const TOPICS = [
   { id: 'all', name: 'All' },
@@ -134,12 +134,6 @@ const P = [
   pv: [['saas', 'We built VWO from Delhi for customers across the world without raising venture money. Profit gave us the right to be patient.', 'Profit gave us the right to be patient'],
        ['mind', 'Follow your curiosity. Work you find intrinsically interesting is the only kind you will keep doing long enough to get great at.', 'Follow your curiosity']],
   kb: [] },
-{ id: 'suresh-sambandam', n: 'Suresh Sambandam', g: 'saas', role: 'Founder and CEO, Kissflow', sec: 'SaaS, low-code', cov: 'Rich', st: ['—', '11.1K', '186,119', '18', '17 (10)'], x: 'sureshsambandam',
-  th: 'Indian SaaS can win globally from day one with product-led growth and frugal teams.',
-  a: ['Founded OrangeScape and Kissflow', 'Built a bootstrapped global low-code platform from Chennai', 'Vocal voice for Indian product companies'],
-  ab: ['Product-led growth', 'Building from Chennai', 'Low-code'],
-  pv: [['saas', 'You can sell globally from Chennai without a big sales team if the product sells itself. Make the trial do the work.', 'Make the trial do the work']],
-  kb: [] },
 { id: 'prukalpa-sankar', n: 'Prukalpa Sankar', g: 'saas', role: 'Co-founder, Atlan', sec: 'Data, SaaS', cov: 'Rich', st: ['Site, uncounted', '8,673', '64,475', '27', 'Not sampled cleanly'], x: 'prukalpa',
   th: 'Data teams need collaboration, not more tools. Build for the humans of data.',
   a: ['Co-founded SocialCops', 'Co-founded Atlan, a global data catalogue company', 'Built Atlan from an internal tool into a product'],
@@ -202,11 +196,6 @@ const P = [
   a: ['Co-founded BrowserStack', 'Leads engineering for a global developer platform'],
   ab: ['Engineering culture', 'Scaling infrastructure'],
   pv: [['hire', 'Reliability is a feature developers notice first. We hired for engineers who obsess about uptime.', 'Reliability is a feature']], kb: [] },
-{ id: 'varun-banka', n: 'Varun Banka', g: 'saas', role: 'Founder (profile to be enriched)', sec: 'SaaS', cov: 'Thin', st: ['—', '—', '9,890', '0', '0'],
-  th: 'Thin public footprint. This twin needs the founder to add knowledge before it can answer well.',
-  a: ['Profile to be enriched from LinkedIn and the founder\'s own notes'],
-  ab: ['Ask about his company'],
-  pv: [], kb: [] },
 
 /* ---------------- Indian-origin, built in the US ---------------- */
 { id: 'naval-ravikant', n: 'Naval Ravikant', g: 'us', role: 'Co-founder, AngelList', sec: 'Venture, philosophy', cov: 'Rich', st: ['240', '27.2K', '—', '33', '17 (11), own channel 1.09M'], w: 'Naval Ravikant', x: 'naval',
@@ -253,6 +242,13 @@ const P = [
   pv: [['scale', 'We sold AppDynamics days before the IPO. Know what outcome you are optimising for before the decision arrives.', 'Know what outcome you are optimising for']], kb: [] },
 
 /* ---------------- India-first builders ---------------- */
+{ id: 'anand-mahindra', n: 'Anand Mahindra', g: 'india', role: 'Chairman, Mahindra Group', sec: 'Conglomerate, manufacturing', cov: 'Rich', st: ['—', '—', '—', '—', '—'], w: 'Anand Mahindra', x: 'anandmahindra',
+  th: 'Rise: accept no limits, drive positive change and think alternatively. Indian companies can be global and purpose-led at the same time.',
+  a: ['Grew the Mahindra Group into a global conglomerate', 'Champions Indian manufacturing, EVs and young innovators in public', 'Co-founded the Kotak Mahindra partnership and backs many Indian ventures'],
+  ab: ['Building for the long term', 'Spotting grassroots innovation', 'Leading a family business'],
+  pv: [['bharat', 'Some of the best innovation in India comes from people with no resources at all. Look for jugaad and back it.', 'Look for jugaad and back it'],
+       ['scale', 'A company that lasts eighty years has to keep reinventing what it makes while keeping what it stands for.', 'keep reinventing what it makes']],
+  kb: [] },
 { id: 'nithin-kamath', n: 'Nithin Kamath', g: 'india', role: 'Founder and CEO, Zerodha', sec: 'Fintech, broking', cov: 'Rich', st: ['Blog, uncounted', '3,469', '1,864,986', '72', '20 (18)'], w: 'Nithin Kamath', x: 'Nithin0dha',
   th: 'Build for the long term without external capital. Don\'t sell to customers, educate them.',
   a: ['Founded Zerodha, India\'s largest stock broker by active clients', 'Built Zerodha bootstrapped and profitable', 'Started Rainmatter to back climate and fintech startups'],
@@ -426,6 +422,26 @@ const P = [
        ['join circle apply member', 'Membership is shortlist-only: the outer circle is the awards and summit shortlist, the inner circle is winners and people the jury refers.', 'Repo circles']] }
 ];
 
+/* Impact line shown next to each name, and the default order (Indian names first, by impact). */
+const IMPACT = {
+  'nandan-nilekani': 'Built Aadhaar and India Stack for 1.3B people', 'anand-mahindra': 'Leads a global Indian conglomerate', 'nithin-kamath': 'Built India\'s largest broker with no outside capital',
+  'kunal-shah': 'Built FreeCharge and CRED', 'deepinder-goyal': 'Took Zomato public, built Blinkit', 'sridhar-vembu': 'Bootstrapped Zoho into a global SaaS', 'girish-mathrubootham': 'First Indian SaaS on Nasdaq',
+  'falguni-nayar': 'Took Nykaa public, started at 50', 'harshil-mathur': 'Built Razorpay, payments for India', 'sanjeev-bikhchandani': 'Built Naukri, early Zomato backer', 'aravind-srinivas': 'Built Perplexity, AI answer engine',
+  'vinod-khosla': 'Co-founded Sun, Khosla Ventures', 'rajan-anandan': 'Runs Peak XV\'s Surge, ex-Google India', 'vani-kola': 'Founded Kalaari, backed early India tech', 'mohandas-pai': 'Ex-Infosys CFO, startup policy voice',
+  'naval-ravikant': 'Founded AngelList, angel to a generation', 'tarun-mehta': 'Built Ather, Indian EVs', 'pramod-varma': 'Chief architect of Aadhaar and UPI', 'abhinav-asthana': 'Built Postman for 30M+ developers',
+  'pawan-kumar-chandana': 'Launched India\'s first private rocket', 'jay-chaudhry': 'Built Zscaler from a Himachal village', 'dheeraj-pandey': 'Took Nutanix public', 'jyoti-bansal': 'Built AppDynamics and Harness', 'arvind-jain': 'Built Glean, co-founded Rubrik',
+  'kunal-bahl': 'Built Snapdeal, Titan Capital', 'karthik-reddy': 'Co-founded Blume Ventures', 'sajith-pai': 'Co-wrote the Indus Valley Report', 'avnish-bajaj': 'Founded Matrix India (Z47)', 'nikhil-kamath': 'Co-built Zerodha, WTF podcast',
+  'paras-chopra': 'Bootstrapped VWO to global SaaS', 'prukalpa-sankar': 'Built Atlan, global data SaaS', 'krish-subramanian': 'Built Chargebee from Chennai', 'tanmai-gopal': 'Built Hasura on open source', 'sudheer-koneru': 'Built Zenoti, vertical SaaS unicorn', 'khadim-batti': 'Built Whatfix, global digital adoption',
+  'ritesh-arora': 'Bootstrapped BrowserStack to global scale', 'baskar-subramanian': 'Built Amagi, cloud TV', 'raviteja-dodda': 'Built MoEngage', 'nakul-aggarwal': 'Co-built BrowserStack engineering',
+  'sharad-sharma': 'Co-founded iSPIRT, product nation', 'avinash-raghava': 'Built SaaSBOOMi founder community', 'kiran-jonnalagadda': 'Co-founded Hasgeek', 'haresh-chawla': 'Ex-CEO Network18, True North', 'kailash-nadh': 'Runs Zerodha tech, open source',
+  'sanjay-swamy': 'Prime Venture Partners, India Stack fintech', 'ritesh-banglani': 'Co-founded Stellaris', 'shekhar-kirani': 'Accel partner for Indian SaaS', 'manav-garg': 'Built Eka, co-founded Together Fund', 'rohit-bansal': 'Co-built Snapdeal, Titan Capital', 'prashanth-prakash': 'Accel partner, startup policy', 'dev-khare': 'Lightspeed India partner', 'shailendra-singh': 'Peak XV MD, started Surge', 'anand-daniel': 'Accel partner',
+  'raj-shamani': 'Figuring Out, 23M+ subscribers', 'ankur-warikoo': 'Author of Do Epic Shit, 7M+ subscribers', 'shradha-sharma': 'Founded YourStory', 'varun-mayya': 'AI creator-founder, 1M+ subscribers', 'harkirat-singh': 'Teaches 600K+ developers', 'shantanu-deshpande': 'Built Bombay Shaving Company', 'amit-varma': 'The Seen and the Unseen', 'siddhartha-ahluwalia': 'The Neon Show, Neon Fund',
+  'sam-altman': 'Leads OpenAI, ex-YC president', 'paul-graham': 'Co-founded Y Combinator', 'patrick-collison': 'Co-founded Stripe', 'steve-blank': 'Invented customer development', 'jason-fried': 'Built Basecamp, calm companies', 'dhh': 'Created Ruby on Rails', 'joel-spolsky': 'Built Stack Overflow and Trello',
+  'derek-sivers': 'Built CD Baby, gave it away', 'rob-walling': 'Built MicroConf and TinySeed', 'jason-cohen': 'Built WP Engine', 'patrick-mckenzie': 'Explains how money moves', 'mayank-nagpal': 'Building Repo'
+};
+const ORDER = Object.keys(IMPACT);
+P.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+P.forEach(p => p.im = IMPACT[p.id] || '');
 const ALL = P.map(p => ({ ...p, pv: (p.pv || []).map(([t, q, h]) => ({ t, q, h, by: p.id })) }));
 const byId = Object.fromEntries(ALL.map(p => [p.id, p]));
 
@@ -438,7 +454,7 @@ const QUICK = [
 const DEEP = [
   ['Founders who <mark class="hl">bootstrapped to scale</mark>, what would you do differently?', 'boot', ['sridhar-vembu', 'nithin-kamath', 'paras-chopra', 'ritesh-arora']],
   ['Why do people say my idea is interesting but never <mark class="hl">pull out a credit card</mark>?', 'pmf', ['steve-blank', 'paul-graham', 'kunal-shah']],
-  ['How do I sell to <mark class="hl">US customers from Bengaluru</mark> without a sales team?', 'saas', ['suresh-sambandam', 'tanmai-gopal', 'girish-mathrubootham', 'shekhar-kirani']],
+  ['How do I sell to <mark class="hl">US customers from Bengaluru</mark> without a sales team?', 'saas', ['abhinav-asthana', 'tanmai-gopal', 'girish-mathrubootham', 'shekhar-kirani']],
   ['When should I <mark class="hl">raise prices</mark>, and how do I tell customers?', 'price', ['patrick-mckenzie', 'jason-cohen', 'rob-walling']],
   ['What do seed investors in India <mark class="hl">actually look for</mark>?', 'raise', ['karthik-reddy', 'ritesh-banglani', 'anand-daniel', 'avnish-bajaj']],
   ['How do I build on <mark class="hl">UPI and India Stack</mark>?', 'bharat', ['nandan-nilekani', 'pramod-varma', 'sanjay-swamy', 'harshil-mathur']],

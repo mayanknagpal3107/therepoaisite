@@ -43,7 +43,7 @@ function profile() {
     <button class="icon-btn share" id="shr" aria-label="Share">${ic('share')}</button>
     <div class="row1">${av(p, 104)}<div><h1>${esc(p.n)} ${vf}</h1><div class="role">${esc(p.role)}</div><div class="mono" style="margin-top:4px">${esc(p.sec)} \u00b7 ${esc(groupName(p.g))}</div></div></div>
     <p class="bio">${esc(p.th)}</p>
-    <div class="badges"><span class="tag grad">${ic('spark')}Digital twin \u00b7 demo</span>${covTag(p.cov)}<span class="tag">Mind score ${mind}</span>${p.owner ? '<span class="tag blue">Claimed</span>' : '<span class="tag">Not yet claimed</span>'}</div>
+    <div class="badges"><span class="tag amber">${ic('trophy')}${esc(p.im)}</span><span class="tag grad">${ic('spark')}Digital twin \u00b7 demo</span>${covTag(p.cov)}<span class="tag">Mind score ${mind}</span>${p.owner ? '<span class="tag blue">Claimed</span>' : '<span class="tag">Not yet claimed</span>'}</div>
     <div class="stats">${st.map(([k, v]) => `<div><b>${esc(v)}</b><small>${k}</small></div>`).join('')}</div>
     <button class="tailor" id="tailor"><span class="stack">${av({ id: 'u1', n: 'You' }, 24)}${av(p, 24)}</span><span class="t"><b>Tailor ${esc(first)}\u2019s twin to you</b><small>3 quick questions \u00b7 about 30 sec</small></span>${ic('arrow')}</button>
   </section>

@@ -60,7 +60,7 @@ function draw() {
   </div>
   <div class="card" style="overflow-x:auto;margin-top:10px"><table class="tbl" style="min-width:900px"><thead><tr><th style="width:36px"><input type="checkbox" id="all" aria-label="Select all"></th><th>Name</th><th>Group</th><th>Present</th><th>Coverage</th><th>Status</th><th></th></tr></thead><tbody>
   ${list.map(p => { const s = status(p), inv = S.invites[p.id]; return `<tr><td><input type="checkbox" data-sel="${p.id}" ${sel.has(p.id) ? 'checked' : ''} aria-label="Select ${esc(p.n)}"></td>
-    <td><a class="nm" href="${BASE}profile/?u=${p.id}" style="text-decoration:none">${av(p, 34)}<span><b style="font-weight:500">${esc(p.n)}</b><br><small class="muted">${esc(p.sec)}</small></span></a></td>
+    <td><a class="nm" href="${BASE}profile/?u=${p.id}" style="text-decoration:none">${av(p, 34)}<span><b style="font-weight:500">${esc(p.n)}</b><br><small class="muted">${esc(p.im)}</small></span></a></td>
     <td class="muted">${esc(groupName(p.g))}</td><td>${esc(p.role)}</td><td>${covTag(p.cov)}</td>
     <td style="white-space:nowrap"><span class="status-dot ${s}"></span>${LBL[s]}${inv ? `<br><small class="muted">${esc(inv.via)} \u00b7 ${fmtAgo(inv.at)} ago</small>` : ''}</td>
     <td style="white-space:nowrap;text-align:right">${s === 'draft' ? `<button class="btn dark sm" data-inv="${p.id}">Invite</button>` : `<button class="btn soft sm" data-inv="${p.id}">Resend</button> <a class="btn ghost sm" href="${link(p)}">Open as them</a>`}</td></tr>`; }).join('')}
