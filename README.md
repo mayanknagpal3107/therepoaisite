@@ -7,6 +7,7 @@ Static site for Repo, deployed on Vercel. No build step: Vercel serves the files
 | Path | What it is |
 | --- | --- |
 | `/` | Landing page: the Repo thesis, "Built by founders", the Summit and the Awards, the platform apps, the letter. Logos live in `/kit/logo/` (repo, summit, awards SVG). |
+| `/summit/`, `/awards/` | Event pages in the landing page's style. Shared `kit/event.css` and `kit/event.js`; colours set by `body.ev-summit` / `body.ev-awards`. Apply and Nominate are placeholders. |
 | `/directory/` | Every page on the site (the old homepage index). Linked from the landing footer. |
 | `/second-brain/` | Second Brain prototype (old `/digital-twin` and `/digital-brain` redirect here): discover feed, people, profile and chat, `/admin/` invites, `/studio/` owner verify-and-tune |
 | `/wisdom-circle/` | Wisdom Circle (also `/boardroom`, `/council`): councils of Second Brain people in believer, bootstrapped, funded, investor, founder and expert seats debate a decision and give a scored verdict. `/wisdom-circle/admin/` creates councils (saved in the browser for now). Runs on `api/council.js`, which needs `ANTHROPIC_API_KEY` in Vercel. |

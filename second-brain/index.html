@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/kit/tokens.css">
 <link rel="stylesheet" href="/second-brain/brain.css">
 <script>(()=>{const s=localStorage.getItem('repo-theme');document.documentElement.dataset.theme=s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+<link rel="icon" href="/kit/logo/repo.svg" type="image/svg+xml">
 </head>
 <body>
 <div id="hdr"></div>
@@ -130,7 +131,7 @@ function home() {
 }
 function twinCard(p) { return `<div class="tw">${av(p, 78)}<h4>${esc(p.n)} ${vf}</h4><p>${esc(p.role)}</p><div class="impact">${ic('trophy')}${esc(p.im)}</div><a class="btn soft block" href="${BASE}profile/?u=${p.id}">Open second brain</a></div>`; }
 function footer() {
-  return `<footer class="foot"><div><a class="logo" href="${BASE}"><span class="dot"></span>Repo<small>Second Brain</small></a><p style="max-width:44ch;margin-top:12px">Prototype. Every second brain here is an illustrative demo built from public talks and writing. None of these people has joined or endorsed Repo.</p></div>
+  return `<footer class="foot"><div><a class="logo" href="${BASE}"><img class="repo-mark" src="/kit/logo/repo.svg" alt="">Repo<small>Second Brain</small></a><p style="max-width:44ch;margin-top:12px">Prototype. Every second brain here is an illustrative demo built from public talks and writing. None of these people has joined or endorsed Repo.</p></div>
   <div class="cols"><a href="${BASE}">Discover</a><a href="#people">People</a><a href="${BASE}studio/">Build your second brain</a><a href="${BASE}admin/">Admin portal</a><a href="/work/">Repo working files</a><a href="#" data-act="signup">Sign up</a></div></footer>`;
 }
 

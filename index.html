@@ -396,7 +396,7 @@ img { display: block; max-width: 100%; }
   <!-- 7 · the close -->
   <section id="close" aria-label="From India's best to the world's best">
     <canvas class="k-orb" data-orb data-mood="idle" data-n="600" aria-hidden="true"></canvas>
-    <p class="say" id="say">From India's best to the world's best. Learn more about <a class="s" href="#summit">the Summit</a> and <a class="a" href="#awards">Awards</a>.</p>
+    <p class="say" id="say">From India's best to the world's best. Learn more about <a class="s" href="/summit/">the Summit</a> and <a class="a" href="/awards/">Awards</a>.</p>
     <div class="apps-row"><a href="/second-brain/">Second Brain</a><a href="/wisdom-circle/">Wisdom Circle</a><a href="/skills/">Skills</a><a href="/account/">Your account</a></div>
     <footer class="foot">
       <img class="mark" src="/kit/logo/repo.svg" alt="">
@@ -549,10 +549,10 @@ const GO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const PAGE = {
   summit: { id: 'sT', name: 'The Repo Summit', logo: '/kit/logo/summit.svg', c: ['var(--summit-g)', 'var(--summit-d)', 'var(--summit-l)'], tag: '17 March 2027 · Bengaluru',
     copy: "A working day for founders in their first few years. Bring a problem you're stuck on and work through it with people who've solved it.",
-    b: ['What the day is.', 'Apply. Nominations close 8 February.'], more: 'The full programme for the day is coming soon.' },
+    b: ['What the day is.', 'Apply. Nominations close 8 February.'], more: '/summit/' },
   awards: { id: 'aT', name: 'The Repo Awards', logo: '/kit/logo/awards.svg', c: ['var(--awards-g)', 'var(--awards-d)', 'var(--awards-l)'], tag: 'Nominations close 8 February',
     copy: 'Recognising the decisions and craft behind great companies. An independent jury picks the winners and publishes the reason behind every award.',
-    b: ['How the awards work.', 'Apply. Nominations close 8 February.'], more: 'How the awards work, in full, is coming soon.' }
+    b: ['How the awards work.', 'Apply. Nominations close 8 February.'], more: '/awards/' }
 };
 $$('.evc').forEach(card => {
   const P = PAGE[card.dataset.page];
@@ -572,7 +572,7 @@ $$('.evc').forEach(card => {
       <button class="go sec" type="button" data-more>${P.b[0].replace(/\.$/, '')}</button>
       <button class="go pri" type="button" data-apply>Apply ${GO}</button>
     </div>`;
-  card.querySelectorAll('[data-more]').forEach(b => b.onclick = () => toast(P.more));
+  card.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { location.href = P.more; });
   card.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => {
     const ok = () => toast(`Thanks${Repo.user() ? ', ' + Repo.user().name.split(' ')[0] : ''}. The ${P.name.replace('The Repo ', '')} nomination form opens here soon.`);
     if (window.Repo) Repo.require(ok, { reason: `Sign in to apply to ${P.name}`, sub: 'One Repo account for the Summit, the Awards and the platform.' }); else ok();

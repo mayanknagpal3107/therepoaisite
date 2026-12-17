@@ -91,7 +91,7 @@ async function loadPhotos() {
 /* ---------- shell ---------- */
 function header(opts = {}) {
   return `<header class="top ${opts.line ? 'line' : ''}" id="top">
-    <a class="logo" href="${BASE}"><span class="dot"></span>Repo<small>Build \u00b7 Second brains</small></a>
+    <a class="logo" href="${BASE}"><img class="repo-mark" src="/kit/logo/repo.svg" alt="">Repo<small>Build \u00b7 Second brains</small></a>
     <div class="mid">${opts.mid || ''}</div>
     <div class="right">
       <button class="icon-btn mode" data-act="theme" aria-label="Switch light or dark">${ic('moon', 'moon')}${ic('sun', 'sun')}</button>

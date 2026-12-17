@@ -83,10 +83,11 @@ footer { padding: 18px max(16px, 3vw); font-family: var(--mono); font-size: 12px
 @media (max-width: 480px) { .apps, .circles { grid-template-columns: 1fr; } .app { min-height: 0; } .logo small { display: none; } }
 @media (prefers-reduced-motion: reduce) { body, .app, .sw:after { transition: none; } }
 </style>
+<link rel="icon" href="/kit/logo/repo.svg" type="image/svg+xml">
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="/"><i></i>Repo <small>Account</small></a>
+  <a class="logo" href="/"><img class="repo-mark" src="/kit/logo/repo.svg" alt="">Repo <small>Account</small></a>
   <span class="sp"></span>
   <span data-repo-shell></span>
 </header>

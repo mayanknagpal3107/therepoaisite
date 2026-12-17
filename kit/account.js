@@ -33,7 +33,8 @@ const APPS = [
   { id: 'brain', name: 'Second Brain', href: '/second-brain/', sub: 'Ask founders\u2019 second brains', icon: 'brain', group: 'Build' },
   { id: 'circle', name: 'Wisdom Circle', href: '/wisdom-circle/', sub: 'A council on one hard decision', icon: 'circle', group: 'Build' },
   { id: 'skills', name: 'Skills', href: '/skills/', sub: 'Founder skills and connectors', icon: 'skills', group: 'Build' },
-  { id: 'awards', name: 'Awards & Summit', href: '/#events', sub: 'Nominations close 8 February', icon: 'trophy', group: 'Belong' },
+  { id: 'awards', name: 'Awards', href: '/awards/', sub: 'Nominations close 8 February', icon: 'trophy', group: 'Belong' },
+  { id: 'summit', name: 'Summit', href: '/summit/', sub: '17 March 2027, Bengaluru', icon: 'users', group: 'Belong' },
   { id: 'community', name: 'Community', href: null, sub: 'Invite-only, coming soon', icon: 'users', soon: true, group: 'Belong' },
   { id: 'work', name: 'Working files', href: '/work/', sub: 'PRDs, deck and docs', icon: 'file' }
 ];
@@ -132,7 +133,9 @@ const css = `
 .ra-sheet{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--ra-bg);color:var(--ra-ink);border-radius:28px;padding:32px 28px 22px;box-shadow:var(--ra-sh);font-family:var(--font,'Google Sans',system-ui,sans-serif);animation:ra-in .25s cubic-bezier(.22,1,.36,1);-webkit-font-smoothing:antialiased}
 .ra-sheet .x{position:absolute;top:12px;right:12px}
 .ra-mark{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;justify-content:center}
-.ra-mark i{width:14px;height:14px;border-radius:50%;background:var(--ra-grad)}
+.ra-mark .repo-mark{width:26px}
+.repo-mark{width:24px;height:auto;aspect-ratio:1;display:inline-block;flex:none;vertical-align:middle;border-radius:3px}
+:root[data-theme=dark] .repo-mark{filter:invert(1)}
 .ra-sheet h3{font:400 28px/1.15 var(--font,'Google Sans',system-ui,sans-serif);letter-spacing:-.02em;text-align:center;margin:18px 0 8px}
 .ra-sheet h3 span{background:linear-gradient(90deg,#4285f4,#9b72cb,#d96570);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ra-sheet p.s{color:var(--ra-mute);text-align:center;margin:0 0 18px;font-size:15px;line-height:1.45}
@@ -256,7 +259,7 @@ function sheet(html) {
 function signIn(opt = {}) {
   if (U) { opt.then && opt.then(U); return; }
   const chips = APPS.filter(a => a.group).map(a => `<span class="${a.soon ? 'ra-soon' : ''}">${ic(a.icon)}${esc(a.name)}${a.soon ? ' \u00b7 soon' : ''}</span>`).join('');
-  const m = sheet(`<div class="ra-mark"><i></i>Repo</div>
+  const m = sheet(`<div class="ra-mark"><img class="repo-mark" src="/kit/logo/repo.svg" alt="">Repo</div>
     <h3>${opt.reason ? esc(opt.reason) : 'One account for <span>all of Repo</span>'}</h3>
     <p class="s">${esc(opt.sub || 'Sign in once. Your chats, councils, skills and saved work follow you across every Repo app.')}</p>
     <div class="ra-chips">${chips}</div>
@@ -269,7 +272,7 @@ function signIn(opt = {}) {
     <p class="ra-fine">Demo prototype. Nothing is sent anywhere; your account stays in this browser.</p>`);
   sheetDone = ok => { if (!ok && opt.cancel) opt.cancel(); };
   const step2 = (name, email, via) => {
-    m.innerHTML = `<div class="ra-mark"><i></i>Repo</div><h3>Tell us about you</h3><p class="s">Two taps. Every Repo app tailors itself to your stage.</p>
+    m.innerHTML = `<div class="ra-mark"><img class="repo-mark" src="/kit/logo/repo.svg" alt="">Repo</div><h3>Tell us about you</h3><p class="s">Two taps. Every Repo app tailors itself to your stage.</p>
       <div class="ra-f"><label for="ra-name">Your name</label><input id="ra-name" value="${esc(name)}" autocomplete="name"></div>
       <div class="ra-f"><label>I am a</label><div class="ra-pills" id="ra-role">${['Founder', 'Operator', 'Investor', 'Student', 'Other'].map((r, i) => `<button type="button" class="${i ? '' : 'on'}">${r}</button>`).join('')}</div></div>
       <div class="ra-f"><label>Stage</label><div class="ra-pills" id="ra-stage">${['Idea', 'Pre-seed', 'Seed', 'Series A+', 'Profitable'].map((r, i) => `<button type="button" class="${i === 1 ? 'on' : ''}">${r}</button>`).join('')}</div></div>
@@ -294,7 +297,7 @@ function signOut() { write(null); toast('Signed out of Repo'); }
 function requireAdmin(cb) {
   const go = () => {
     if (U && U.admin) { cb && cb(); return; }
-    const m = sheet(`<div class="ra-mark"><i></i>Repo</div><h3>Admin area</h3>
+    const m = sheet(`<div class="ra-mark"><img class="repo-mark" src="/kit/logo/repo.svg" alt="">Repo</div><h3>Admin area</h3>
       <p class="s">Only Repo staff can open this page. In the live product admin access is granted by Repo, not by the user.</p>
       <div class="ra-me" style="background:var(--ra-soft)">${avatar(U, 56)}<b style="font-size:17px">${esc(U.name)}</b><span>Not an admin yet</span></div>
       <button class="ra-go grad" id="ra-adm" style="margin-top:14px">Turn on admin access (demo)</button>
