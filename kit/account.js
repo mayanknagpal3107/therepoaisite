@@ -30,6 +30,7 @@
 if (window.Repo) return;
 const KEY = 'repo-account';
 /* The one demo person used across the prototype. The full profile (company, links, investments) lives in /kit/profile.js. */
+const GPT = '<svg class="gp" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>';
 const DEMO = { name: 'Aisha Naidu', email: 'aisha@bhashaos.com' };
 const root = document.documentElement;
 /* focus flows: Jury app, Second Brain owner, Community. They never show the wider platform. */
@@ -153,16 +154,12 @@ const css = `
 .ra-sheet h3{font:400 28px/1.15 var(--font,'Google Sans',system-ui,sans-serif);letter-spacing:-.02em;text-align:center;margin:18px 0 8px}
 .ra-sheet h3 span{background:linear-gradient(90deg,#4285f4,#9b72cb,#d96570);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ra-sheet p.s{color:var(--ra-mute);text-align:center;margin:0 0 18px;font-size:15px;line-height:1.45}
-.ra-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 20px}
-.ra-chips span{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:99px;background:var(--ra-soft);font-size:12.5px;color:var(--ra-ink)}
-.ra-chips span svg{width:14px;height:14px;color:#9b72cb}
-.ra-chips span.ra-soon{color:var(--ra-mute)}
 .ra-sso{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border-radius:999px;border:1px solid var(--ra-line);background:var(--ra-bg);color:var(--ra-ink);font:500 15px/1 var(--font,system-ui);cursor:pointer;margin-bottom:10px;transition:background .15s}
 .ra-sso:hover{background:var(--ra-soft)}
 .ra-sso svg{width:18px;height:18px}
 .ra-sso .li{width:20px;height:20px;border-radius:4px;background:#0a66c2;color:#fff;font:700 12px/20px system-ui;text-align:center}
-.ra-sso .gp{width:20px;height:20px;border-radius:50%;background:#10a37f;position:relative}.ra-sso .gp::after{content:'';position:absolute;inset:5px;border:2px solid #fff;border-radius:50%}
-.ra-prov{display:flex;align-items:center;gap:10px;font-size:14px;padding-bottom:14px;border-bottom:1px solid var(--ra-line)}.ra-prov em{margin-left:auto;font:400 11.5px var(--mono,monospace);color:var(--ra-mute);font-style:normal}.ra-prov .gp{width:20px;height:20px;border-radius:50%;background:#10a37f;position:relative}.ra-prov .gp::after{content:'';position:absolute;inset:5px;border:2px solid #fff;border-radius:50%}
+.ra-sso .gp,.ra-prov .gp{width:20px;height:20px;flex:none;color:var(--ra-ink)}
+.ra-prov{display:flex;align-items:center;gap:10px;padding-right:34px;font-size:14px;padding-bottom:14px;border-bottom:1px solid var(--ra-line)}.ra-prov em{margin-left:auto;font:400 11.5px var(--mono,monospace);color:var(--ra-mute);font-style:normal}
 .ra-who{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--ra-line);border-radius:18px}.ra-who b{display:block;font-weight:500}.ra-who small{color:var(--ra-mute);font-size:13px}
 .ra-gets{font-size:12.5px;color:var(--ra-mute);margin:16px 0 6px}.ra-get{display:flex;align-items:center;gap:10px;font-size:14px;padding:5px 0;animation:ra-in .3s calc(var(--i)*.25s) both}.ra-get svg{width:16px;height:16px;color:#188038}
 .ra-or{display:flex;align-items:center;gap:12px;color:var(--ra-mute);font-size:12.5px;margin:14px 0}
@@ -282,13 +279,11 @@ function sheet(html) {
 function signIn(opt = {}) {
   if (U) { opt.then && opt.then(U); return; }
   if (focus()) opt = { quick: true, ...opt };
-  const chips = focus() ? '' : APPS.filter(a => a.group).map(a => `<span class="${a.soon ? 'ra-soon' : ''}">${ic(a.icon)}${esc(a.name)}${a.soon ? ' \u00b7 soon' : ''}</span>`).join('');
   const m = sheet(`<div class="ra-mark"><img class="repo-mark" src="/kit/logo/repo.svg" alt="">Repo</div>
     <h3>${opt.reason ? esc(opt.reason) : focus() ? 'Sign in to <span>continue</span>' : 'One account for <span>all of Repo</span>'}</h3>
     <p class="s">${esc(opt.sub || (focus() ? 'Use the account your invite was sent to.' : '') || 'Sign in once. Your chats, councils, skills and saved work follow you across every Repo app.')}</p>
-    ${chips ? `<div class="ra-chips">${chips}</div>` : ''}
     <button class="ra-sso" data-sso="LinkedIn"><span class="li">in</span>Continue with LinkedIn</button>
-    <button class="ra-sso" data-sso="ChatGPT"><span class="gp" aria-hidden="true"></span>Continue with ChatGPT</button>
+    <button class="ra-sso" data-sso="ChatGPT">${GPT}Continue with ChatGPT</button>
     <div class="ra-or">or with email</div>
     <form id="ra-e"><div class="ra-f"><input id="ra-email" type="email" placeholder="Work email" autocomplete="email" aria-label="Work email"></div>
     <button class="ra-go" type="submit">Continue</button></form>
@@ -373,7 +368,7 @@ function signIn(opt = {}) {
   const consent = via => {
     const D = DEMO;
     const gets = via === 'LinkedIn' ? ['Your name and profile photo', 'Your email address', 'Your headline and current role'] : ['Your name and email address', 'What you have told ChatGPT about your work, if you allow it'];
-    m.innerHTML = `<div class="ra-prov">${via === 'LinkedIn' ? '<span class="li" style="width:20px;height:20px;border-radius:4px;background:#0a66c2;color:#fff;font:700 12px/20px system-ui;text-align:center">in</span>' : '<span class="gp"></span>'}Sign in with ${via}<em>simulated</em></div>
+    m.innerHTML = `<div class="ra-prov">${via === 'LinkedIn' ? '<span class="li" style="width:20px;height:20px;border-radius:4px;background:#0a66c2;color:#fff;font:700 12px/20px system-ui;text-align:center">in</span>' : GPT}Sign in with ${via}<em>simulated</em></div>
       <h3 style="text-align:left;font-size:24px;margin:16px 0 4px">Allow Repo to use your ${via === 'LinkedIn' ? 'profile' : 'account'}</h3>
       <p class="s" style="text-align:left;margin-bottom:14px">to continue to The Repo</p>
       <div class="ra-who">${avatar({ name: D.name }, 40)}<span><b>${esc(D.name)}</b><small>${esc(D.email)}</small></span></div>
