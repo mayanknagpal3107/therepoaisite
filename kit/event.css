@@ -199,7 +199,7 @@ img { display: block; max-width: 100%; }
 .tick li { position: relative; padding-left: 24px; color: var(--pg-ink-2); font-size: 16px; line-height: 1.5; }
 .tick li::before { content: ''; position: absolute; left: 0; top: .5em; width: 9px; height: 9px; background: var(--ev-acc); }
 .tick li b { color: var(--pg-ink); font-weight: 500; }
-.coda { margin: 34px 0 0; padding: 22px 26px; border-left: 3px solid var(--ev-acc); background: var(--pg-2); font: 500 clamp(18px, 1.6vw, 22px)/1.45 var(--font); letter-spacing: -.01em; }
+.coda { margin: 34px 0 0; padding: 22px 26px; border-radius: var(--r-lg); background: var(--ev-soft); font: 500 clamp(18px, 1.6vw, 22px)/1.45 var(--font); letter-spacing: -.01em; }
 @media (max-width: 860px) { .funnel { grid-template-columns: 1fr; } }
 
 /* ---------- principles: one at a time on scroll ---------- */
