@@ -127,7 +127,29 @@ const R = {
     }
   } },
   summit: { account: null, steps: {
-    'summit-apply': async p => { await go(p, '/summit/', 1000); const b = await p.$('[data-apply]'); if (b) { await b.click(); await wait(700); } }
+    'summit-signin': p => go(p, '/summit/apply/', 900),
+    'summit-profile': async p => { await p.evaluate(a => localStorage.setItem('repo-account', JSON.stringify(a)), AISHA); await go(p, '/summit/apply/', 4200); await p.fill('[data-profile="person.phone"]', '+91 98450 21734'); await wait(300); },
+    'summit-stage': async p => { await p.click('.nav-b .go.pri'); await wait(300); await p.click('[data-stage=seed]'); await wait(400); },
+    'summit-build': async p => { await p.click('.nav-b .go.pri'); await wait(300); for (let i = 0; i < 4; i++) { const s = await p.$('[data-sample]'); if (s) { await s.click(); await wait(120); } } await p.click('.chips[data-q=team] button >> nth=1'); await p.evaluate(() => scrollTo(0, 0)); await wait(300); },
+    'summit-video': async p => { await p.click('.nav-b .go.pri'); await wait(500); },
+    'summit-proof': async p => { await p.click('[data-act=vid-sample]'); await wait(200); await p.click('.nav-b .go.pri'); await wait(300); await p.click('.sa-main [data-proof=website]'); await p.click('[data-sp]'); await p.click('[data-ok]'); await wait(300); await p.click('.sa-main [data-proof=github]'); await p.click('[data-sp]'); await p.click('[data-ok]'); await wait(1300); },
+    'summit-why': async p => { await p.click('.md [data-ok]'); await wait(300); await p.click('.nav-b .go.pri'); await wait(300); for (let i = 0; i < 4; i++) { const s = await p.$('[data-sample]'); if (s) { await s.click(); await wait(120); } } await p.evaluate(() => scrollTo(0, 0)); await wait(2800); },
+    'summit-waitlist': async p => { await p.click('.nav-b .go.pri'); await wait(300); await p.click('[data-act=agree]'); await wait(200); await p.click('[data-act=send]'); await wait(800); await p.evaluate(() => document.querySelector('.wl').scrollIntoView({ block: 'center' })); await wait(400); },
+    'summit-share': async p => { await p.evaluate(() => { window.open = () => {}; }); await p.click('[data-share=linkedin]'); await wait(1200); await p.evaluate(() => document.querySelector('.sh').scrollIntoView({ block: 'center' })); await wait(2800); },
+    'summit-eco': async p => { await p.evaluate(() => document.querySelector('.eco').scrollIntoView({ block: 'start' })); await wait(500); },
+    'summit-invited': async p => { await p.click('[data-act=approve]'); await wait(700); await p.evaluate(() => scrollTo(0, 0)); await wait(300); }
+  } },
+  summitapp: { account: AISHA, steps: {
+    'summitapp-gate': p => go(p, '/summit-app/', 900),
+    'summitapp-invite': async p => { await p.click('[data-act=preview]'); await wait(500); },
+    'summitapp-share': async p => { await p.click('[data-go=share]'); await wait(500); },
+    'summitapp-host': async p => { await p.click('[data-go=host]'); await wait(600); },
+    'summitapp-voice': async p => { await p.click('.host-m [data-go=voice]'); await wait(5200); },
+    'summitapp-summary': async p => { await p.click('.v-bar [data-go=summary]'); await wait(500); },
+    'summitapp-today': async p => { await p.click('[data-act=mine]'); await wait(300); await p.click('[data-ask]'); await wait(3200); },
+    'summitapp-people': async p => { await p.click('.tabs [data-tab=people]'); await wait(500); },
+    'summitapp-updates': async p => { await p.click('[data-act=meet]'); await wait(3400); await p.click('.tabs [data-tab=feed]'); await wait(500); },
+    'summitapp-you': async p => { await p.click('.tabs [data-tab=you]'); await wait(500); }
   } }
 };
 

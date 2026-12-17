@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T19:45:47.940Z",
+ "at": "2026-12-17T19:48:16.021Z",
  "shots": [
   "admin-awards",
   "admin-brains",
@@ -50,6 +50,26 @@
   "owner-stances",
   "owner-verify",
   "owner-welcome",
-  "summit-apply"
+  "summit-build",
+  "summit-eco",
+  "summit-invited",
+  "summit-profile",
+  "summit-proof",
+  "summit-share",
+  "summit-signin",
+  "summit-stage",
+  "summit-video",
+  "summit-waitlist",
+  "summit-why",
+  "summitapp-gate",
+  "summitapp-host",
+  "summitapp-invite",
+  "summitapp-people",
+  "summitapp-share",
+  "summitapp-summary",
+  "summitapp-today",
+  "summitapp-updates",
+  "summitapp-voice",
+  "summitapp-you"
  ]
 }

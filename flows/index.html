@@ -220,7 +220,7 @@ const J = [
       { id: 'founder-award', t: 'Picks an award', d: '5 families, 17 awards. Each award page explains who it is for.' },
       { id: 'founder-signin', t: 'Signs in once', d: 'LinkedIn, ChatGPT or email, then a few short questions that change with who they are.' },
       { id: 'founder-apply', t: 'Applies', d: '"Is this you?", consent, then talk it through or write it, evidence per award, review and submit.', ho: ['Lands with the jury', 'jury'] },
-      { id: 'founder-summit', t: 'Applies to the Summit', d: 'Invite only. A council reviews every two weeks and invites the most serious builders.', ho: ['Summit registration', 'summit'] },
+      { id: 'founder-summit', t: 'Applies to the Summit', d: 'Invite only. Applies with a video and proof they\u2019re building; a council reads applications in batches every two weeks.', ho: ['Summit registration', 'summit'] },
       { id: 'founder-learn', t: 'Learns and builds meanwhile', d: 'Asks founders\u2019 second brains, picks up founder skills from the Second Brain home, brings a hard call to a Wisdom Circle, watches Originals.' },
       { id: 'founder-handle', t: 'Talks to one founder\u2019s brain', d: 'Every second brain has a short /@username link. If the person hasn\u2019t spoken on a topic, the brain says so instead of inventing a view.' },
       { id: 'founder-invited', t: 'Shortlisted or wins', d: 'The shortlist gets an Outer Circle invite on WhatsApp; winners get the Inner Circle.', ho: ['Community journey', 'community'] }
@@ -308,32 +308,47 @@ const J = [
       { id: 'nominator-open', t: 'Opens the link', d: '"Who should the jury look at?" and how many nominations are left. No sign-in.' },
       { id: 'nominator-sent', t: 'Nominates and sees what they sent', d: 'Name, role, the award and why. A list of their own nominations.', ho: ['Lands with the jury', 'jury'] }
     ] },
-  { id: 'summit', name: 'Summit registration', shell: 'Being built', focus: false, soon: true,
-    blurb: 'Apply, get selected by the council, then register for the Summit. Placeholder until that work lands.',
-    arrives: 'Apply on the Summit page.',
-    sees: 'To be confirmed.',
-    never: '-',
-    live: [['/summit/', 'Open the Summit page']],
+  { id: 'summit', name: 'Summit registration', shell: 'Full Repo', focus: false,
+    blurb: 'Applies for a seat at the invite-only Summit, joins the waitlist, shares to move up, and meets the rest of Repo while the council reads.',
+    arrives: 'Apply on the Summit page, the Repo home page or a friend\u2019s share link.',
+    sees: 'The whole site, plus the Summit application and their waitlist place.',
+    never: 'Admin tools, the council\u2019s review, the Summit app until invited.',
+    live: [['/summit/apply/', 'Apply for a seat'], ['/summit/', 'Open the Summit page']],
     steps: [
-      { id: 'summit-apply', t: 'Applies', d: 'About them, proof of the idea, GitHub commits, a video, behind the scenes of what they\u2019ve built.' },
-      { id: 'summit-review', t: 'Council review', d: 'Every two weeks. Few seats.', tbc: true },
-      { id: 'summit-register', t: 'Invited and registers', d: 'Placeholder: arrives with the Summit registration work.', tbc: true },
-      { id: 'summit-app', t: 'Gets the Summit app', d: 'Placeholder.', tbc: true, ho: ['Summit app', 'summitapp'] }
+      { id: 'summit-signin', t: 'Signs in', d: 'LinkedIn, ChatGPT or email. One Repo account; Awards answers come along.' },
+      { id: 'summit-profile', t: '"Is this you?"', d: 'Name, role, company and city filled from LinkedIn or ChatGPT. They fix anything wrong.' },
+      { id: 'summit-stage', t: 'Picks a stage', d: 'Idea, building, pre-seed, seed (early) or Series A, B+ (later). The questions change with it.' },
+      { id: 'summit-build', t: 'Tells us what they\u2019re building', d: 'Early: what they shipped, who uses it, where they\u2019re stuck. Later: what changed, what\u2019s breaking, what they can teach.' },
+      { id: 'summit-video', t: 'Records a short video', d: 'Required. Up to 90 seconds: record, upload or a link.' },
+      { id: 'summit-proof', t: 'Adds proof they\u2019re building', d: 'Website, the idea, a demo, GitHub commits, behind the scenes. From any step, via the Proof panel.' },
+      { id: 'summit-why', t: 'Says why this Summit', d: 'Why now, what they want from it, what makes the day a success, what they expect from us.' },
+      { id: 'summit-waitlist', t: 'Joins the waitlist', d: 'A waitlist number and their batch. The council reads a batch every two weeks; seats are very limited.', ho: ['Admin reviews it', 'admin'] },
+      { id: 'summit-share', t: 'Shares to move up', d: 'LinkedIn, X, WhatsApp or their link moves them into an earlier batch.' },
+      { id: 'summit-eco', t: 'Meets the rest of Repo', d: 'Inner and Outer Circle, Second Brain, the Skills library, Wisdom Circle, Originals.' },
+      { id: 'summit-invited', t: 'Is invited', d: 'The council says yes. Their pass and guide wait in the Summit app.', ho: ['Summit app', 'summitapp'] }
     ] },
-  { id: 'summitapp', name: 'Summit app (mobile)', shell: 'Separate mobile app · being built', focus: true, soon: true,
-    blurb: 'A separate app for people attending the Summit. Placeholder until that work lands.',
-    arrives: 'After registering for the Summit.',
-    sees: 'To be confirmed.',
-    never: 'The rest of Repo, like the other focused apps.',
-    live: [],
+  { id: 'summitapp', name: 'Summit app (mobile)', shell: 'Focus app · Summit app', focus: true,
+    blurb: 'A phone app for invited founders: invitation and pass, an AI guide, people worth meeting, the agenda and the room\u2019s discussions.',
+    arrives: 'After the council invites them. Before that the app shows their waitlist place.',
+    sees: 'Only the Summit app: Today, People, Updates, You.',
+    never: 'The Repo menu, apps launcher, Ask Repo, admin tools.',
+    live: [['/summit-app/', 'Open the Summit app']],
     steps: [
-      { id: 'summitapp-open', t: 'Opens the app', d: 'Placeholder.', tbc: true },
-      { id: 'summitapp-day', t: 'Agenda, people and the day', d: 'Placeholder.', tbc: true }
+      { id: 'summitapp-gate', t: 'Not invited yet', d: 'Shows their waitlist place and a way to apply. A demo button previews the app.' },
+      { id: 'summitapp-invite', t: 'Opens the invitation', d: '"You\u2019re invited", with their delegate pass number.' },
+      { id: 'summitapp-share', t: 'Shares that they\u2019re going', d: 'A ready-made card and post for LinkedIn, X or WhatsApp.' },
+      { id: 'summitapp-host', t: 'Meets their AI guide', d: 'Talk it through by voice, or type.' },
+      { id: 'summitapp-voice', t: 'Talks to the guide', d: 'Two questions with live captions: what would make the day great, what they\u2019re working on.' },
+      { id: 'summitapp-summary', t: '"Here\u2019s what I\u2019m hearing"', d: 'What they want, what they\u2019re working on, and their Summit application. They make it theirs.' },
+      { id: 'summitapp-today', t: 'Today', d: 'Ask the guide, what\u2019s on now, the WhatsApp group, recommendations and their day.' },
+      { id: 'summitapp-people', t: 'People', d: 'Swipe to meet, with "why you two". A match becomes an intro on their agenda.' },
+      { id: 'summitapp-updates', t: 'Updates', d: 'One timeline: announcements from Repo, the room\u2019s discussions, WhatsApp, X and LinkedIn.' },
+      { id: 'summitapp-you', t: 'You', d: 'Delegate pass, agenda, meetings and the venue guide.' }
     ] }
 ];
 const COLS = [['Repo menu', ''], ['Apps launcher', ''], ['Ask Repo', ''], ['Awards and Summit', ''], ['Second Brain library', ''], ['Admin tools', '']];
-const SEES = { founder: [1, 1, 1, 1, 1, 0], jury: [0, 0, 0, 0, 0, 0], admin: [1, 1, 0, 1, 1, 1], owner: [0, 0, 0, 0, 0, 0], community: [0, 0, 0, 0, 0, 0], nominator: [0, 0, 0, 0, 0, 0], summit: null, summitapp: null };
-const OWN = { founder: 'The whole site', jury: 'Jury app', admin: 'Admin portal, a focus app with Back to site; everything else when they go back (no Ask Repo in the portal)', owner: 'Their studio', community: 'Their circle', nominator: 'One nomination page', summit: 'To come', summitapp: 'Summit app, to come' };
+const SEES = { founder: [1, 1, 1, 1, 1, 0], jury: [0, 0, 0, 0, 0, 0], admin: [1, 1, 0, 1, 1, 1], owner: [0, 0, 0, 0, 0, 0], community: [0, 0, 0, 0, 0, 0], nominator: [0, 0, 0, 0, 0, 0], summit: [1, 1, 1, 1, 1, 0], summitapp: [0, 0, 0, 0, 0, 0] };
+const OWN = { founder: 'The whole site', jury: 'Jury app', admin: 'Admin portal, a focus app with Back to site; everything else when they go back (no Ask Repo in the portal)', owner: 'Their studio', community: 'Their circle', nominator: 'One nomination page', summit: 'Their Summit application and waitlist place', summitapp: 'The Summit app' };
 
 document.getElementById('who').innerHTML = J.map(j => `<a href="#${j.id}" style="--c:var(--c-${j.id})"><span class="dot"></span>${esc(j.name)}</a>`).join('');
 document.getElementById('nodes').innerHTML = J.map(j => `<a class="node" href="#${j.id}" style="--c:var(--c-${j.id})"><span class="shell ${j.focus ? 'focus' : ''}">${j.soon ? 'Being built' : j.focus ? 'Focus app' : j.id === 'admin' ? 'Full + admin' : 'Full Repo'}</span><b>${esc(j.name)}</b><span>${esc(j.blurb)}</span></a>`).join('');
@@ -344,7 +359,8 @@ document.getElementById('hand').innerHTML = [
   ['admin', 'drafts and sends an invite to a', 'owner', 'who approves before it goes public'],
   ['community', 'members invite people; Repo checks as', 'admin', 'before anyone is let in'],
   ['admin', 'sends a private link to a', 'nominator', 'whose picks land with the jury'],
-  ['founder', 'applies to the Summit, then', 'summit', 'registration (being built) leads to the Summit app']
+  ['founder', 'applies to the Summit, then', 'summit', 'waits in batches; once invited, the Summit app opens'],
+  ['summit', 'is invited by', 'admin', 'and then uses the Summit app']
 ].map(([a, t, b, t2]) => `<div>${name(a)}<span>${esc(t)}</span>${ARR}${name(b)}<span>${esc(t2)}</span></div>`).join('');
 document.getElementById('mx').innerHTML = `<thead><tr><th>Person</th>${COLS.map(c => `<th>${c[0]}</th>`).join('')}<th>Their own app</th></tr></thead><tbody>${J.map(j => `<tr><td><span style="display:inline-flex;gap:8px;align-items:center;--c:var(--c-${j.id})"><span class="dot"></span>${esc(j.name)}</span></td>${(SEES[j.id] || COLS.map(() => '?')).map(v => v === '?' ? '<td class="own">tbc</td>' : `<td>${v ? '<span class="y" aria-label="Yes"></span>' : '<span class="n" aria-label="No"></span>'}</td>`).join('')}<td class="own">${OWN[j.id]}</td></tr>`).join('')}</tbody>`;
 

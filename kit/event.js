@@ -33,6 +33,8 @@ document.addEventListener('click', e => {
     location.href = '/awards/apply/' + (a && a.entry !== 'none' ? '?award=' + a.slug : '');
     return;
   }
+  // Applying for the Summit: sign in, then the Summit application (/summit/apply/).
+  if (!nom && E.short === 'Summit') { location.href = '/summit/apply/'; return; }
   const what = nom ? `nominate someone${award ? ' for ' + award : ''}` : `apply${award ? ' for ' + award : ' to ' + E.name}`;
   const ok = () => { const u = window.Repo && Repo.user(); toast(`You're signed in${u ? ', ' + u.name.split(' ')[0] : ''}. The form to ${what} opens here next.`); };
   if (window.Repo) Repo.require(ok, { reason: nom ? 'Sign in to nominate someone' : `Sign in to apply${award ? ' for ' + award : ''}`, sub: `One Repo account for the Awards, the Summit and the platform. Continue with LinkedIn, ChatGPT or your email.` });

@@ -47,6 +47,7 @@ const APPS = [
   { id: 'skills', name: 'Skills', href: '/skills/', sub: 'Founder skills and connectors', icon: 'skills', group: 'Build' },
   { id: 'awards', name: 'Awards', href: '/awards/', sub: 'Apply with your work', icon: 'trophy', group: 'Belong' },
   { id: 'summit', name: 'Summit', href: '/summit/', sub: 'April–May 2027, Bengaluru', icon: 'users', group: 'Belong' },
+  { id: 'summitapp', name: 'Summit app', href: '/summit-app/', sub: 'For invited founders', icon: 'users', group: 'Belong' },
   { id: 'community', name: 'Community', href: '/community/', sub: 'Invite-only circles', icon: 'users', group: 'Belong' },
   { id: 'work', name: 'Working files', href: '/work/', sub: 'PRDs, deck and docs', icon: 'file' }
 ];
