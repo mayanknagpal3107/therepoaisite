@@ -111,7 +111,7 @@ function md(src) {
 function room(c) {
   const KEY = 'repo-wisdom-chat-' + c.id;
   let msgs = []; try { msgs = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
-  let busy = false;
+  let busy = false, skipAll = false;
   const save = () => localStorage.setItem(KEY, JSON.stringify(msgs));
   const seats = c.seats.map(s => ({ ...s, p: D.byId[s.pid], r: roleById[s.role] })).filter(s => s.p && s.r);
   SEATP = seats.map(s => s.p);
@@ -134,12 +134,14 @@ function room(c) {
     <section id="log" aria-live="polite"></section>
   </main>
   <div class="composer">
-    <form class="box" id="f"><textarea id="q" rows="1" placeholder="Bring your decision: should I …" aria-label="Your decision"></textarea><button class="send" id="go" type="submit" aria-label="Send" disabled>${ICON.send}</button></form>
-    <div class="fine">Each seat gives a quick take, the council argues two rounds, then the Chair gives a scored verdict. Tap a seat to ask that person's seat a question.</div>
+    <form class="box" id="f"><textarea id="q" rows="1" placeholder="Say hi, share an idea, or bring a decision…" aria-label="Your decision"></textarea><button class="send" id="go" type="submit" aria-label="Send" disabled>${ICON.send}</button></form>
+    <div class="fine">Say hi, share an idea, or bring a decision with choices. For ideas the council tells you what to think about first; for decisions it debates and gives a scored verdict. Tap a seat to ask that person's seat a question.</div>
   </div>`;
   loadPhotos(SEATP);
 
   const STARTERS = [
+    ['Just say hi', 'Hi! Who is at the table, and how can you help me?'],
+    ['Pressure-test an idea', 'I want to build a WhatsApp-first accounting assistant for kirana stores. What should I think about first?'],
     ['Raise or bootstrap', 'I run a B2B SaaS tool for Indian CA firms. ₹18 lakh MRR, 82% gross margin, ₹90 lakh in the bank, ₹9 lakh monthly burn. A seed fund has offered ₹6 crore at ₹40 crore post. Take it, raise later at a better price, or stay bootstrapped? I must answer in three weeks.'],
     ['Where to spend ₹50 lakh', 'I run a protein snack brand. ₹40 lakh monthly revenue, 45% gross margin, ₹1.2 crore in the bank, ₹15 lakh monthly burn. Should I spend ₹50 lakh on a cricketer endorsement, put it into creators and performance ads, or hold the cash? I need to decide in two weeks.'],
     ['Quick commerce or not', 'Should I move my D2C home-care brand from my own website to quick commerce? 60% of sales are on our site today, and margins there are 20 points higher.'],
@@ -149,7 +151,7 @@ function room(c) {
     $('#empty').innerHTML = msgs.length ? '' : `<p class="mono" style="margin:18px 0 8px">Try one of these, or type your own</p><div class="starters">${STARTERS.map(([h, t], k) => `<button data-st="${k}"><b>${esc(h)}</b>${esc(t)}</button>`).join('')}</div>`;
     $('#log').innerHTML = msgs.map((m, k) => m.role === 'user'
       ? `<div class="msg user"><div class="bubble">${esc(m.content)}</div></div>`
-      : `<div class="msg bot${busy && k === msgs.length - 1 ? ' live' : ''}"><div class="me"></div><div class="md">${m.content ? md(m.content) : '<span class="typing">The Chair is convening the council. Quick takes from each seat come first…</span>'}</div></div>`).join('');
+      : `<div class="msg bot${busy && k === msgs.length - 1 ? ' live' : ''}"><div class="me"></div><div class="md">${busy && k === msgs.length - 1 && m.content ? '<button class="skip" type="button">Show all</button>' : ''}${m.content ? md(m.content) : '<span class="typing">The Chair is convening the council. Quick takes from each seat come first…</span>'}</div></div>`).join('');
     // who is speaking: the last seat heading in the reply being written
     const last = msgs[msgs.length - 1];
     $$('.seat').forEach(el => el.classList.remove('on', 'said'));
@@ -176,17 +178,27 @@ function room(c) {
       const r = await fetch('/api/council', { method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ council: { name: c.name, seats: c.seats }, messages: msgs.slice(0, -1) }) });
       if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error === 'no_key' ? 'The Wisdom Circle is not switched on yet: the Anthropic API key is missing in Vercel.' : `The server said ${r.status}.`); }
-      const rd = r.body.getReader(), dec = new TextDecoder(); let t = 0;
-      for (;;) {
-        const { done, value } = await rd.read(); if (done) break;
-        bot.content += dec.decode(value, { stream: true });
-        const now = performance.now(); if (now - t > 90) { t = now; const b = atBottom(); render(); if (b) toBottom(); }
-      }
+      // Pace the reply at a comfortable reading speed (about 15 words a second) instead of dumping it.
+      const rd = r.body.getReader(), dec = new TextDecoder(); let full = '', shown = 0, ended = false;
+      skipAll = false;
+      const paced = new Promise(res => {
+        const iv = setInterval(() => {
+          const before = shown;
+          if (skipAll) shown = full.length;
+          else { const m = full.slice(shown).match(/^\s*\S+\s*/); if (m && (ended || shown + m[0].length < full.length || /\s$/.test(m[0]))) shown += m[0].length; }
+          if (shown !== before) { bot.content = full.slice(0, shown); const b = atBottom(); render(); if (b) toBottom(); }
+          if (ended && shown >= full.length) { clearInterval(iv); res(); }
+        }, 66);
+      });
+      try { for (;;) { const { done, value } = await rd.read(); if (done) break; full += dec.decode(value, { stream: true }); } }
+      catch (e) { full += `\n\n*${e.message || 'Network error.'}*`; }
+      ended = true; await paced; bot.content = full;
     } catch (e) { bot.content += `\n\n*${e.message || 'Network error.'}*`; }
     if (!bot.content.trim()) bot.content = '*No reply came back. Please try again.*';
     busy = false; save(); render(); $('#go').disabled = !q.value.trim();
   }
 
+  $('#log').onclick = e => { if (e.target.closest('.skip')) skipAll = true; };
   $('#empty').onclick = e => { const b = e.target.closest('[data-st]'); if (b) send(STARTERS[b.dataset.st][1]); };
   $('#table').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; q.value = `Ask the ${seats[b.dataset.k].p.n} seat: `; grow(); q.focus(); $('#go').disabled = false; };
   q.oninput = () => { grow(); $('#go').disabled = busy || !q.value.trim(); };

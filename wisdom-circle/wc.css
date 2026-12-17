@@ -176,3 +176,7 @@ a { color: inherit; }
 .md li.take { list-style: none; display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px -22px; padding: 10px 12px; border-radius: 14px; background: var(--w-sunk); }
 .md li.take .av { flex: none; }
 .md li.take b { font-weight: 500; display: block; }
+
+.md .skip { float: right; margin: 0 0 6px 10px; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--w-line, rgb(127 127 127 / .3)); background: transparent; color: inherit; font: 500 12px var(--font); cursor: pointer; }
+.md .skip:hover { background: var(--w-sunk); }
+@media print { .md .skip { display: none; } }
