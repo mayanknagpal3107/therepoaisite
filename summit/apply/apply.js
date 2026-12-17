@@ -23,6 +23,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- icons ---------- */
 const I = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', send: '<path d="M4 12 20 4l-6 16-3-7z"/>', list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', check: '<path d="m5 12 5 5 9-10"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
   cam: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/>', gh: '<path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.8 5.8 3.1 5.8 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
@@ -108,6 +109,7 @@ function render() {
   RP.seedFromLogin();
   if (S.status === 'sent' || S.status === 'approved') return renderDone();
   if (!S.step) S.step = 'you';
+  if (!S.mode) return renderPick();
   renderFlow();
 }
 const go = id => { S.step = id; persist(); renderFlow(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); const h = $('.sa-main h1'); h && h.focus({ preventScroll: true }); };
@@ -142,6 +144,7 @@ function renderStart() {
 
 /* ---------- the flow shell: rail, main, proof panel ---------- */
 function renderFlow() {
+  if (S.mode === 'ai') return renderAI();
   const i = stepIdx(), st = STEPS[i], n = S.proofs.length;
   A.className = 'sa sa-flow';
   A.innerHTML = `<header class="sa-top">
@@ -149,6 +152,7 @@ function renderFlow() {
       <span class="ttl"><b>Apply for a seat</b><small>Step ${i + 1} of ${STEPS.length}</small></span>
       <span class="sp"></span>
       <span class="saved" aria-live="polite">${ic('check')} Saved</span>
+      ${modeSeg()}
       <button class="proof-pill" data-act="proofs" aria-haspopup="dialog">${ic('bolt')}<span>Proof</span><b>${n}</b></button>
       <button class="sa-ib th" data-act="theme" aria-label="Switch light or dark">${ic('moon', 'mo')}${ic('sun', 'su')}</button>
       <span data-repo-shell></span>
@@ -187,7 +191,7 @@ function enrichNow() {
   ENRICHING = true; ENR_DONE.clear(); renderFlow();
   const u = Repo.user();
   RP.enrich(u.via || 'LinkedIn', st => { const prev = [...ENR_DONE]; ['identity', 'profile', 'company', 'repo'].slice(0, ['identity', 'profile', 'company', 'repo'].indexOf(st.g)).forEach(g => ENR_DONE.add(g)); if (ENR_DONE.size !== prev.length && S.step === 'you') $$('.enr-r').forEach((r, k) => r.classList.toggle('ok', ENR_DONE.has(r.dataset.g))); }, reduce ? 0.05 : 0.32)
-    .then(() => { ENRICHING = false; persist(); if (S.step === 'you' && !S.status) renderFlow(); });
+    .then(() => { ENRICHING = false; persist(); if ((S.step === 'you' || S.mode === 'ai') && !S.status) renderFlow(); });
 }
 
 /* ---------- 2. Stage ---------- */
@@ -399,6 +403,235 @@ let tt; function toast(msg) { let t = $('.sa-toast'); if (!t) { t = document.cre
 function flashSaved() { const s = $('.saved'); if (!s) return; s.classList.add('on'); clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove('on'), 1200); }
 
 /* =====================================================================
+   AI MODE · talk or type, the guide fills the form as you go.
+   Also "Bring your own AI": copy a prompt to ChatGPT or Claude, paste
+   the reply back, and every ### block lands in the right field.
+   ===================================================================== */
+const modeSeg = () => `<div class="seg" role="group" aria-label="How you answer"><button data-act="mode" data-mode="form" aria-pressed="${S.mode !== 'ai'}">${ic('edit')}<span>Form</span></button><button data-act="mode" data-mode="ai" aria-pressed="${S.mode === 'ai'}">${ic('spark')}<span>AI mode</span></button></div>`;
+function renderPick() {
+  const first = (RP.val('person.name') || Repo.user().name || '').split(' ')[0];
+  A.className = 'sa sa-pick';
+  A.innerHTML = siteNav() + `<main class="pick">
+    <p class="eyebrow"><b>The Repo Summit 2027</b> · Apply for a seat</p>
+    <h1>Welcome, ${esc(first)}. <span>How would you like to apply?</span></h1>
+    <div class="picks">
+      <button class="pk ai" data-act="pick" data-mode="ai"><em class="tag">Recommended</em><span class="ico">${ic('mic')}${ic('chat')}${ic('cam')}</span><b>Talk it through with AI</b><small>Answer by voice or text, like a conversation. The guide fills your application as you talk, and you check every word before it goes.</small><i>About 8 minutes</i></button>
+      <button class="pk" data-act="pick" data-mode="form"><span class="ico">${ic('edit')}</span><b>Fill in the form</b><small>Seven short steps. Your profile is already filled in from your sign-in.</small><i>About 10 minutes</i></button>
+      <button class="pk byo" data-act="byo"><span class="ico">${ic('brain')}</span><b>Draft it with your own AI</b><small>Copy one prompt into ChatGPT or Claude, which already knows your work. Paste its reply back and we fill every field.</small><i>About 5 minutes</i></button>
+    </div>
+    <p class="fine">${ic('lock')} You can switch between AI and the form at any time. Nothing is sent until you press Send.</p>
+  </main>`;
+}
+
+/* what the guide asks next, worked out from what's still empty */
+function nextAsk() {
+  const skip = S.skip || [];
+  for (const [p, l] of PERSON) if (p !== 'person.linkedin' && !String(RP.val(p)).trim()) return { k: 'p:' + p, kind: 'text', p, l, step: 'you' };
+  if (!S.stageId) return { k: 'stage', kind: 'stage', step: 'stage' };
+  for (const [p, l] of COMPANY) if (p !== 'company.website' && !String(RP.val(p)).trim()) return { k: 'p:' + p, kind: 'text', p, l, step: 'stage' };
+  for (const q of qset()) if (!answered(q) && !skip.includes(q.id)) return { k: 'q:' + q.id, kind: q.type, q, step: 'build' };
+  if (!S.video) return { k: 'video', kind: 'video', step: 'video' };
+  if (!S.proofs.length) return { k: 'proof', kind: 'proof', step: 'proof' };
+  for (const q of Q.why) if (!answered(q) && !skip.includes(q.id)) return { k: 'q:' + q.id, kind: q.type, q, step: 'why' };
+  return { k: 'review', kind: 'review', step: 'review' };
+}
+const P_ASK = {
+  'person.name': 'First, what\u2019s your full name?', 'person.title': 'What\u2019s your role, and at which company?', 'person.email': 'Which email should the council write to?',
+  'person.phone': 'What\u2019s the best mobile number for you on WhatsApp? It\u2019s only used for the Summit.', 'person.city': 'Which city are you based in?',
+  'company.name': 'What\u2019s the company called?', 'company.oneLiner': () => `In one line, what does ${esc(RP.val('company.name') || 'the company')} do?`
+};
+const P_SAMPLE = { 'person.phone': '+91 98450 12345', 'person.city': 'Bengaluru', 'company.oneLiner': 'Voice AI for India\u2019s next 500 million internet users, in 14 languages.' };
+function askText(a) {
+  if (a.kind === 'stage') return `Where is ${esc(RP.val('company.name') || 'the company')} today? Early and later stage founders get different questions.`;
+  if (a.p) { const t = P_ASK[a.p]; return typeof t === 'function' ? t() : t || `What should I put down for ${esc(a.l.toLowerCase())}?`; }
+  if (a.q) return `${esc(a.q.q)}${a.q.hint ? `<small>${esc(a.q.hint)}</small>` : ''}`;
+  if (a.kind === 'video') return `Now the one thing that\u2019s required: a short video. Up to 90 seconds, in your own words: who you are, what you\u2019re building and why you. Phone video is perfect.`;
+  if (a.kind === 'proof') return `Show the council you\u2019re building. Add at least one: your website, the idea written up, a demo, your GitHub commits, or behind the scenes. The council looks at this first.`;
+  return `That\u2019s everything. I\u2019ve filled in your whole application on the right. Check it, give your OK, and send it to the council.`;
+}
+const ACK = {
+  'q:what': 'Clear and specific. That\u2019s the first thing the council reads.', 'q:shipped': 'Dates help. The council likes seeing real things go out.', 'q:users': 'Good, a real user beats a big number.',
+  'q:stuck': 'That\u2019s exactly the kind of problem this room is for.', 'q:changed': 'Noted. That\u2019s the decision they\u2019ll ask you about.', 'q:breaking': 'Honest answers like this get read closely.',
+  'q:give': 'Good. The Summit pairs people who\u2019ve done it with people about to.', 'q:why': 'Thank you. This is the answer that matters most.', 'q:success': 'Saved. We\u2019ll hold the day to that.',
+  'p:person.phone': 'Saved. Only the Summit team will use it.', 'video': 'Lovely. The council watches these first.', 'proof': 'That\u2019s in. You can add more proof any time from the panel.'
+};
+const ACKS = ['Got it.', 'Saved.', 'Noted, that\u2019s in.', 'Thanks, filled in.'];
+const ackFor = k => ACK[k] || ACKS[(S.chat || []).length % ACKS.length];
+
+let THINK = false, AI_FLASH = '', AI_MULTI = { id: '', v: [] };
+function ensureAsk() {
+  S.chat = S.chat || [];
+  if (!S.chat.length) {
+    const first = (RP.val('person.name') || '').split(' ')[0], via = Repo.user().via || 'LinkedIn';
+    S.chat.push({ who: 'ai', t: `Hi ${esc(first || 'there')}. I\u2019ll fill in your Summit application as we talk. I\u2019ve already read your ${esc(via)} profile, so I\u2019ll only ask what I couldn\u2019t find. Answer by typing or with the mic, and fix anything on the right.` });
+  }
+  const a = nextAsk();
+  if (S.askK === a.k) return a;
+  if (S.askK === 'video' && S.video) S.chat.push({ who: 'me', t: `${ic('film')} ${esc(S.video.kind === 'link' ? S.video.url : S.video.name)}` }, { who: 'ai', t: ackFor('video'), note: 1 });
+  if (S.askK === 'proof' && S.proofs.length) S.chat.push({ who: 'me', t: S.proofs.map(p => `${ic(PK(p.k).icon)} ${esc(PK(p.k).t)}`).join(' · ') }, { who: 'ai', t: ackFor('proof'), note: 1 });
+  S.chat.push({ who: 'ai', t: askText(a), k: a.k }); S.askK = a.k; persist();
+  return a;
+}
+function aiProgress() { const total = 5 + 3 + (band() ? qset().filter(q => q.need).length : 5) + 2 + Q.why.filter(q => q.need).length; return Math.max(0, Math.min(1, 1 - allMissing().length / total)); }
+
+function renderAI() {
+  if (!RP.enriched() && !ENRICHING) { enrichNow(); return; }
+  const a = ENRICHING || THINK ? null : ensureAsk(), pct = Math.round(aiProgress() * 100);
+  A.className = 'sa sa-flow sa-ai';
+  A.innerHTML = `<header class="sa-top">
+      <a class="sa-brand" href="/summit/" aria-label="The Repo Summit"><img class="mark" src="/kit/logo/repo.svg" alt=""><span>Summit <b>2027</b></span></a>
+      <span class="ttl"><b>Apply for a seat</b><small>${pct}% filled in</small></span>
+      <span class="sp"></span>
+      <span class="saved" aria-live="polite">${ic('check')} Saved</span>
+      ${modeSeg()}
+      <button class="proof-pill" data-act="draft" aria-haspopup="dialog">${ic('list')}<span>Application</span><b>${pct}%</b></button>
+      <button class="sa-ib th" data-act="theme" aria-label="Switch light or dark">${ic('moon', 'mo')}${ic('sun', 'su')}</button>
+      <span data-repo-shell></span>
+    </header>
+    <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="ai-body">
+      <main class="ai-chat" id="main">
+        <div class="ai-h"><span class="orb" aria-hidden="true"></span><div><b>Summit guide</b><small>Fills your application as you talk. A person on the council decides.</small></div>
+          <button class="lnk sm" data-act="byo">${ic('brain')}Use my own AI</button></div>
+        <ol class="msgs" id="msgs" aria-live="polite">${(S.chat || []).map(m => `<li class="m ${m.who}${m.note ? ' note' : ''}">${m.t}</li>`).join('')}
+          ${ENRICHING ? `<li class="m ai"><span class="dots"><i></i><i></i><i></i></span> Reading your ${esc(Repo.user().via || 'LinkedIn')} profile\u2026</li>` : ''}
+          ${THINK ? '<li class="m ai"><span class="dots"><i></i><i></i><i></i></span></li>' : ''}
+          ${!ENRICHING && !THINK ? widget(a) : ''}</ol>
+        ${!ENRICHING && !THINK ? composer(a) : '<div class="cmp"></div>'}
+      </main>
+      <aside class="ai-draft" aria-label="Your application">${draftHTML()}</aside>
+    </div>`;
+  RP.bind(A);
+  const ms = $('#msgs'); if (ms) ms.scrollTop = ms.scrollHeight;
+  const last = $('#msgs li:last-child'); last && last.scrollIntoView({ block: 'nearest' });
+  const ta = $('#ai-in'); if (ta && !matchMedia('(pointer: coarse)').matches) ta.focus({ preventScroll: true });
+  AI_FLASH = '';
+}
+function widget(a) {
+  if (!a) return '';
+  if (a.kind === 'stage') return `<li class="w"><div class="stages sm" role="radiogroup" aria-label="Stage">${STAGES.map(s => `<button role="radio" aria-checked="false" class="stg" data-aistage="${s.id}"><small>${s.band === 'early' ? 'Early' : 'Later'}</small><b>${esc(s.t)}</b><span>${esc(s.s)}</span></button>`).join('')}</div></li>`;
+  if (a.kind === 'video') return `<li class="w"><div class="vmini"><div class="cam sm" id="cam">${ic('cam')}<span>Camera stays off until you press record.</span></div>
+      <div class="row wrap"><button class="go acc sm" data-act="rec">${ic('rec')}Record now</button><span class="tmr" id="tmr" aria-live="polite"></span>
+      <label class="go alt sm file">${ic('up')}Upload<input type="file" accept="video/*" data-act="vid-file" hidden></label>
+      <button class="go alt sm" data-act="vid-sample">${ic('spark')}Sample video (demo)</button></div>
+      <div class="row"><input class="ans" id="vid-url" placeholder="Or paste a Loom, YouTube or Drive link" aria-label="Video link"><button class="go alt sm" data-act="vid-link">Add</button></div></div></li>`;
+  if (a.kind === 'proof') return `<li class="w"><div class="pfs compact">${PROOF.map(p => proofCard(p, true)).join('')}</div></li>`;
+  if (a.kind === 'review') return `<li class="w"><button class="go acc" data-act="ai-review">Check and send ${ic('arrow')}</button></li>`;
+  if (a.kind === 'chips' || a.kind === 'multi') { const v = AI_MULTI.id === a.q.id ? AI_MULTI.v : []; return `<li class="w"><div class="chips" data-aichips="${a.q.id}" ${a.kind === 'multi' ? 'data-m' : ''}>${a.q.opts.map(o => `<button type="button" class="${a.kind === 'multi' && v.includes(o) ? 'on' : ''}" aria-pressed="${a.kind === 'multi' && v.includes(o)}">${esc(o)}</button>`).join('')}</div>${a.kind === 'multi' ? `<button class="go pri sm" data-act="ai-multi" ${v.length ? '' : 'disabled'}>Done ${ic('arrow')}</button>` : ''}</li>`; }
+  return '';
+}
+function composer(a) {
+  if (!a) return '';
+  const opt = a.q && !a.q.need, sample = a.q ? a.q.sample : P_SAMPLE[a.p];
+  const extras = `${sample && (a.kind === 'text' || a.kind === 'line' || a.p) ? `<button class="lnk sm" data-act="ai-sample">${ic('spark')}Use a sample answer (demo)</button>` : ''}${opt ? `<button class="lnk sm" data-act="ai-skip">Skip, it\u2019s optional</button>` : ''}<span class="sp"></span><button class="lnk sm" data-act="ai-form" data-step="${a.step}">${ic('edit')}Answer in the form</button>`;
+  if (a.kind === 'text' || a.kind === 'line') return `<div class="cmp"><div class="cmp-in"><textarea id="ai-in" rows="${a.kind === 'line' || a.p ? 1 : 2}" placeholder="${a.kind === 'line' ? 'If I leave with \u2026, it was worth it.' : 'Type, or press the mic and talk'}" aria-label="Your answer"></textarea>
+      <button class="sa-ib mic ${VOICE ? 'live' : ''}" data-act="ai-mic" aria-label="${VOICE ? 'Stop listening' : 'Answer by voice'}">${ic(VOICE ? 'stop' : 'mic')}</button>
+      <button class="sa-ib snd" data-act="ai-send" aria-label="Send">${ic('send')}</button></div><div class="cmp-x">${extras}</div></div>`;
+  return `<div class="cmp"><div class="cmp-x">${extras}</div></div>`;
+}
+function draftHTML() {
+  const val = v => Array.isArray(v) ? v.join(', ') : v;
+  const row = (l, v, k) => `<div class="dr ${v ? 'ok' : ''} ${AI_FLASH === k ? 'flash' : ''}"><span>${esc(l)}</span><b>${v ? esc(String(val(v)).length > 120 ? String(val(v)).slice(0, 120) + '\u2026' : val(v)) : '<em>Not yet</em>'}</b></div>`;
+  const grp = (t, step, rows) => `<section class="dg"><div class="dg-h"><b>${t}</b><button class="lnk sm" data-act="ai-form" data-step="${step}">${ic('edit')}Edit</button></div>${rows}</section>`;
+  return `<div class="dh"><b>Your application</b><small>Filling in as you talk</small></div>
+    ${grp('You', 'you', PERSON.filter(([p]) => p !== 'person.linkedin').map(([p, l]) => row(l, RP.val(p), 'p:' + p)).join(''))}
+    ${grp('Company', 'stage', row('Stage', stageName(), 'stage') + COMPANY.filter(([p]) => p !== 'company.website').map(([p, l]) => row(l, RP.val(p), 'p:' + p)).join(''))}
+    ${grp('What you\u2019re building', 'build', band() ? qset().map(q => row(q.q, S.a[q.id], 'q:' + q.id)).join('') : '<p class="dn-e">Comes after your stage.</p>')}
+    ${grp('Video and proof', 'proof', row('Intro video', S.video ? (S.video.url || S.video.name) : '', 'video') + row('Proof', S.proofs.map(p => PK(p.k).t).join(', '), 'proof'))}
+    ${grp('Why the Summit', 'why', Q.why.map(q => row(q.q, S.a[q.id], 'q:' + q.id)).join(''))}`;
+}
+function aiAnswer(text, shown) {
+  const a = nextAsk(); if (!a) return;
+  if (a.p) RP.set(a.p, text, 'You');
+  else if (a.q) S.a[a.q.id] = a.kind === 'multi' ? text : text;
+  S.chat.push({ who: 'me', t: esc(shown || (Array.isArray(text) ? text.join(', ') : text)) });
+  if (VOICE) stopVoice();
+  AI_FLASH = a.k; const ack = ackFor(a.k);
+  THINK = true; persist(); renderAI();
+  setTimeout(() => { THINK = false; S.chat.push({ who: 'ai', t: ack, note: 1 }); AI_FLASH = a.k; renderAI(); }, reduce ? 30 : 650);
+}
+
+/* voice: the browser's speech recognition where it exists, a typed-out demo where it doesn't */
+let VOICE = null;
+function startVoice() {
+  const a = nextAsk(), ta = $('#ai-in'); if (!ta) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    const r = new SR(); r.lang = 'en-IN'; r.interimResults = true; r.continuous = true; const base = ta.value ? ta.value + ' ' : '';
+    r.onresult = e => { let t = ''; for (const x of e.results) t += x[0].transcript; const el = $('#ai-in'); if (el) el.value = base + t; };
+    r.onerror = () => { stopVoice(); toast('The mic didn\u2019t work. Typing works the same.'); };
+    r.onend = () => { if (VOICE === r) stopVoice(); };
+    try { r.start(); VOICE = r; } catch { return; }
+  } else {
+    const smp = (a.q && a.q.sample) || P_SAMPLE[a.p];
+    if (!smp || typeof smp !== 'string') { toast('Voice isn\u2019t available in this browser. Typing works the same.'); return; }
+    toast('Voice isn\u2019t available here, so this plays a demo answer.');
+    VOICE = { demo: true }; let i = 0; ta.value = '';
+    VOICE.iv = setInterval(() => { const el = $('#ai-in'); if (!el || !VOICE) return; i = Math.min(smp.length, i + 3); el.value = smp.slice(0, i); if (i >= smp.length) stopVoice(); }, reduce ? 1 : 24);
+  }
+  const v = $('#ai-in').value; renderAI(); $('#ai-in').value = v;
+}
+function stopVoice() {
+  const v = VOICE; VOICE = null; if (!v) return;
+  if (v.iv) clearInterval(v.iv); else try { v.stop(); } catch {}
+  const el = $('#ai-in'), t = el ? el.value : '';
+  const b = $('[data-act=ai-mic]'); if (b) { b.classList.remove('live'); b.innerHTML = ic('mic'); b.setAttribute('aria-label', 'Answer by voice'); }
+  if (el) { el.value = t; el.focus(); }
+}
+
+/* bring your own AI: one prompt out, one reply back */
+function byoPrompt() {
+  const b = band(), sets = b ? [[b, Q[b]]] : [['early', Q.early], ['later', Q.later]];
+  const block = (q, extra = '') => `### ${q.id}\n${q.q}${q.hint ? ' (' + q.hint + ')' : ''}${q.opts ? `\nPick ${q.type === 'multi' ? 'one or more, comma separated' : 'one'}: ${q.opts.join(' | ')}` : ''}${extra}`;
+  return `I'm applying for a seat at The Repo Summit 2027, an invite-only working day in Bengaluru for serious founders. Use what you know about me and my company to draft my answers. Be specific and honest, plain words, no hype. Where you don't know something, write [CHECK] instead of guessing.
+
+Reply ONLY in this format: a line "### id" then the answer, for every block below.
+
+### stage
+Pick one: ${STAGES.map(s => s.id).join(' | ')}
+
+### oneLiner
+What the company does, in one line.
+${sets.map(([k, qs]) => `\n${sets.length > 1 ? `(${k === 'early' ? 'If the stage is idea, building, pre-seed or seed, answer these' : 'If the stage is series-a or later, answer these instead'})\n` : ''}${qs.map(q => block(q)).join('\n\n')}`).join('\n')}
+
+${Q.why.map(q => block(q)).join('\n\n')}`;
+}
+function byoParse(txt) {
+  const parts = String(txt).split(/^\s*#{2,3}\s*([\w-]+)\s*:?\s*$/m), got = {};
+  for (let i = 1; i < parts.length; i += 2) got[parts[i].toLowerCase()] = parts[i + 1].trim();
+  let n = 0;
+  if (got.stage) { const st = STAGES.find(s => got.stage.toLowerCase().includes(s.id) || got.stage.toLowerCase().includes(s.t.toLowerCase())); if (st) { S.stageId = st.id; RP.set('company.stage', st.t, 'Your AI'); n++; } }
+  if (got.oneliner && !/\[CHECK\]/i.test(got.oneliner)) { RP.set('company.oneLiner', got.oneliner, 'Your AI'); n++; }
+  const qs = [...(band() ? qset() : Q.early), ...Q.why];
+  for (const q of qs) {
+    const v = got[q.id.toLowerCase()]; if (!v || /^\[CHECK\]$/i.test(v)) continue;
+    if (q.type === 'chips') { const o = q.opts.find(o => v.toLowerCase().includes(o.toLowerCase())); if (o) { S.a[q.id] = o; n++; } }
+    else if (q.type === 'multi') { const os = q.opts.filter(o => v.toLowerCase().includes(o.toLowerCase().replace(/\u2019/g, "'")) || v.toLowerCase().includes(o.toLowerCase())); if (os.length) { S.a[q.id] = os; n++; } }
+    else { S.a[q.id] = v.replace(/\s+\n/g, '\n'); n++; }
+  }
+  return n;
+}
+function openBYO() {
+  const m = modal(`<div class="md-h">${ic('brain')}<b>Draft it with your own AI</b><button class="sa-ib sm" data-close aria-label="Close">${ic('x')}</button></div>
+    <ol class="byo"><li><b>Copy this prompt</b> into ChatGPT, Claude or Gemini, where it already knows your work.
+      <textarea class="ans mono" id="byo-p" rows="6" readonly>${esc(byoPrompt())}</textarea>
+      <div class="row"><button class="go alt sm" data-copy>${ic('copy')}Copy prompt</button><a class="go alt sm" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT</a><a class="go alt sm" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a></div></li>
+      <li><b>Paste its reply here.</b> Every <code>### id</code> block lands in the right field. Anything marked [CHECK] stays empty.
+      <textarea class="ans" id="byo-r" rows="6" placeholder="### stage&#10;seed&#10;&#10;### what&#10;\u2026"></textarea></li></ol>
+    <div class="md-f"><button class="lnk sm" data-sp>${ic('spark')}Use a sample reply (demo)</button><span class="sp"></span><button class="go pri" data-ok>Fill my application</button></div>`);
+  m.classList.add('wide');
+  $('[data-copy]', m).onclick = () => { navigator.clipboard && navigator.clipboard.writeText(byoPrompt()).then(() => toast('Prompt copied.'), () => {}); const t = $('#byo-p', m); t.select(); };
+  $('[data-sp]', m).onclick = () => { const b = band() || 'early'; $('#byo-r', m).value = `### stage\n${S.stageId || 'seed'}\n\n### oneLiner\n${P_SAMPLE['company.oneLiner']}\n\n` + [...Q[b], ...Q.why].map(q => `### ${q.id}\n${Array.isArray(q.sample) ? q.sample.join(', ') : q.sample}`).join('\n\n'); };
+  $('[data-ok]', m).onclick = () => {
+    const n = byoParse($('#byo-r', m).value);
+    if (!n) { toast('Nothing matched. Check the reply keeps the ### lines.'); return; }
+    S.mode = 'ai'; S.chat = S.chat || []; S.askK = '';
+    S.chat.push({ who: 'me', t: `${ic('brain')} Pasted a draft from my own AI` }, { who: 'ai', t: `I filled in ${n} answer${n > 1 ? 's' : ''} from your AI. Read them on the right and fix anything that doesn\u2019t sound like you. I\u2019ll ask for what\u2019s left.`, note: 1 });
+    persist(); closeModal(); renderFlow(); toast(`${n} answers filled in.`);
+  };
+}
+
+/* =====================================================================
    EVENTS
    ===================================================================== */
 A.addEventListener('input', e => {
@@ -406,6 +639,7 @@ A.addEventListener('input', e => {
   if (t.dataset.a) { S.a[t.dataset.a] = t.value; soon(); flashSaved(); const w = $(`[data-wc="${t.dataset.a}"]`); if (w) w.textContent = words(t.value) + ' words'; }
   if (t.dataset.profile) flashSaved();
 });
+A.addEventListener('keydown', e => { if (e.target.id === 'ai-in' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); const t = e.target.value.trim(); if (t) aiAnswer(t); } });
 A.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.act === 'agree') { S.agree = t.checked; persist(); renderFlow(); }
@@ -414,7 +648,7 @@ A.addEventListener('change', e => {
 A.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); return; }
   const stg = e.target.closest('[data-stage]'); if (stg) { const prev = band(); S.stageId = stg.dataset.stage; RP.set('company.stage', stageName(), 'You'); persist(); if (prev && prev !== band()) toast(`Switched to ${band() === 'early' ? 'early' : 'later'} stage questions.`); renderFlow(); return; }
-  const chip = e.target.closest('.chips button'); if (chip) {
+  const chip = e.target.closest('.chips[data-q] button'); if (chip) {
     const wrap = chip.parentElement, id = wrap.dataset.q, o = chip.textContent;
     if (wrap.hasAttribute('data-multi')) { const cur = S.a[id] || []; S.a[id] = cur.includes(o) ? cur.filter(x => x !== o) : cur.concat(o); } else S.a[id] = S.a[id] === o ? '' : o;
     persist(); $$('button', wrap).forEach(b => { const on = wrap.hasAttribute('data-multi') ? S.a[id].includes(b.textContent) : S.a[id] === b.textContent; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); flashSaved(); return;
@@ -423,9 +657,22 @@ A.addEventListener('click', e => {
   const pf = e.target.closest('[data-proof]'); if (pf) { openProof(pf.dataset.proof); return; }
   const up = e.target.closest('[data-unproof]'); if (up) { S.proofs = S.proofs.filter(x => x.k !== up.dataset.unproof); persist(); refresh(); return; }
   const sh = e.target.closest('[data-share]'); if (sh) { share(sh.dataset.share); return; }
+  const as = e.target.closest('[data-aistage]'); if (as) { S.stageId = as.dataset.aistage; RP.set('company.stage', stageName(), 'You'); const st = STAGES.find(x => x.id === S.stageId); S.chat.push({ who: 'me', t: esc(st.t) }); AI_FLASH = 'stage'; S.chat.push({ who: 'ai', t: `Got it, ${esc(st.t)}. I\u2019ll ask the ${band() === 'early' ? 'early' : 'later'} stage questions.`, note: 1 }); persist(); renderAI(); return; }
+  const ac = e.target.closest('[data-aichips] button'); if (ac) { const w = ac.parentElement, q = [...qset(), ...Q.why].find(x => x.id === w.dataset.aichips); if (!q) return; if (w.hasAttribute('data-m')) { if (AI_MULTI.id !== q.id) AI_MULTI = { id: q.id, v: [] }; const o = ac.textContent; AI_MULTI.v = AI_MULTI.v.includes(o) ? AI_MULTI.v.filter(x => x !== o) : AI_MULTI.v.concat(o); renderAI(); } else aiAnswer(ac.textContent); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act;
   switch (act) {
+    case 'pick': S.mode = b.dataset.mode; persist(); renderFlow(); scrollTo({ top: 0 }); break;
+    case 'mode': if (VOICE) stopVoice(); S.mode = b.dataset.mode; if (S.mode === 'form' && !S.step) S.step = 'you'; persist(); renderFlow(); break;
+    case 'byo': openBYO(); break;
+    case 'draft': { const m = modal(`<div class="md-h">${ic('list')}<b>Your application</b><button class="sa-ib sm" data-close aria-label="Close">${ic('x')}</button></div><div class="ai-draft in-md">${draftHTML()}</div>`); m.addEventListener('click', ev => { const f = ev.target.closest('[data-act=ai-form]'); if (f) { closeModal(); S.mode = 'form'; S.step = f.dataset.step; persist(); renderFlow(); } }); break; }
+    case 'ai-send': { const t = ($('#ai-in') || {}).value || ''; if (!t.trim()) { $('#ai-in') && $('#ai-in').focus(); return; } aiAnswer(t.trim()); break; }
+    case 'ai-sample': { const a = nextAsk(), smp = a.q ? a.q.sample : P_SAMPLE[a.p]; if (smp) aiAnswer(smp); break; }
+    case 'ai-skip': { const a = nextAsk(); if (a.q) { S.skip = (S.skip || []).concat(a.q.id); S.chat.push({ who: 'me', t: 'Skip' }); persist(); renderAI(); } break; }
+    case 'ai-multi': { const a = nextAsk(); if (a.q && AI_MULTI.id === a.q.id && AI_MULTI.v.length) { const v = AI_MULTI.v; AI_MULTI = { id: '', v: [] }; aiAnswer(v); } break; }
+    case 'ai-mic': VOICE ? stopVoice() : startVoice(); break;
+    case 'ai-form': S.mode = 'form'; S.step = b.dataset.step; persist(); renderFlow(); scrollTo({ top: 0 }); break;
+    case 'ai-review': S.mode = 'form'; S.step = 'review'; persist(); renderFlow(); scrollTo({ top: 0 }); break;
     case 'sso': Repo.signIn({ quick: true, via: b.dataset.via === 'Email' ? null : b.dataset.via, reason: 'Sign in to apply for the Summit', sub: 'One Repo account for the Summit, the Awards and the platform.', then: () => { S.step = S.step || 'you'; persist(); render(); } }); break;
     case 'theme': { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = t; localStorage.setItem('repo-theme', t); break; }
     case 'proofs': { const m = modal(`<div class="md-h">${ic('bolt')}<b>Proof you\u2019re building</b><button class="sa-ib sm" data-close aria-label="Close">${ic('x')}</button></div><div class="pfs compact">${PROOF.map(p => proofCard(p, true)).join('')}</div>`); m.addEventListener('click', ev => { const p = ev.target.closest('[data-proof]'), u = ev.target.closest('[data-unproof]'); if (p) openProof(p.dataset.proof); if (u) { S.proofs = S.proofs.filter(x => x.k !== u.dataset.unproof); persist(); closeModal(); refresh(); } }); break; }
@@ -445,7 +692,7 @@ A.addEventListener('click', e => {
     case 'edit': S.status = ''; S.step = 'review'; persist(); renderFlow(); scrollTo({ top: 0 }); break;
     case 'approve': S.status = 'approved'; persist(); renderDone(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); break;
     case 'unapprove': S.status = 'sent'; persist(); renderDone(); break;
-    case 'restart': { RP.setApp('summit', { a: {}, proofs: [], shares: {}, step: 'you', status: '', stageId: '', video: null, agree: false, place: 0 }); location.reload(); } break;
+    case 'restart': { RP.setApp('summit', { a: {}, proofs: [], shares: {}, step: 'you', status: '', stageId: '', video: null, agree: false, place: 0, mode: '', chat: [], askK: '', skip: [] }); location.reload(); } break;
   }
 });
 function share(k) {

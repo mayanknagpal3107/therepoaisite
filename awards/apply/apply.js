@@ -316,11 +316,12 @@ function renderApp() {
       <div class="seg" role="group" aria-label="How you answer"><button data-act="mode" data-mode="form" aria-pressed="${!guided}">${ic('edit')}<span>Fill in myself</span></button><button data-act="mode" data-mode="guided" aria-pressed="${guided}">${ic('spark')}<span>Guided mode</span></button></div>
       ${themeBtn()}<span data-repo-shell></span>
     </header>
+    ${guided ? '' : '<div class="bar" aria-hidden="true"><i id="pbar"></i></div>'}
     <button class="mtrack" data-act="drawer" aria-label="Show all sections"><span id="mtrack"></span>${ic('menu')}</button>
     <div class="ws">
       <nav class="rail" id="rail" aria-label="Application sections"></nav>
       <main class="pane" id="pane"></main>
-      ${guided ? '<aside class="draft" id="draft" aria-label="Your draft"></aside>' : ''}
+      ${guided ? '<aside class="draft" id="draft" aria-label="Your draft"></aside>' : '<aside class="side" id="side" aria-label="Your application at a glance"></aside>'}
     </div>`;
   paintRail(); paintPane(); paintSaved();
 }
@@ -334,19 +335,34 @@ setInterval(paintSaved, 20000);
 function paintRail() {
   const rail = $('#rail'); if (!rail) return;
   const secs = sections(), cur = S.sec;
-  const top = id => { const s = secById(id); const on = cur === id; const d = secDone(s); return `<button class="r1 ${on ? 'on' : ''} ${d ? 'done' : ''}" data-act="sec" data-sec="${id}" ${on ? 'aria-current="step"' : ''}><i>${d ? ic('check') : ''}</i>${s.t}${id === 'categories' && S.cats.length ? `<em>${S.cats.length}</em>` : ''}</button>`; };
+  const NUM = { about: 1, company: 2, categories: 3, review: 5 };
+  const top = id => { const s = secById(id); const on = cur === id; const d = secDone(s); return `<button class="r1 ${on ? 'on' : ''} ${d ? 'done' : ''}" data-act="sec" data-sec="${id}" ${on ? 'aria-current="step"' : ''}><i>${d ? ic('check') : `<span class="n">${NUM[id]}</span>`}</i>${s.t}${id === 'categories' && S.cats.length ? `<em>${S.cats.length}</em>` : ''}</button>`; };
   const evidence = S.cats.map(slug => {
     const a = award(slug), ss = catSecs(slug), n = ss.filter(secDone).length, open = cur.startsWith('ev:' + slug + ':');
     return `<div class="rcat ${open ? 'open' : ''}"><button class="rc" data-act="sec" data-sec="${ss[0].id}">${glyph(a.slug, a.family)}<b>${esc(shortName(a))}</b><em>${open ? '–' : `${n} of ${ss.length}`}</em></button>
       ${open ? `<div class="rsub">${ss.map(s => `<button class="${s.id === cur ? 'on' : ''} ${secDone(s) ? 'done' : ''}" data-act="sec" data-sec="${s.id}" ${s.id === cur ? 'aria-current="step"' : ''}>${secDone(s) ? ic('check') : '<i></i>'}${esc(s.t)}</button>`).join('')}</div>` : ''}</div>`;
   }).join('');
   rail.innerHTML = `<div class="rin">${top('about')}${top('company')}${top('categories')}
-    <div class="r1 lbl ${cur.startsWith('ev:') ? 'on' : ''}"><i>${S.cats.length && S.cats.every(sl => catSecs(sl).every(secDone)) ? ic('check') : ''}</i>Evidence</div>
+    <div class="r1 lbl ${cur.startsWith('ev:') ? 'on' : ''}"><i>${S.cats.length && S.cats.every(sl => catSecs(sl).every(secDone)) ? ic('check') : '<span class="n">4</span>'}</i>Evidence</div>
     ${S.cats.length ? evidence : '<p class="rnone">Pick an award to see its questions.</p>'}
     ${top('review')}
     <div class="rfoot"><button class="lnk" data-act="reset">Start the demo again</button></div></div>`;
   const idx = secs.findIndex(s => s.id === cur), done = secs.filter(s => s.id !== 'review' && secDone(s)).length;
+  const pb = $('#pbar'); if (pb) pb.style.width = Math.round(done / (secs.length - 1) * 100) + '%';
+  paintSide();
   const mt = $('#mtrack'); if (mt) mt.innerHTML = `<b>${esc(curTitle())}</b><small>${done} of ${secs.length - 1} done</small><i class="pbar"><i style="width:${Math.round(done / (secs.length - 1) * 100)}%"></i></i>`;
+}
+function prevSec(id = S.sec) { const secs = sections(); const i = secs.findIndex(s => s.id === id); return i > 0 ? secs[i - 1] : null; }
+/* form view: the right-hand panel, like the Summit form's proof panel */
+function paintSide() {
+  const el = $('#side'); if (!el) return;
+  const vid = get('about.video'), cert = get('company.cert'), secs = sections(), done = secs.filter(s => s.id !== 'review' && secDone(s)).length;
+  el.innerHTML = `<div class="sp-card"><div class="sp-h"><b>Your application</b><span class="cnt ${done === secs.length - 1 ? 'ok' : ''}">${done} of ${secs.length - 1} done</span></div>
+    <p>The jury reads your evidence for each award. Add what you can; it saves as you go.</p>
+    <div class="sp-l">${S.cats.length ? S.cats.map(sl => { const a = award(sl), ss = catSecs(sl), n = ss.filter(secDone).length; return `<button class="sp-a ${n === ss.length ? 'ok' : ''}" data-act="sec" data-sec="${(ss.find(x => !secDone(x)) || ss[0]).id}">${glyph(a.slug, a.family)}<span><b>${esc(shortName(a))}</b><small>${n} of ${ss.length} answered</small></span>${n === ss.length ? ic('check') : ic('arrow')}</button>`; }).join('') : `<button class="sp-a" data-act="sec" data-sec="categories">${ic('plus')}<span><b>Pick up to three awards</b><small>We suggest the best fits</small></span>${ic('arrow')}</button>`}</div>
+    <div class="sp-v ${vid ? 'ok' : ''}">${ic('cam')}<span>${vid ? 'Intro video added' : 'Intro video still needed'}</span>${vid ? ic('check') : '<button class="lnk" data-act="sec" data-sec="about">Add</button>'}</div>
+    <div class="sp-v ${cert ? 'ok' : ''}">${ic('doc')}<span>${cert ? 'Certificate added' : 'Incorporation certificate'}</span>${cert ? ic('check') : '<button class="lnk" data-act="sec" data-sec="company">Add</button>'}</div></div>
+    <button class="sp-g" data-act="mode" data-mode="guided"><span class="orb"></span><span><b>Rather talk it through?</b><small>Guided mode asks the questions by voice, text or video and fills this in for you.</small></span></button>`;
 }
 const curTitle = () => { const s = secById(S.sec); return s.cat ? `${shortName(award(s.cat))} · ${s.t}` : s.t; };
 
@@ -375,17 +391,18 @@ function field(path, label, wide) {
 }
 function formFor(sec, compact) {
   const nxt = nextSec(sec.id);
-  const cta = `<div class="cta"><button class="go acc" data-act="next">${nxt.id === 'review' ? 'Continue to review' : nxt.cat && nxt.cat !== sec.cat ? `Continue to ${esc(shortName(award(nxt.cat)))}` : sec.id === 'categories' ? 'Continue to evidence' : 'Continue'} ${ic('arrow')}</button></div>`;
-  if (sec.id === 'about') return `<p class="kick">About you</p><h2 class="q">The person behind the work.</h2><p class="qh">Filled in from your Repo profile. Change anything here and it changes everywhere on Repo.</p>
+  const prv = prevSec(sec.id), back = prv ? `<button class="go alt" data-act="sec" data-sec="${prv.id}">${ic('back')}Back</button>` : '<span></span>';
+  const cta = `<div class="cta nav-b">${back}<button class="go acc" data-act="next">${nxt.id === 'review' ? 'Continue to review' : nxt.cat && nxt.cat !== sec.cat ? `Continue to ${esc(shortName(award(nxt.cat)))}` : sec.id === 'categories' ? 'Continue to evidence' : 'Continue'} ${ic('arrow')}</button></div>`;
+  if (sec.id === 'about') return `<p class="kick"><b>01</b> · About you</p><h2 class="q">The person behind <span>the work.</span></h2><p class="qh">Filled in from your Repo profile. Change anything here and it changes everywhere on Repo.</p>
     <div class="grid">${PERSON.map(([p, l]) => field(p, l)).join('')}</div>${itemHTML('about.video', ABOUT_VIDEO)}${compact ? '' : cta}`;
-  if (sec.id === 'company') return `<p class="kick">About the company</p><h2 class="q">The company, as the jury will see it.</h2>
+  if (sec.id === 'company') return `<p class="kick"><b>02</b> · About the company</p><h2 class="q">The company, <span>as the jury will see it.</span></h2>
     <div class="grid">${COMPANY.map(([p, l]) => field(p, l)).join('')}</div>${itemHTML('company.cert', CERT)}${compact ? '' : cta}`;
-  if (sec.id === 'categories') return categoriesHTML(compact) + (compact ? '' : `<div class="cta between"><button class="lnk" data-act="browse">${S.browse ? 'Show my suggestions' : 'None of these quite right? Browse the full list.'}</button><button class="go acc" data-act="next" ${S.cats.length ? '' : 'disabled'}>Continue to evidence ${ic('arrow')}</button></div>`);
+  if (sec.id === 'categories') return categoriesHTML(compact) + (compact ? '' : `<div class="cta between nav-b"><button class="go alt" data-act="sec" data-sec="company">${ic('back')}Back</button><span class="sp"></span><button class="lnk" data-act="browse">${S.browse ? 'Show my suggestions' : 'None of these quite right? Browse the full list.'}</button><button class="go acc" data-act="next" ${S.cats.length ? '' : 'disabled'}>Continue to evidence ${ic('arrow')}</button></div>`);
   if (sec.id === 'review') return reviewHTML();
   const a = award(sec.cat), ss = catSecs(sec.cat), n = ss.filter(s => !s.step.entry).findIndex(s => s.id === sec.id) + 1, tot = ss.filter(s => !s.step.entry).length;
   const st = sec.step;
-  return `<p class="kick">${st.entry ? 'Entry check for' : `${n} of ${tot} for`} <b>${esc(a.name)}</b></p>
-    <h2 class="q">${st.entry ? '' : `<span class="tt">${esc(st.title)}</span> `}${esc(st.q)}${st.draft ? ' <em class="draft" title="Final wording to come from Mayank and KPMG">Draft question</em>' : ''}</h2>
+  return `<p class="kick"><b>04</b> · ${st.entry ? 'Entry check for' : `${n} of ${tot} for`} <b>${esc(a.name)}</b></p>
+    <h2 class="q long">${st.entry ? '' : `<span class="tt">${esc(st.title)}</span> `}${esc(st.q)}${st.draft ? ' <em class="draft" title="Final wording to come from Mayank and KPMG">Draft question</em>' : ''}</h2>
     ${st.hint ? `<p class="qh">${esc(st.hint)}</p>` : ''}
     ${st.items.map(it => itemHTML(`${sec.cat}.${st.id}.${it.id}`, it, st)).join('')}
     ${st.note ? `<p class="note">${esc(st.note)}</p>` : ''}${compact ? '' : cta}`;
@@ -452,8 +469,8 @@ function categoriesHTML(compact) {
   const sug = suggestions(), extra = S.cats.filter(s => !sug.some(a => a.slug === s)).map(award);
   const list = S.browse && !compact ? ENTERABLE : [...extra, ...sug];
   const company = RP.val('company.name') || 'your work';
-  return `<p class="kick">Award categories · <b>${S.cats.length} of ${MAX_CATS}</b> selected</p>
-    <h2 class="q">${S.browse ? 'All the awards you can apply for.' : `From what you’ve told us, these fit ${esc(company)} best.`}</h2>
+  return `<p class="kick"><b>03</b> · Award categories · <b>${S.cats.length} of ${MAX_CATS}</b> selected</p>
+    <h2 class="q">${S.browse ? 'All the awards <span>you can apply for.</span>' : `From what you’ve told us, <span>these fit ${esc(company)} best.</span>`}</h2>
     <p class="qh">Pick one, or up to three. Each one needs its own evidence, so fewer and stronger usually scores better.${S.from ? ` ${esc(award(S.from).name)} is selected because you came from its page.` : ''}</p>
     <div class="cards ${compact ? 'sm' : ''}">${list.map(a => catCard(a, compact)).join('')}</div>`;
 }
@@ -465,7 +482,7 @@ function reviewHTML(compact) {
   const ev = S.cats.map(sl => { const ss = catSecs(sl), n = ss.filter(secDone).length; return `<b>${esc(shortName(award(sl)))} · <span class="${n < ss.length ? 'bad' : ''}">${n} of ${ss.length}</span></b>`; }).join('');
   const d = S.decl || {};
   const ok = !miss.length && d.a && d.b;
-  return `${compact ? '' : `<h2 class="q big">Does this reflect where you are now?<span>Check your details and the context you want us to consider.</span></h2>`}
+  return `${compact ? '' : `<p class="kick"><b>05</b> · Review &amp; submit</p><h2 class="q big">Does this reflect <em class="acc">where you are now?</em><span>Check your details and the context you want us to consider.</span></h2>`}
     <div class="rvs">
       ${card('About you', `<b>${esc(name)} · ${esc(t)}</b><small>${get('about.video') ? 'Intro video added' : '<span class="bad">Intro video still to add</span>'}</small>`, 'about', !secDone(secById('about')))}
       ${card('About the company', `<b>${esc([RP.val('company.name'), RP.val('company.registeredIn'), RP.val('company.founded')].filter(Boolean).join(' · '))}</b><small>${get('company.cert') ? 'Certificate of incorporation added' : '<span class="bad">Certificate still to add</span>'}</small>`, 'company', !secDone(secById('company')))}

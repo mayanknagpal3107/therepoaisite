@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T19:50:05.759Z",
+ "at": "2026-12-17T20:05:44.108Z",
  "shots": [
   "admin-awards",
   "admin-brains",
@@ -50,9 +50,11 @@
   "owner-stances",
   "owner-verify",
   "owner-welcome",
+  "summit-ai",
   "summit-build",
   "summit-eco",
   "summit-invited",
+  "summit-mode",
   "summit-profile",
   "summit-proof",
   "summit-share",

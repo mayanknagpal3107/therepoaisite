@@ -128,9 +128,11 @@ const R = {
   } },
   summit: { account: null, steps: {
     'summit-signin': p => go(p, '/summit/apply/', 900),
-    'summit-profile': async p => { await p.evaluate(a => localStorage.setItem('repo-account', JSON.stringify(a)), AISHA); await go(p, '/summit/apply/', 4200); await p.fill('[data-profile="person.phone"]', '+91 98450 21734'); await wait(300); },
+    'summit-mode': async p => { await p.evaluate(a => localStorage.setItem('repo-account', JSON.stringify(a)), AISHA); await go(p, '/summit/apply/', 900); },
+    'summit-profile': async p => { await p.click('[data-act=pick][data-mode=form]'); await wait(4200); await p.fill('[data-profile="person.phone"]', '+91 98450 21734'); await wait(300); },
     'summit-stage': async p => { await p.click('.nav-b .go.pri'); await wait(300); await p.click('[data-stage=seed]'); await wait(400); },
-    'summit-build': async p => { await p.click('.nav-b .go.pri'); await wait(300); for (let i = 0; i < 4; i++) { const s = await p.$('[data-sample]'); if (s) { await s.click(); await wait(120); } } await p.click('.chips[data-q=team] button >> nth=1'); await p.evaluate(() => scrollTo(0, 0)); await wait(300); },
+    'summit-ai': async p => { await p.click('[data-act=mode][data-mode=ai]'); await wait(900); await p.click('[data-act=ai-sample]'); await wait(1100); await p.fill('#ai-in', 'Saathi went live with the Karnataka farmer helpline on 12 August'); await wait(300); },
+    'summit-build': async p => { await p.click('[data-act=mode][data-mode=form]'); await wait(400); await p.click('.nav-b .go.pri'); await wait(300); for (let i = 0; i < 4; i++) { const s = await p.$('[data-sample]'); if (s) { await s.click(); await wait(120); } } { const t = await p.$('.chips[data-q=team] button:not(.on) >> text=With a co-founder'); if (t && !(await p.$('.chips[data-q=team] button.on'))) await t.click(); } await p.evaluate(() => scrollTo(0, 0)); await wait(300); },
     'summit-video': async p => { await p.click('.nav-b .go.pri'); await wait(500); },
     'summit-proof': async p => { await p.click('[data-act=vid-sample]'); await wait(200); await p.click('.nav-b .go.pri'); await wait(300); await p.click('.sa-main [data-proof=website]'); await p.click('[data-sp]'); await p.click('[data-ok]'); await wait(300); await p.click('.sa-main [data-proof=github]'); await p.click('[data-sp]'); await p.click('[data-ok]'); await wait(1300); },
     'summit-why': async p => { await p.click('.md [data-ok]'); await wait(300); await p.click('.nav-b .go.pri'); await wait(300); for (let i = 0; i < 4; i++) { const s = await p.$('[data-sample]'); if (s) { await s.click(); await wait(120); } } await p.evaluate(() => scrollTo(0, 0)); await wait(2800); },
