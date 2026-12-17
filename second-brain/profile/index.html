@@ -43,19 +43,19 @@ function profile() {
     <button class="icon-btn share" id="shr" aria-label="Share">${ic('share')}</button>
     <div class="row1">${av(p, 104)}<div><h1>${esc(p.n)} ${vf}</h1><div class="role">${esc(p.role)}</div><div class="mono" style="margin-top:4px">${esc(p.sec)} \u00b7 ${esc(groupName(p.g))}</div></div></div>
     <p class="bio">${esc(p.th)}</p>
-    <div class="badges"><span class="tag amber">${ic('trophy')}${esc(p.im)}</span><span class="tag grad">${ic('spark')}Second brain \u00b7 demo</span>${covTag(p.cov)}<span class="tag">Data coverage ${mind}/100</span>${p.owner ? '<span class="tag blue">Claimed</span>' : '<span class="tag">Not yet claimed</span>'}</div>
+    <div class="badges"><span class="tag amber">${ic('trophy')}${esc(p.im)}</span><span class="tag grad">${ic('spark')}Second brain \u00b7 demo</span>${covTag(p.cov)}<span class="tag">Data coverage ${mind}/100</span><span class="tag">${ic('refresh')}Updated ${new Date(Date.now() - (T.hash(p.id) % 20) * 864e5).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>${p.owner ? '<span class="tag blue">Claimed</span>' : '<span class="tag">Not yet claimed</span>'}</div>
     <div class="stats">${st.map(([k, v]) => `<div><b>${esc(v)}</b><small>${k}</small></div>`).join('')}</div>
     <button class="tailor" id="ttw" style="margin-bottom:8px"><span class="ic" style="display:grid;place-items:center;width:40px">${ic('link')}</span><span class="t"><b>Take this brain to where you work</b><small>ChatGPT, Claude, Cursor, Slack, WhatsApp or API</small></span>${ic('arrow')}</button>
     <button class="tailor" id="tailor"><span class="stack">${av({ id: 'u1', n: 'You' }, 24)}${av(p, 24)}</span><span class="t"><b>Tailor ${esc(first)}\u2019s second brain to you</b><small>3 quick questions \u00b7 about 30 sec</small></span>${ic('arrow')}</button>
   </section>
 
-  <div class="sec-h"><h2>Thesis</h2></div>
+  <div class="sec-h"><h2>How they think</h2></div>
   <div class="soft-card" style="padding:22px"><p style="margin:0;font:400 22px/1.4 var(--font);letter-spacing:-.01em">\u201c${esc(p.th)}\u201d</p><p class="mono" style="margin:12px 0 0">Paraphrased from public talks and writing \u00b7 sample</p></div>
 
-  <div class="sec-h"><h2>Achievements</h2></div>
+  <div class="sec-h"><h2>What they built</h2></div>
   <div class="card" style="padding:6px 18px">${p.a.map((a, i) => `<div class="setrow"><span class="ic">${ic(['trophy', 'target', 'spark', 'book'][i % 4])}</span><span class="t"><b>${esc(a)}</b></span></div>`).join('')}</div>
 
-  <div class="sec-h"><h2>Ask me about</h2><div class="ctl"><button class="icon-btn" data-car="ab" data-d="-1" aria-label="Previous">${ic('left')}</button><button class="icon-btn" data-car="ab" data-d="1" aria-label="Next">${ic('right')}</button></div></div>
+  <div class="sec-h"><h2>Ask about</h2><div class="ctl"><button class="icon-btn" data-car="ab" data-d="-1" aria-label="Previous">${ic('left')}</button><button class="icon-btn" data-car="ab" data-d="1" aria-label="Next">${ic('right')}</button></div></div>
   <div class="carousel" id="ab" style="grid-auto-columns:calc((100% - 16px)/2)">${p.ab.map(t => `<a class="qs ask-card" href="?u=${p.id}&tab=chat&q=${encodeURIComponent(t)}"><h3>${esc(t)}</h3><div class="who"><span class="tag">${ic('chat')}Ask ${esc(first)}</span><span class="circ">${ic('arrow')}</span></div></a>`).join('')}</div>
 
   <section class="real">
@@ -68,14 +68,14 @@ function profile() {
     </div>
   </section>
 
-  <div class="sec-h"><h2>Perspectives</h2><span class="muted">${p.pv.length}</span></div>
+  <div class="sec-h"><h2>In their words</h2><span class="muted">${p.pv.length}</span></div>
   ${p.pv.length ? `<div class="feed one">${p.pv.map((v, i) => `<article class="pv" style="animation-delay:${i * 50}ms"><div class="topic"><span class="tag">${esc(topicName(v.t))}</span> <span class="tag">Sample</span></div><div class="head">${av(p, 42)}<span><b>${esc(p.n)} ${vf}</b><small>${esc(p.role)}</small></span></div><div class="body">${esc(v.q).replace(esc(v.h), `<mark class="hl">${esc(v.h)}</mark>`)}</div><div class="acts"><a class="btn soft sm" href="?u=${p.id}&tab=chat&q=${encodeURIComponent('Tell me more: ' + v.h)}">${ic('chat')}Ask a follow-up</a></div></article>`).join('')}</div>`
   : `<div class="empty card">${ic('book')}<h3>Thin public footprint</h3><p>${esc(first)} hasn\u2019t said much in public yet. Perspectives appear here as more of their public material is added.</p></div>`}
 
-  <div class="sec-h"><h2>Where this second brain learned</h2></div>
+  <div class="sec-h"><h2>How this second brain was built</h2></div>
   <div class="g2e">${[['X', p.st[1] + ' posts', 'globe'], ['LinkedIn', p.st[2] + ' followers', 'users'], ['Podcasts', p.st[3] + ' episodes', 'mic'], ['YouTube', p.st[4], 'play'], ['Own writing', p.st[0], 'book'], ['Repo Summit sessions', 'Coming mid-2027', 'trophy']].map(([k, v, i]) => `<div class="src"><span class="ic">${ic(i)}</span><span class="t">${k}<small>${esc(v)}</small></span></div>`).join('')}</div>
 
-  <div class="sec-h"><h2>Similar second brains</h2></div>
+  <div class="sec-h"><h2>Also in the library</h2></div>
   <div class="carousel five" id="sim">${similar().map(x => `<div class="tw">${av(x, 64)}<h4>${esc(x.n)}</h4><p>${esc(x.role)}</p><a class="btn soft block sm" href="?u=${x.id}">View</a></div>`).join('')}</div>
 
   <div class="ask-bar"><form class="box" id="askf">${ic('clip')}<input name="q" placeholder="Ask ${esc(first)} anything" aria-label="Ask"><button type="button" class="icon-btn" aria-label="Voice">${ic('mic')}</button></form>

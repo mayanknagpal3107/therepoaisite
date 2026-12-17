@@ -88,7 +88,7 @@ async function loadPhotos() {
 function header(opts = {}) {
   const u = S.user;
   return `<header class="top ${opts.line ? 'line' : ''}" id="top">
-    <a class="logo" href="${BASE}"><span class="dot"></span>Repo<small>Second Brain</small></a>
+    <a class="logo" href="${BASE}"><span class="dot"></span>Repo<small>Build \u00b7 Second brains</small></a>
     <div class="mid">${opts.mid || ''}</div>
     <div class="right">
       <button class="icon-btn mode" data-act="theme" aria-label="Switch light or dark">${ic('moon', 'moon')}${ic('sun', 'sun')}</button>

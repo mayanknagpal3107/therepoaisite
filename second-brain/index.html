@@ -23,7 +23,7 @@
 const { D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, toast, addPerspective, fmtAgo, covTag, groupName, topicName, BASE } = T;
 const P = D.byId;
 let topic = 'all', feedN = 8, rotI = 0;
-const ROT = ['the people behind UPI and Aadhaar', 'founders who bootstrapped to profit', 'Indian SaaS that sells to the world', 'investors who write the first cheque', 'operators who scaled to IPO'];
+const ROT = ['the builders behind UPI and Aadhaar', 'founders who bootstrapped to profit', 'Indian SaaS that sells to the world', 'investors who write the first cheque', 'operators who took it to IPO'];
 
 const miniSearch = `<form class="mini-search" id="ms"><div class="box">${ic('search')}<input name="q" placeholder="Ask founders anything about building" aria-label="Search"><button class="icon-btn" type="button" aria-label="Voice">${ic('mic')}</button></div></form>`;
 function shell(on, mid) {
@@ -72,28 +72,38 @@ function home() {
   const feed = pvOf(topic);
   $('#view').innerHTML = `
   <section class="hero">
-    <h1>Get perspectives from<span class="rot grad-text" id="rot"><span>${ROT[rotI]}</span></span></h1>
-    <p>Ask the second brains of ${D.ALL.length - 1} founders, operators and investors about building a company. Each one answers the way that person thinks, with sources.</p>
+    <h1>Think it through with<span class="rot grad-text" id="rot"><span>${ROT[rotI]}</span></span></h1>
+    <p>Their time doesn\u2019t scale. Their second brain does. Ask ${D.ALL.length - 1} of India\u2019s outlier founders and investors the question you actually have, and see where every answer comes from.</p>
     <form class="search" id="bigsearch"><div class="box">
-      <textarea name="q" rows="2" placeholder="Ask anything about starting up, fundraising, hiring or selling" aria-label="Ask"></textarea>
-      <div class="row"><span class="tag grad">${ic('spark')}Startups and entrepreneurship only</span><span style="display:flex;gap:4px"><button type="button" class="icon-btn" id="voice" aria-label="Voice">${ic('mic')}</button><button class="go" aria-label="Ask">${ic('up')}</button></span></div></div>
+      <textarea name="q" rows="2" placeholder="What are you stuck on? Raising, hiring, pricing, selling\u2026" aria-label="Ask"></textarea>
+      <div class="row"><span class="tag grad">${ic('spark')}Only startups and building</span><span style="display:flex;gap:4px"><button type="button" class="icon-btn" id="voice" aria-label="Voice">${ic('mic')}</button><button class="go" aria-label="Ask">${ic('up')}</button></span></div></div>
       <div class="sugg">${D.DEEP.slice(0, 5).map(d => `<button type="button" data-q="${esc(d[0].replace(/<[^>]+>/g, ''))}">${ic('search')}${d[0].replace(/<[^>]+>/g, '')}</button>`).join('')}</div>
     </form>
   </section>
   <div class="chips" role="tablist">${D.TOPICS.map(t => `<button class="pill ${t.id === topic ? 'on' : ''}" data-topic="${t.id}">${t.name}</button>`).join('')}</div>
-  ${qsCards.length ? `<div class="sec-h"><h2>Quick start</h2>${carCtl('qs')}</div>
-  <div class="carousel" id="qs">${qsCards.map(([t, tp, by]) => { const p = P[by]; return `<a class="qs" href="#q=${encodeURIComponent(t)}&t=${tp}"><h3>${esc(t)}</h3><div><div class="from">Perspectives from</div><div class="who"><span class="who-chip">${av(p, 26)}<span><b>${esc(p.n.split(' ')[0])}</b>, ${esc(p.role.split(',')[0])}</span></span><span class="circ">${ic('arrow')}</span></div></div></a>`; }).join('')}</div>` : ''}
-  ${ddCards.length ? `<div class="sec-h"><h2>Dive deeper</h2></div>
-  <div class="dd-grid">${ddCards.map(([q, tp, ids]) => `<a class="dd" href="#q=${encodeURIComponent(q.replace(/<[^>]+>/g, ''))}&t=${tp}"><p>${q}</p><div class="meta"><span><span class="stack">${ids.slice(0, 3).map(i => av(P[i], 24)).join('')}</span>${ids.length + 8} perspectives</span><span class="circ">${ic('edit')}</span></div></a>`).join('')}</div>` : ''}
-  <div class="sec-h"><h2>Popular second brains${topic !== 'all' ? ' on ' + esc(topicName(topic)) : ''}</h2>${carCtl('tw')}</div>
+  ${qsCards.length ? `<div class="sec-h"><h2>Start with a question</h2>${carCtl('qs')}</div>
+  <div class="carousel" id="qs">${qsCards.map(([t, tp, by]) => { const p = P[by]; return `<a class="qs" href="#q=${encodeURIComponent(t)}&t=${tp}"><h3>${esc(t)}</h3><div><div class="from">Answered by</div><div class="who"><span class="who-chip">${av(p, 26)}<span><b>${esc(p.n.split(' ')[0])}</b>, ${esc(p.role.split(',')[0])}</span></span><span class="circ">${ic('arrow')}</span></div></div></a>`; }).join('')}</div>` : ''}
+  ${ddCards.length ? `<div class="sec-h"><h2>Questions founders sit with</h2></div>
+  <div class="dd-grid">${ddCards.map(([q, tp, ids]) => `<a class="dd" href="#q=${encodeURIComponent(q.replace(/<[^>]+>/g, ''))}&t=${tp}"><p>${q}</p><div class="meta"><span><span class="stack">${ids.slice(0, 3).map(i => av(P[i], 24)).join('')}</span>${ids.length + 8} answers with sources</span><span class="circ">${ic('edit')}</span></div></a>`).join('')}</div>` : ''}
+  <div class="sec-h"><h2>In the library${topic !== 'all' ? ' \u00b7 ' + esc(topicName(topic)) : ''}</h2>${carCtl('tw')}</div>
   <div class="carousel five" id="tw">${brains.slice(0, 15).map(twinCard).join('')}</div>
-  <div class="sec-h"><h2>Perspectives${topic !== 'all' ? ' on ' + esc(topicName(topic)) : ''}</h2><a class="btn ghost sm" href="#people">All ${D.ALL.length - 1} people</a></div>
+  <div class="sec-h"><h2>In their words${topic !== 'all' ? ' \u00b7 ' + esc(topicName(topic)) : ''}</h2><a class="btn ghost sm" href="#people">All ${D.ALL.length - 1} people</a></div>
   <div class="feed" id="feed">${feed.slice(0, feedN).map(pvCard).join('')}</div>
   ${feed.length > feedN ? `<div style="text-align:center;margin-top:20px"><button class="btn soft" id="more">Show more</button></div>` : ''}
+  <section class="real" style="margin-top:40px">
+    <span class="mono" style="color:rgb(255 255 255 / .55)">PART OF REPO \u00b7 BUILD</span>
+    <h3>Knowledge that used to need an intro</h3>
+    <p>Second brains sit next to the skills library in Repo\u2019s Build district. Each one shows whose knowledge it is, where it was learned, and when it was last updated. This year\u2019s winners become next year\u2019s second brains.</p>
+    <div class="ways">
+      <a class="way" style="text-decoration:none" href="/skills/">${ic('grid')}<span><span class="k">Build</span><b>Skills library</b><small>What top founders actually use</small></span></a>
+      <button class="way" id="nom">${ic('spark')}<span><span class="k">Nominate</span><b>Nominate someone for a second brain</b><small>A name and one line on why</small></span></button>
+    </div>
+  </section>
   ${footer()}`;
   bindCards(); bindCar();
   $$('[data-topic]').forEach(b => b.onclick = () => { topic = b.dataset.topic; feedN = 8; home(); });
   $$('[data-shuf]').forEach(b => b.onclick = () => { const c = $('#' + b.dataset.shuf); [...c.children].sort(() => Math.random() - .5).forEach(x => c.appendChild(x)); });
+  const nom = $('#nom'); if (nom) nom.onclick = () => { const m = T.modal(`<h3>Nominate someone for a second brain</h3><p class="sub">Founders and investors whose thinking other builders should have on tap.</p><div class="field"><label>Name</label><input class="input" id="nn" placeholder="Full name"></div><div class="field"><label>Why them, in one line</label><input class="input" id="nw" placeholder="What builders would learn from them"></div><div style="display:flex;justify-content:flex-end"><button class="btn dark" id="ns">Send nomination</button></div>`); $('#ns', m).onclick = () => { if (!$('#nn', m).value.trim()) return toast('Add a name'); (S.noms = S.noms || []).unshift({ n: $('#nn', m).value.trim(), w: $('#nw', m).value.trim(), at: Date.now() }); save(); T.closeModal(); toast('Thanks. It goes to the Repo team.'); }; };
   const more = $('#more'); if (more) more.onclick = () => { feedN += 8; home(); setTimeout(() => $('#feed').lastElementChild.scrollIntoView({ block: 'end', behavior: 'smooth' }), 50); };
   const bs = $('#bigsearch'), ta = bs.q;
   bs.onsubmit = e => { e.preventDefault(); if (ta.value.trim()) go('#q=' + encodeURIComponent(ta.value.trim())); };
@@ -106,7 +116,7 @@ function home() {
   window.onscroll = () => top && hero && top.classList.toggle('scrolled', hero.getBoundingClientRect().bottom < 60);
   loadPhotos();
 }
-function twinCard(p) { return `<div class="tw">${av(p, 78)}<h4>${esc(p.n)} ${vf}</h4><p>${esc(p.role)}</p><div class="impact">${ic('trophy')}${esc(p.im)}</div><a class="btn soft block" href="${BASE}profile/?u=${p.id}">View profile</a></div>`; }
+function twinCard(p) { return `<div class="tw">${av(p, 78)}<h4>${esc(p.n)} ${vf}</h4><p>${esc(p.role)}</p><div class="impact">${ic('trophy')}${esc(p.im)}</div><a class="btn soft block" href="${BASE}profile/?u=${p.id}">Open second brain</a></div>`; }
 function footer() {
   return `<footer class="foot"><div><a class="logo" href="${BASE}"><span class="dot"></span>Repo<small>Second Brain</small></a><p style="max-width:44ch;margin-top:12px">Prototype. Every second brain here is an illustrative demo built from public talks and writing. None of these people has joined or endorsed Repo.</p></div>
   <div class="cols"><a href="${BASE}">Discover</a><a href="#people">People</a><a href="${BASE}studio/">Build your second brain</a><a href="${BASE}admin/">Admin portal</a><a href="/work/">Repo working files</a><a href="#" data-act="signup">Sign up</a></div></footer>`;
@@ -128,7 +138,7 @@ function results(q, t) {
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${people.map(p => `<a class="who-chip" style="text-decoration:none" href="${BASE}profile/?u=${p.id}&tab=chat&q=${encodeURIComponent(q)}">${av(p, 26)}<span>Ask <b>${esc(p.n.split(' ')[0])}</b></span></a>`).join('')}</div></div>
       <div class="sec-h" style="margin-top:26px"><h2>Top perspectives</h2></div>
       <div class="feed one">${top.map(pvCard).join('')}</div>`
-    : `<div class="empty">${ic('search')}<h3>No perspectives on that yet</h3><p>Second brains only talk about startups and entrepreneurship. Try fundraising, hiring, pricing or product.</p><a class="btn dark" href="#">Back to Discover</a></div>`}
+    : `<div class="empty">${ic('search')}<h3>No perspectives on that yet</h3><p>These second brains only cover building companies. Try raising, hiring, pricing or product.</p><a class="btn dark" href="#">Back to Discover</a></div>`}
   </div>${footer()}`;
   bindCards(); window.onscroll = null; loadPhotos();
   $('#ms').onsubmit = e => { e.preventDefault(); go('#q=' + encodeURIComponent($('#ms').q.value)); };
@@ -175,7 +185,7 @@ function saved() {
   shell('likes');
   const v = allPv().filter(x => S.likes.includes(x.by + x.t + x.h));
   $('#view').innerHTML = `<div class="narrow" style="padding:0"><div class="results-h"><h2>Saved</h2></div>
-  ${v.length ? `<div class="feed one">${v.map(pvCard).join('')}</div>` : `<div class="empty">${ic('heart')}<h3>Nothing saved yet</h3><p>Tap the heart on a perspective worth keeping. It\u2019ll wait for you here.</p><a class="btn grad" href="#">Go to Discover ${ic('arrow')}</a></div>`}</div>`;
+  ${v.length ? `<div class="feed one">${v.map(pvCard).join('')}</div>` : `<div class="empty">${ic('heart')}<h3>Nothing saved yet</h3><p>Save an answer worth coming back to. It waits here.</p><a class="btn grad" href="#">Go to Discover ${ic('arrow')}</a></div>`}</div>`;
   bindCards(); window.onscroll = null; loadPhotos();
 }
 
