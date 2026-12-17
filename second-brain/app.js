@@ -90,13 +90,7 @@ async function loadPhotos() {
 
 /* ---------- shell ---------- */
 function header(opts = {}) {
-  return `<header class="top ${opts.line ? 'line' : ''}" id="top">
-    <a class="logo" href="${BASE}"><img class="repo-mark" src="/kit/logo/repo.svg" alt="">Repo<small>Build \u00b7 Second brains</small></a>
-    <div class="mid">${opts.mid || ''}</div>
-    <div class="right">
-      <button class="icon-btn mode" data-act="theme" aria-label="Switch light or dark">${ic('moon', 'moon')}${ic('sun', 'sun')}</button>
-      <span data-repo-shell></span>
-    </div></header>`;
+  return window.RepoNav.html({ id: 'top', cls: opts.line ? 'rn-sc' : '', current: /\/admin\//.test(location.pathname) ? 'admin' : 'platform', modeAttrs: 'data-act="theme"', extra: `<div class="mid">${opts.mid || ''}</div>` });
 }
 function rail(on) {
   const items = [['discover', 'compass', 'Discover', BASE], ['people', 'users', 'People', BASE + '#people'], ['chats', 'chat', 'Chats', BASE + '#chats'], ['likes', 'heart', 'Saved', BASE + '#saved'], ['studio', 'user', 'My second brain', BASE + 'studio/'], ['council', 'spark', 'Wisdom Circle', '/wisdom-circle/']];

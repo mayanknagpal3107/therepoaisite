@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · The Repo</title>
+<link rel="icon" href="/kit/logo/repo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/kit/kit.css">
+<link rel="stylesheet" href="/kit/site-nav.css">
+<script>(()=>{const s=localStorage.getItem('repo-theme');document.documentElement.dataset.theme=s&&s!=='system'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+<script src="/kit/account.js"></script>
+<style>
+:root { --pg: #faf9f6; --pg-ink: #0b0b0c; --pg-mute: #5b5c60; --pg-line: rgba(11,11,12,.1); --pg-card: #fff; --acc: #c1151b; }
+:root[data-theme=dark] { color-scheme: dark; --pg: #0a0a0c; --pg-ink: #f3f3f4; --pg-mute: #a3a4a9; --pg-line: rgba(255,255,255,.12); --pg-card: rgba(255,255,255,.04); --acc: #ff5a5f; }
+html, body { margin: 0; }
+body.k-root, body { background: var(--pg); color: var(--pg-ink); font-family: var(--font); }
+main { max-width: 980px; margin: 0 auto; padding: clamp(36px, 7vw, 80px) clamp(18px, 4vw, 32px) 80px; }
+.eb { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--acc); margin: 0 0 14px; }
+h1 { font: 500 clamp(36px, 5.4vw, 60px)/1.02 var(--font); letter-spacing: -.04em; margin: 0 0 14px; }
+.lede { color: var(--pg-mute); font-size: 18px; line-height: 1.55; max-width: 56ch; margin: 0 0 40px; }
+h2 { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--pg-mute); margin: 36px 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card { display: block; padding: 20px; border: 1px solid var(--pg-line); border-radius: 18px; background: var(--pg-card); color: var(--pg-ink); text-decoration: none; transition: transform .25s var(--ease), border-color .2s; }
+a.card:hover { transform: translateY(-2px); border-color: var(--pg-ink); }
+.card b { display: block; font-weight: 500; font-size: 18px; letter-spacing: -.01em; margin-bottom: 6px; }
+.card span { color: var(--pg-mute); font-size: 15px; line-height: 1.5; }
+.card code { display: block; margin-top: 14px; font: 500 12px var(--mono); color: var(--pg-mute); }
+.card.soon { border-style: dashed; }
+.card.soon b::after { content: "Coming"; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--acc); margin-left: 10px; vertical-align: middle; }
+</style>
+</head>
+<body class="k-root">
+<header class="rn" data-rn="admin"></header>
+<script src="/kit/site-nav.js"></script>
+<main>
+  <p class="eb">Admin</p>
+  <h1>Run the Repo.</h1>
+  <p class="lede">Every admin tool in one place. Each one asks you to sign in as an admin before it opens.</p>
+
+  <h2>Platform</h2>
+  <div class="grid">
+    <a class="card" href="/second-brain/admin/"><b>Second Brain admin</b><span>Invite people, build and review their second brains, see what each one remembers.</span><code>/second-brain/admin/</code></a>
+    <a class="card" href="/wisdom-circle/admin/"><b>Wisdom Circle admin</b><span>Create and edit councils and who sits on them.</span><code>/wisdom-circle/admin/</code></a>
+  </div>
+
+  <h2>Awards and Summit</h2>
+  <div class="grid">
+    <div class="card soon"><b>Jury app</b><span>Every Awards entry and nomination, with the applicant's profile, for the jury to review.</span></div>
+    <div class="card soon"><b>Summit applications</b><span>Review who applied for the Summit and send invites.</span></div>
+  </div>
+
+  <h2>Working files</h2>
+  <div class="grid">
+    <a class="card" href="/work/"><b>Working files</b><span>PRDs, the deck, first principles and plans.</span><code>/work/</code></a>
+    <a class="card" href="/directory/"><b>All pages</b><span>Every page on the site, in one list.</span><code>/directory/</code></a>
+  </div>
+</main>
+<script>
+(() => {
+  const b = document.getElementById('mode'), r = document.documentElement;
+  if (b) b.onclick = () => { const t = r.dataset.theme === 'dark' ? 'light' : 'dark'; if (window.Repo && Repo.setTheme) Repo.setTheme(t); else localStorage.setItem('repo-theme', t); r.dataset.theme = t; };
+})();
+</script>
+</body>
+</html>
