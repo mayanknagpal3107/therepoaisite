@@ -8,6 +8,7 @@ Static site for Repo, deployed on Vercel. No build step: Vercel serves the files
 | --- | --- |
 | `/` | Holding homepage. Reserved for the real Repo site (homepage, sign-in, open part of the platform). |
 | `/second-brain/` | Second Brain prototype (old `/digital-twin` and `/digital-brain` redirect here): discover feed, people, profile and chat, `/admin/` invites, `/studio/` owner verify-and-tune |
+| `/wisdom-circle/` | Wisdom Circle (also `/boardroom`, `/council`): councils of Second Brain people in believer, bootstrapped, funded, investor, founder and expert seats debate a decision and give a scored verdict. `/wisdom-circle/admin/` creates councils (saved in the browser for now). Runs on `api/council.js`, which needs `ANTHROPIC_API_KEY` in Vercel. |
 | `/work/` | Working files hub. Not linked from the homepage and marked `noindex`. |
 | `/work/repo-world/` | Repo world, PRD v3 (districts, strategy memo, funnel, circles matrix, mock-ups, why-nots) |
 | `/work/circles/` | Repo circles, full-screen interactive |
