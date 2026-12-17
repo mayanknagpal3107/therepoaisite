@@ -20,6 +20,15 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/boardroom/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -33,5 +42,11 @@
       "destination": "/digital-twin/:path*",
       "permanent": false
     }
-  ]
+  ],
+  "functions": {
+    "api/boardroom.js": {
+      "maxDuration": 300,
+      "includeFiles": "api/_lib/boardroom-skill/**"
+    }
+  }
 }

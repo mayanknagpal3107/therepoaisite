@@ -1,0 +1,9 @@
+{
+  "name": "therepoaisite",
+  "private": true,
+  "type": "module",
+  "description": "Static Repo site. The only server code is api/ (Vercel functions).",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.22.0"
+  }
+}
