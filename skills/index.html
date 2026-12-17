@@ -293,13 +293,14 @@ body.open { overflow: hidden; }
   function render() {
     const m = k => (gsel === 'all' || (gsel === 'star' ? k.star : k.group === gsel)) && (!q || (k.title + ' ' + k.line + ' ' + k.tags.join(' ') + ' ' + (k.after || '')).toLowerCase().includes(q));
     let n = 0;
-    $('#groups').innerHTML = D.groups.map(g => { const ks = outl.filter(k => k.group === g.id && m(k)); n += ks.length; return ks.length ? `<div class="grp"><div class="grp-h"><h3>${esc(g.name)}</h3><p>${esc(g.line)}</p></div><div class="grid">${ks.map(card).join('')}</div></div>` : ''; }).join('');
+    $('#groups').innerHTML = D.groups.map(g => { const ks = outl.filter(k => k.group === g.id && m(k)); n += ks.length; return ks.length ? `<div class="grp" id="${esc(g.id)}"><div class="grp-h"><h3>${esc(g.name)}</h3><p>${esc(g.line)}</p></div><div class="grid">${ks.map(card).join('')}</div></div>` : ''; }).join('');
     $('#empty').style.display = n ? 'none' : 'block';
     $('#count').textContent = `${n} of ${outl.length} on the shelf · ${basics.length} basics below`;
   }
   $('#filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; gsel = b.dataset.f; document.querySelectorAll('#filters .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); render(); });
   $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); render(); });
   render();
+  if (location.hash.length > 1) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) setTimeout(() => t.scrollIntoView({ block: "start" }), 60); }
   $('#basicGrid').innerHTML = basics.map(card).join('');
 
   // connectors
