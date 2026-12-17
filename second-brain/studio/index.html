@@ -23,7 +23,7 @@
 <script src="/kit/orb.js"></script>
 <script>
 (() => {
-const { D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, toast, modal, closeModal, answer, covTag, takeToWork, topicName, setTheme, fmtAgo, BASE, memKey, forgotten } = T;
+const { D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, toast, modal, closeModal, answer, covTag, takeToWork, stancesFor, stanceText, topicName, setTheme, fmtAgo, BASE, memKey, forgotten } = T;
 const qs = new URLSearchParams(location.search);
 if (qs.get('u') && D.byId[qs.get('u')]) { S.ownerId = qs.get('u'); save(); }
 const p = D.byId[S.ownerId] || D.byId['mayank-nagpal'];
@@ -47,7 +47,7 @@ function deck() {
   p.ab.forEach(a => qs2.push('What\u2019s your take on ' + (/^[A-Z]{2}|^[A-Z][a-z]+ [A-Z]/.test(a) ? a : a.charAt(0).toLowerCase() + a.slice(1)) + '?'));
   p.pv.forEach(v => qs2.push('How should a first-time founder think about ' + topicName(v.t).toLowerCase() + '?'));
   ['What was the hardest year of building, and why?', 'How do you decide who to hire first?', 'Would you raise venture money again?', 'What do you look for before you take a meeting?', 'What should Indian founders copy from Silicon Valley, and what should they ignore?'].forEach(q => qs2.push(q));
-  return [...new Set(qs2)].map(q => ({ q, r: answer(p, q) }));
+  return [...new Set(qs2)].map(q => ({ q, r: answer(p, q, { test: true }) }));
 }
 const DECK = deck();
 
@@ -64,7 +64,7 @@ function styled(text) {
   else if (persona.blunt < 30) t = 'It depends on your situation, but ' + t.replace(/^\w/, c => c.toLowerCase());
   return t.trim();
 }
-const draftFor = item => styled((item.r || answer(p, item.q)).a);
+const draftFor = item => styled((item.r || answer(p, item.q, { test: true })).a);
 
 /* ---------- answer capture: type, voice, paste, link ---------- */
 function capture(el, opts = {}) {
@@ -95,13 +95,26 @@ function speak(text) { if (!('speechSynthesis' in window)) return toast('Audio i
 /* =====================================================================
    CLAIM FLOW: invite -> verify -> sources -> quick questions -> tune -> live
    ===================================================================== */
-const QUICK = [
-  ['In one line, what are you building right now?', 'We are building ...'],
-  ['What advice do you give every first-time founder?', 'Talk to customers before you write code.'],
-  ['What\u2019s a mistake you made that others should avoid?', 'I hired too fast before we knew what we needed.'],
-  ['What should founders ask your second brain about?', 'Pricing for seed-stage SaaS selling globally.'],
-  ['What should your second brain never answer for you?', 'Anything about my personal investments.']
+/* Ask for decisions and disagreements, not advice. Each answer drafts a stance card. */
+const QBANK = [
+  ['Contrarian', 'Advice that\u2019s wrong', 'What common startup advice do you think is wrong, and what do you tell founders instead?', '\u201cFollow your passion\u201d is wrong. Follow a problem customers already pay to fix.'],
+  ['Contrarian', 'What mentors get wrong', 'What do most investors or mentors in India get wrong about early-stage founders?', 'They push founders to raise before they have a reason to.'],
+  ['Decision rule', 'Six months of runway, flat growth', 'A founder has 6 months of runway and flat growth. What do you tell them to do first?', 'Cut to default alive first, then talk to the ten customers who stayed.'],
+  ['Decision rule', 'When to kill the idea', 'At what point should a founder stop iterating and kill the idea? What\u2019s your threshold?', 'If nobody would be upset after six months of honest selling, kill it.'],
+  ['Decision rule', 'When not to raise', 'When should a founder not raise money?', 'When you don\u2019t know what the money would make faster.'],
+  ['Scar', 'The mistake I warn about', 'Which mistake of yours do you most often warn founders about?', 'Hiring senior people before we knew what good looked like.'],
+  ['Scar', 'Ignored me and was right', 'Tell me about a founder you advised who ignored you and was right.', 'One founder raised early against my advice and used it to win the category.'],
+  ['Changed mind', 'What I no longer believe', 'What did you believe five years ago that you no longer believe?', 'I used to think you needed a big team to build a big company. AI changed that.'],
+  ['Boundaries', 'Topics to refuse', 'Which topics should your brain refuse to answer?', 'Specific stock picks, my family, and live deals.'],
+  ['Voice', 'How blunt', 'How blunt should it be? Give an example of something you\u2019d say that a polite adviser wouldn\u2019t.', 'Your idea isn\u2019t the problem. You haven\u2019t sold it to anyone.'],
+  ['Voice', 'Pet phrases', 'Which phrases do you use constantly, and which would you never say?', 'I always say \u201ctalk to customers\u201d. I would never say \u201cdisrupt\u201d.']
 ];
+const STAGES = ['Idea', 'Validation', 'First customers', 'Hiring', 'Fundraising', 'Go-to-market'];
+STAGES.forEach(st => { QBANK.push(['Stage: ' + st, st + ': the one question', `At the ${st.toLowerCase()} stage, what is the one question you ask a founder?`, 'Who has paid you, and would they be upset if you stopped?']); QBANK.push(['Stage: ' + st, st + ': ready for the next stage', `What evidence convinces you a founder is ready to move past ${st.toLowerCase()}?`, 'Customers come back without being chased.']); });
+const FOLLOW = ['When does that not apply? What\u2019s the exception?', 'Give me one real story where you saw this play out.', 'Has anyone changed your mind on this?'];
+const FSAMPLE = ['Unless customers are already pulling. Then the rule flips.', 'A founder we backed did exactly this in 2021 and was profitable a year later.', 'Not yet. I have seen it hold across a dozen companies.'];
+/* the five used in the claim flow */
+const QUICK = [0, 2, 4, 5, 7].map(i => [QBANK[i][2], QBANK[i][3], QBANK[i]]);
 function claim(step = 0) {
   $('#hdr').innerHTML = header({ line: true });
   const steps = ['Welcome', 'Verify', 'Your data', 'Questions', 'Tune', 'Live'];
@@ -175,12 +188,12 @@ function bindSrc(r = document) { $$('[data-src]', r).forEach(b => b.onclick = ()
 
 function quickQ(i, next, back, bar) {
   if (i >= QUICK.length) return next();
-  $('#app').innerHTML = `<div class="flow"><div class="flow-card">${bar}<div class="mono" style="margin-top:22px">QUICK QUESTION ${i + 1} OF ${QUICK.length}</div><h2>${QUICK[i][0]}</h2><p class="lead">Answer any way you like. Ten seconds is enough.</p><div id="cap"></div>
+  $('#app').innerHTML = `<div class="flow"><div class="flow-card">${bar}<div class="mono" style="margin-top:22px">QUICK QUESTION ${i + 1} OF ${QUICK.length}</div><h2>${QUICK[i][0]}</h2><p class="lead">Decisions, not general advice. Answer any way you like; it becomes a stance card you approve later.</p><div id="cap"></div>
     <div class="foot-acts"><button class="btn ghost" id="bk">${ic('left')}Back</button><span class="sp"></span><button class="btn soft" id="sk">Skip</button><button class="btn dark lg" id="nx">Save</button></div></div></div>`;
   const get = capture($('#cap'), { sample: QUICK[i][1] + ' That\u2019s the honest version.', placeholder: QUICK[i][1] });
   $('#bk').onclick = () => i ? quickQ(i - 1, next, back, bar) : back();
   $('#sk').onclick = () => quickQ(i + 1, next, back, bar);
-  $('#nx').onclick = () => { const v = get(); if (!v) return toast('Add an answer, or skip'); S.custom[id].push({ q: QUICK[i][0], a: v.text, via: v.mode, at: Date.now() }); save(); toast('Learned'); quickQ(i + 1, next, back, bar); };
+  $('#nx').onclick = () => { const v = get(); if (!v) return toast('Add an answer, or skip'); S.custom[id].push({ q: QUICK[i][0], a: v.text, via: v.mode, at: Date.now() }); draftCard(QUICK[i][2], v.text, '', 'Claim questions'); save(); toast('Drafted a stance card'); quickQ(i + 1, next, back, bar); };
 }
 
 /* ---------- the tune deck (good / bad) ---------- */
@@ -225,7 +238,7 @@ function tuneView(host, o = {}) {
 /* =====================================================================
    STUDIO (after verification)
    ===================================================================== */
-const VIEWS = [['home', 'home', 'Home'], ['tune', 'thumbUp', 'Tune answers'], ['personality', 'spark', 'Personality'], ['knowledge', 'book', 'Knowledge'], ['memory', 'grid', 'Memory'], ['questions', 'chat', 'Questions'], ['conversations', 'users', 'Conversations'], ['profile', 'user', 'Profile'], ['settings', 'gear', 'Settings']];
+const VIEWS = [['home', 'home', 'Home'], ['interview', 'mic', 'Interview'], ['stances', 'target', 'Stance cards'], ['questions', 'inbox', 'Review queue'], ['publish', 'send', 'Publish'], ['tune', 'thumbUp', 'Tune answers'], ['personality', 'spark', 'Voice guide'], ['knowledge', 'book', 'Knowledge'], ['memory', 'grid', 'Memory'], ['conversations', 'users', 'Conversations'], ['profile', 'user', 'Profile'], ['settings', 'gear', 'Settings']];
 const myReq = () => [...S.requests.filter(r => r.to === id), ...SEED_REQ];
 const myUnans = () => [...S.unanswered.filter(u => u.to === id), ...SEED_Q.filter(q => !S.custom[id].some(c => c.q === q.q))];
 const SEED_REQ = [
@@ -242,18 +255,18 @@ function studio(view) {
   const nReq = myReq().filter(r => r.status === 'pending').length, nQ = myUnans().length;
   $('#app').innerHTML = `<div class="studio"><aside class="side">
     <div class="me">${av(p, 38)}<div><b>${esc(p.n)}</b><small>${S.live && S.live[id] ? 'Live' : 'Private'} \u00b7 ${esc(persona.visibility || 'public')}</small></div></div>
-    ${VIEWS.map(([k, i, t]) => `<a href="#${k}" class="${k === view ? 'on' : ''}">${ic(i)}${t}${k === 'requests' && nReq ? `<span class="n">${nReq}</span>` : ''}${k === 'questions' && nQ ? `<span class="n">${nQ}</span>` : ''}</a>`).join('')}
+    ${VIEWS.map(([k, i, t]) => `<a href="#${k}" class="${k === view ? 'on' : ''}">${ic(i)}${t}${k === 'requests' && nReq ? `<span class="n">${nReq}</span>` : ''}${k === 'questions' && nQ ? `<span class="n">${nQ}</span>` : ''}${k === 'stances' && nDraft() ? `<span class="n">${nDraft()}</span>` : ''}${k === 'publish' && changes().length ? `<span class="n">${changes().length}</span>` : ''}</a>`).join('')}
     <div class="lab">Your second brain</div><a href="${BASE}profile/?u=${id}&focus=owner">${ic('eye')}View public profile</a><a href="${BASE}profile/?u=${id}&tab=chat&focus=owner">${ic('chat')}Test chat</a>
     <div class="live"><b><span class="k-live"></span>Learning</b><span class="muted">${S.custom[id].length} answers from you, ${Object.values(S.sources[id]).filter(Boolean).length} sources</span></div>
   </aside><section class="main" id="main"></section></div>`;
-  ({ home: vHome, tune: vTune, personality: vPersona, knowledge: vKnow, memory: vMem, questions: vQ, conversations: vConv, profile: vProf, settings: vSet }[view] || vHome)($('#main'));
+  ({ home: vHome, interview: vInterview, stances: vStances, publish: vPublish, tune: vTune, personality: vPersona, knowledge: vKnow, memory: vMem, questions: vQ, conversations: vConv, profile: vProf, settings: vSet }[view] || vHome)($('#main'));
   loadPhotos();
 }
 const mindScore = () => Math.min(100, { Rich: 48, Workable: 30, Thin: 8 }[p.cov] + S.custom[id].length * 4 + Object.values(S.sources[id]).filter(Boolean).length * 3);
 function vHome(m) {
   const hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   const ms = mindScore(), lvl = ms < 25 ? 0 : ms < 50 ? 1 : ms < 75 ? 2 : 3;
-  const tasks = [['Rate 5 answers', 'Two minutes. Good or bad.', 'tune', S.tuned[id].good + S.tuned[id].bad >= 5], ['Check an inferred answer', myUnans().length + ' to review', 'questions', myUnans().length === 0], ['Add a voice note', 'Anything you told a founder this week', 'knowledge', S.custom[id].some(c => c.via === 'voice')]];
+  const tasks = [['Do a 10-minute interview', 'The AI asks, you talk. It drafts stance cards.', 'interview', cards().length >= 3], ['Approve drafted stance cards', nDraft() + ' waiting', 'stances', !nDraft()], ['Clear the review queue', myUnans().length + ' weak answers', 'questions', !myUnans().length], ['Publish your changes', changes().length ? changes().length + ' unpublished' : 'All live', 'publish', !changes().length]];
   const pts = [2, 3, 3, 5, 4, 6, 8, 7, 9, 12, 11, 14, 13, 17, 19, 18, 22, 21, 26, 29];
   const W = 600, H = 170, mx = 30, path = pts.map((v, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1) * W).toFixed(1)},${(H - v / mx * H).toFixed(1)}`).join('');
   m.innerHTML = `<div class="ph"><div><h1>${greet}, ${esc(first)}</h1><p>Here\u2019s what your second brain did while you were away.</p></div><div class="acts"><button class="btn ghost sm" id="shr">${ic('share')}Share second brain</button><button class="btn ghost sm" id="ttw">${ic('link')}Use in ChatGPT or Claude</button><a class="btn dark sm" href="#tune">${ic('thumbUp')}Tune answers</a></div></div>
@@ -274,15 +287,17 @@ function vHome(m) {
 function vTune(m) { m.innerHTML = `<div class="ph"><div><h1>Tune answers</h1><p>Real questions founders ask. Say good or bad, fix the bad ones in a few seconds.</p></div><div class="acts"><span class="tag green">${ic('thumbUp')}${S.tuned[id].good} good</span><span class="tag rose">${ic('thumbDown')}${S.tuned[id].bad} fixed</span></div></div><div style="max-width:620px" id="tv"></div>`; tuneView($('#tv')); }
 function vPersona(m) {
   const sample = DECK.find(x => x.r) || DECK[0];
-  m.innerHTML = `<div class="ph"><div><h1>Personality</h1><p>How your second brain talks. Drag and watch the answer change.</p></div></div>
+  m.innerHTML = `<div class="ph"><div><h1>Voice guide</h1><p>Layer 3: how your brain sounds. It changes the wording, never the position.</p></div></div>
   <div class="g2"><div class="panel">
     ${[['length', 'Short', 'Detailed'], ['warm', 'Formal', 'Casual'], ['blunt', 'Gentle', 'Blunt']].map(([k, a, b]) => `<div class="tone"><span>${a}</span><input type="range" min="0" max="100" value="${persona[k]}" data-k="${k}"><span>${b}</span></div>`).join('')}
-    <div class="field" style="margin-top:20px"><label>Never talk about</label><div class="chipset" id="nev">${['Personal finances', 'Politics', 'Family', 'Specific investments', 'Competitors', 'Fundraising terms'].map(x => `<button class="pill ${persona.never.includes(x) ? 'on' : ''}">${x}</button>`).join('')}</div></div>
+    <div class="field" style="margin-top:20px"><label>A phrase you use a lot</label><input class="input" id="ph1" value="${esc(persona.phrase || '')}" placeholder="e.g. Talk to customers."></div><div class="field"><label>Words you\u2019d never say</label><input class="input" id="ph2" value="${esc((persona.nosay || []).join(', '))}" placeholder="e.g. disrupt, synergy, hustle"></div><div class="field"><label>Topics to refuse</label><div class="chipset" id="nev">${['Personal finances', 'Politics', 'Family', 'Specific investments', 'Competitors', 'Fundraising terms'].map(x => `<button class="pill ${persona.never.includes(x) ? 'on' : ''}">${x}</button>`).join('')}</div></div>
   </div>
   <div class="preview"><div class="panel"><div class="mono">LIVE PREVIEW</div><div class="tune" style="box-shadow:none;border:0;padding:12px 0 0"><div class="asked">${ic('users')}A founder asks</div><div class="q" style="font-size:19px">${esc(sample.q)}</div><div class="draft">${av(p, 28)}<div id="pv">${esc(draftFor(sample))}</div></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost sm" id="lis">${ic('play')}Listen</button></div></div></div></div></div>`;
   $$('input[type=range]', m).forEach(r => r.oninput = () => { persona[r.dataset.k] = +r.value; save(); $('#pv').textContent = draftFor(sample); });
   $$('#nev .pill').forEach(b => b.onclick = () => { b.classList.toggle('on'); persona.never = $$('#nev .pill.on').map(x => x.textContent); save(); });
   $('#lis').onclick = () => speak($('#pv').textContent);
+  $('#ph1').onchange = e => { persona.phrase = e.target.value.trim(); save(); $('#pv').textContent = draftFor(sample); };
+  $('#ph2').onchange = e => { persona.nosay = e.target.value.split(',').map(x => x.trim()).filter(Boolean); save(); };
   loadPhotos();
 }
 function vKnow(m) {
@@ -371,15 +386,142 @@ function vMem(m) {
   };
   draw();
 }
+/* =====================================================================
+   LAYER 1: STANCE CARDS + THE EDIT LOOP
+   interview -> drafts -> approve (conflict check) -> test chat -> publish
+   ===================================================================== */
+S.stances = S.stances || {}; S.stances[id] = S.stances[id] || [];
+S.pub = S.pub || {}; S.versions = S.versions || {}; S.versions[id] = S.versions[id] || [];
+const cards = () => S.stances[id].filter(x => !['superseded', 'rejected'].includes(x.status));
+const nDraft = () => S.stances[id].filter(x => x.status === 'draft').length;
+const pubCards = () => (S.pub[id] && S.pub[id].stances) || [];
+const changes = () => { const pub = pubCards(), live = cards().filter(x => x.status === 'approved'); const key = x => x.cid + ':' + x.rev; return [...live.filter(x => !pub.some(y => key(y) === key(x))).map(x => ({ x, what: pub.some(y => y.cid === x.cid) ? 'Changed' : 'New' })), ...pub.filter(y => !live.some(x => x.cid === y.cid)).map(x => ({ x, what: 'Removed' }))]; };
+const ctoks = t => (String(t).toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !['that', 'this', 'with', 'they', 'what', 'your', 'have', 'when', 'from', 'about', 'founder', 'founders', 'should', 'would'].includes(w));
+function draftCard(qb, position, extra, via, fk) {
+  const sent = String(position).match(/[^.!?]+[.!?]*/g) || [position];
+  const c = { cid: 'c' + Date.now() + Math.floor(Math.random() * 99), rev: 1, kind: qb[0], topic: qb[1], q: qb[2], position: sent[0].trim(), applies: '', exception: fk === 0 || (fk == null && /except|unless|not when|doesn.t apply/i.test(extra || '')) ? extra : '', story: [sent.slice(1).join(' ').trim(), fk === 1 ? extra : ''].filter(Boolean).join(' '), status: 'draft', via, at: Date.now() };
+  S.stances[id].unshift(c); return c;
+}
+/* conflict check: same topic, different position */
+function conflictOf(c) {
+  const t = new Set(ctoks(c.topic + ' ' + c.q));
+  const old = cards().filter(x => x.cid !== c.cid && x.status === 'approved').map(x => [x, ctoks(x.topic + ' ' + x.q).filter(w => t.has(w)).length]).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1])[0];
+  if (old) return { kind: 'card', x: old[0], text: old[0].position };
+  const cust = (S.custom[id] || []).filter(x => x.a !== '(skipped)' && x.a !== c.position && x.q !== c.q).map(x => [x, ctoks(x.q).filter(w => t.has(w)).length]).filter(([, n]) => n >= 2)[0];
+  if (cust) return { kind: 'answer', x: cust[0], text: cust[0].a };
+  return null;
+}
+function approve(c, after) {
+  const k = conflictOf(c);
+  const ok = () => { c.status = 'approved'; c.approvedAt = Date.now(); save(); after && after(); };
+  if (!k) return ok();
+  const m = modal(`<h3>This may contradict something you said before</h3><p class="sub">Which one holds? Your brain will only use the one you pick.</p>
+    <div class="src" style="display:block;margin-bottom:8px"><small>Before \u00b7 ${k.kind === 'card' ? 'stance card' : 'your answer'}</small><div>${esc(k.text)}</div></div>
+    <div class="src" style="display:block;margin-bottom:14px;border:1px solid var(--t-blue)"><small>Now</small><div>${esc(c.position)}</div></div>
+    <div class="optlist"><button class="opt" data-k="new"><span style="flex:1"><b>The new one holds</b><small>Retire the older view</small></span></button><button class="opt" data-k="old"><span style="flex:1"><b>The old one still holds</b><small>Drop this draft</small></span></button><button class="opt" data-k="both"><span style="flex:1"><b>Both, in different cases</b><small>Keep both and add when each applies</small></span></button></div>`);
+  $$('[data-k]', m).forEach(b => b.onclick = () => {
+    const v = b.dataset.k; closeModal();
+    if (v === 'new') { if (k.kind === 'card') k.x.status = 'superseded'; else k.x.a = '(replaced by stance card) ' + k.x.a; ok(); toast('Older view retired'); }
+    if (v === 'old') { c.status = 'rejected'; save(); toast('Kept your older view'); after && after(); }
+    if (v === 'both') { editCard(c, () => ok(), 'Say when each one applies'); }
+  });
+}
+function editCard(c, after, title) {
+  const isNew = !c; c = c || { cid: 'c' + Date.now(), rev: 1, kind: 'Own', topic: '', q: '', position: '', applies: '', exception: '', story: '', status: 'draft', via: 'Written by hand', at: Date.now() };
+  const m = modal(`<h3>${esc(title || (isNew ? 'New stance card' : 'Edit stance card'))}</h3><p class="sub">Your position overrides anything else your brain has read.</p>
+    ${[['topic', 'Topic', 'e.g. When not to raise', 'input'], ['position', 'Your position', 'One or two sentences, in your words', 'textarea'], ['applies', 'When it applies', 'e.g. Pre-seed B2B with fewer than 10 customers', 'input'], ['exception', 'The exception', 'When would you say the opposite?', 'input'], ['story', 'A story (optional)', 'A real case where you saw this', 'textarea']].map(([k, l, ph, t]) => `<div class="field"><label>${l}</label>${t === 'input' ? `<input class="input" data-f="${k}" placeholder="${ph}" value="${esc(c[k] || '')}">` : `<textarea class="textarea" style="min-height:70px" data-f="${k}" placeholder="${ph}">${esc(c[k] || '')}</textarea>`}</div>`).join('')}
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="cc">Cancel</button><button class="btn dark" id="cs">${isNew ? 'Save draft' : 'Save'}</button></div>`);
+  $('#cc', m).onclick = closeModal;
+  $('#cs', m).onclick = () => {
+    const g = k => $(`[data-f=${k}]`, m).value.trim();
+    if (!g('topic') || !g('position')) return toast('Add a topic and your position');
+    const changed = ['topic', 'position', 'applies', 'exception', 'story'].some(k => g(k) !== (c[k] || ''));
+    ['topic', 'position', 'applies', 'exception', 'story'].forEach(k => c[k] = g(k)); if (!c.q) c.q = c.topic;
+    if (isNew) S.stances[id].unshift(c); else if (changed && c.status === 'approved') { c.rev++; c.status = 'draft'; }
+    c.at = Date.now(); save(); closeModal(); toast(isNew ? 'Draft saved' : 'Saved'); after && after();
+  };
+}
+const cardHtml = (c, acts = true) => `<div class="stance ${c.status}"><div class="sh"><span class="tag">${esc(c.kind)}</span><span class="tag ${c.status === 'approved' ? 'green' : c.status === 'draft' ? 'amber' : ''}">${c.status === 'approved' ? (pubCards().some(y => y.cid === c.cid && y.rev === c.rev) ? 'Live' : 'Approved \u00b7 not published') : c.status === 'draft' ? 'Draft' : c.status}</span><span class="muted" style="margin-left:auto;font-size:12px">v${c.rev} \u00b7 ${new Date(c.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span></div>
+  <h4>${esc(c.topic)}</h4><p class="pos">${esc(c.position)}</p>
+  ${c.applies ? `<p class="kv"><b>Applies when</b>${esc(c.applies)}</p>` : ''}${c.exception ? `<p class="kv"><b>Exception</b>${esc(c.exception)}</p>` : ''}${c.story ? `<p class="kv"><b>Story</b>${esc(c.story)}</p>` : ''}
+  ${acts ? `<div class="sa"><span class="muted" style="font-size:12px">${esc(c.via || '')}</span><span style="flex:1"></span><button class="btn ghost sm" data-ed="${c.cid}">${ic('edit')}Edit</button>${c.status === 'draft' ? `<button class="btn ghost sm" data-rj="${c.cid}">Discard</button><button class="btn dark sm" data-ap="${c.cid}">${ic('check')}Approve</button>` : `<button class="btn ghost sm" data-rt="${c.cid}">Retire</button>`}</div>` : ''}</div>`;
+function vStances(m) {
+  let f = nDraft() ? 'draft' : 'all';
+  const draw = () => {
+    const l = cards().filter(c => f === 'all' || c.status === f);
+    m.innerHTML = `<div class="ph"><div><h1>Stance cards</h1><p>Layer 1. Your positions, in your words. They override everything else your brain has read.</p></div><div class="acts"><a class="btn ghost sm" href="#interview">${ic('mic')}Interview me</a><button class="btn dark sm" id="nw">${ic('plus')}New card</button></div></div>
+    <div class="layers">${[['1', 'Stance cards', cards().filter(c => c.status === 'approved').length + ' approved', 'Override everything'], ['2', 'Corpus', (p.kb || []).length + p.pv.length + (S.custom[id] || []).length + ' items', 'Talks, posts, essays, with citations'], ['3', 'Voice guide', 'Tone and phrases', 'Wording only']].map(([n, t, v, d], i) => `<a class="lay ${i ? '' : 'on'}" href="${['#stances', '#knowledge', '#personality'][i]}"><span class="n">${n}</span><span><b>${t}</b><small>${v} \u00b7 ${d}</small></span></a>`).join('')}</div>
+    <div class="seg" style="margin:16px 0">${[['all', 'All'], ['draft', 'Drafts ' + nDraft()], ['approved', 'Approved']].map(([k, t]) => `<button class="${f === k ? 'on' : ''}" data-f="${k}">${t}</button>`).join('')}</div>
+    <div class="stances">${l.length ? l.map(c => cardHtml(c)).join('') : `<div class="empty card">${ic('target')}<h3>No ${f === 'all' ? '' : f + ' '}cards yet</h3><p>A 10-minute interview drafts your first cards.</p><a class="btn dark" href="#interview">${ic('mic')}Start the interview</a></div>`}</div>`;
+    $$('[data-f]', m).forEach(b => b.onclick = () => { f = b.dataset.f; draw(); });
+    $('#nw').onclick = () => editCard(null, draw);
+    const find = cid => S.stances[id].find(x => x.cid === cid);
+    $$('[data-ed]', m).forEach(b => b.onclick = () => editCard(find(b.dataset.ed), draw));
+    $$('[data-ap]', m).forEach(b => b.onclick = () => approve(find(b.dataset.ap), () => { toast('Approved. Publish to make it live.'); studio('stances'); }));
+    $$('[data-rj]', m).forEach(b => b.onclick = () => { find(b.dataset.rj).status = 'rejected'; save(); studio('stances'); });
+    $$('[data-rt]', m).forEach(b => b.onclick = () => { find(b.dataset.rt).status = 'superseded'; save(); toast('Retired. Publish to remove it from the live brain.'); studio('stances'); });
+  };
+  draw();
+}
+function vInterview(m) {
+  const asked = new Set(S.stances[id].map(c => c.q));
+  const order = [...QBANK.filter(q => !asked.has(q[2])), ...QBANK.filter(q => asked.has(q[2]))];
+  let i = 0, n = 0, phase = 'q', ans = '', made = [];
+  const total = Math.min(6, order.length);
+  const draw = () => {
+    if (n >= total) {
+      m.innerHTML = `<div class="interview" style="max-width:720px;text-align:center"><canvas class="k-orb" data-orb data-mood="happy" style="float:none;width:110px;margin:0 auto 8px;display:block"></canvas><h2 style="margin:0 0 6px">${made.length} stance card${made.length === 1 ? '' : 's'} drafted</h2><p class="muted">Nothing changes on your live brain until you approve and publish.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:16px"><button class="btn ghost" id="again">Keep going</button><a class="btn dark" href="#stances">Review drafts</a></div></div>`;
+      $('#again').onclick = () => { n = 0; made = []; draw(); }; return;
+    }
+    const q = order[i % order.length];
+    m.innerHTML = `<div class="ph"><div><h1>Interview</h1><p>About 10 minutes. The AI asks for decisions and disagreements, then drafts stance cards for you to approve.</p></div><span class="mono">${n + 1} OF ${total}</span></div>
+    <div class="interview" style="max-width:720px"><canvas class="k-orb" data-orb data-mood="${phase === 'q' ? 'listening' : 'thinking'}"></canvas><span class="tag">${esc(q[0])}</span>
+      <p class="qn">${esc(phase === 'q' ? q[2] : FOLLOW[n % FOLLOW.length])}</p>
+      ${phase === 'f' ? `<p class="muted" style="font-size:14px;margin:-6px 0 14px">Follow-up on: \u201c${esc(ans.slice(0, 90))}${ans.length > 90 ? '\u2026' : ''}\u201d</p>` : ''}
+      <div id="icap"></div>
+      <div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost sm" id="isk">Skip</button><span style="flex:1"></span><button class="btn dark" id="inx">${phase === 'q' ? 'Answer' : 'Draft the card'}</button></div></div>`;
+    const get = capture($('#icap'), { start: 1, sample: phase === 'q' ? q[3] : FSAMPLE[n % FSAMPLE.length], placeholder: phase === 'q' ? q[3] : 'The exception, a story, or what changed your mind' });
+    $('#isk').onclick = () => { i++; n++; phase = 'q'; draw(); };
+    $('#inx').onclick = () => {
+      const v = get(); if (!v) return toast('Say something, or skip');
+      if (phase === 'q') { ans = v.text; phase = 'f'; draw(); return; }
+      made.push(draftCard(q, ans, v.text, 'Interview', n % FOLLOW.length)); S.custom[id].push({ q: q[2], a: ans, via: 'interview', at: Date.now() }); save();
+      toast('Drafted a stance card'); i++; n++; phase = 'q'; draw();
+    };
+  };
+  draw();
+}
+function vPublish(m) {
+  const ch = changes(), vers = S.versions[id], live = S.pub[id];
+  m.innerHTML = `<div class="ph"><div><h1>Publish</h1><p>Draft, test, then publish. Founders only ever see the published version.</p></div></div>
+  <div class="gate">${[['Draft', nDraft() + ' drafts \u00b7 ' + ch.length + ' approved changes', 'stances'], ['Test chat', 'Ask your draft brain below', ''], ['Publish', live ? 'Live: v' + live.v + ' \u00b7 ' + fmtAgo(live.at) + ' ago' : 'Not published yet', '']].map(([t, d, h], i) => `<div class="gs ${i === 0 ? 'on' : ''}"><span class="n">${i + 1}</span><b>${t}</b><small>${esc(d)}</small></div>`).join('<span class="gl"></span>')}</div>
+  <div class="g2" style="margin-top:16px"><div>
+    <div class="panel"><div class="ph3"><h3>What will change</h3><span class="muted" style="font-size:13px">${ch.length} change${ch.length === 1 ? '' : 's'}</span></div>
+      ${ch.length ? `<div style="display:grid;gap:8px">${ch.map(({ x, what }) => `<div class="src"><span class="t">${esc(x.topic)}<small>${esc(x.position.slice(0, 90))}</small></span><span class="tag ${what === 'Removed' ? 'amber' : 'green'}">${what}</span></div>`).join('')}</div>` : `<p class="note">${nDraft() ? 'Approve your drafts first. Only approved cards get published.' : 'Nothing new. Your live brain is up to date.'}</p>`}
+      <div class="field" style="margin-top:14px"><label>Note for this version (optional)</label><input class="input" id="vnote" placeholder="e.g. Added views on when not to raise"></div>
+      <button class="btn grad block lg" id="pub" ${ch.length ? '' : 'disabled'}>${ic('send')}Publish v${(live ? live.v : 0) + 1}</button></div>
+    <div class="panel"><div class="ph3"><h3>Version history</h3></div>${vers.length ? `<table class="tbl"><tr><th>Version</th><th>When</th><th>Cards</th><th>Note</th><th></th></tr>${vers.map(v => `<tr><td>v${v.v}${live && live.v === v.v ? ' <span class="tag green">Live</span>' : ''}</td><td>${fmtAgo(v.at)} ago</td><td>${v.stances.length}</td><td>${esc(v.note || '')}</td><td>${live && live.v === v.v ? '' : `<button class="btn ghost sm" data-rs="${v.v}">Restore</button>`}</td></tr>`).join('')}</table>` : '<p class="note">Every publish is saved here, and you can roll back to any version.</p>'}</div>
+  </div><div>
+    <div class="panel"><div class="ph3"><h3>${ic('chat')}Test chat</h3><span class="tag amber">Draft brain</span></div><p class="note" style="margin-top:0">Answers here use your drafts and approved cards. Founders won\u2019t see this.</p>
+      <div id="tlog" style="display:grid;gap:10px;margin:12px 0"></div>
+      <div class="chipset" style="margin-bottom:10px">${cards().slice(0, 3).map(c => `<button class="pill" data-tq="${esc(c.q || c.topic)}">${esc((c.q || c.topic).slice(0, 44))}</button>`).join('') || `<button class="pill" data-tq="When should I not raise money?">When should I not raise money?</button>`}</div>
+      <form id="tf" style="display:flex;gap:8px"><input class="input" name="q" placeholder="Ask your draft brain"><button class="btn dark">${ic('up')}</button></form></div>
+  </div></div>`;
+  const ask = q => { const r = answer(p, q, { draft: true, test: true }); $('#tlog').insertAdjacentHTML('beforeend', `<div class="src" style="display:block"><small>You asked</small><div style="margin-bottom:8px">${esc(q)}</div><small>Draft brain</small><div>${esc(styled(r.a))}</div><div class="srcs" style="margin-top:6px">${(r.src || []).map(x => `<span class="tag">${ic('book')}${esc(x)}</span>`).join(' ')}</div></div>`); };
+  $$('[data-tq]', m).forEach(b => b.onclick = () => ask(b.dataset.tq));
+  $('#tf').onsubmit = e => { e.preventDefault(); const q = e.target.q.value.trim(); if (q) { e.target.q.value = ''; ask(q); } };
+  $('#pub').onclick = () => { if (!ch.length) return; const v = (live ? live.v : 0) + 1; const snap = { v, at: Date.now(), note: $('#vnote').value.trim(), stances: cards().filter(c => c.status === 'approved').map(c => ({ ...c })) }; S.pub[id] = snap; vers.unshift(snap); save(); toast('Published v' + v + '. Founders now see it.'); studio('publish'); };
+  $$('[data-rs]', m).forEach(b => b.onclick = () => { const v = vers.find(x => x.v === +b.dataset.rs); S.pub[id] = v; save(); toast('Restored v' + v.v); studio('publish'); });
+}
 function vQ(m) {
   const list = myUnans();
-  m.innerHTML = `<div class="ph"><div><h1>Questions</h1><p>Things founders asked that your second brain couldn\u2019t answer. Answer once and it learns forever.</p></div></div>
-  <div style="max-width:720px">${list.length ? list.map(u => `<div class="uq" data-q="${esc(u.q)}"><p class="q">${esc(u.q)}</p><div class="m">Asked by ${esc(u.from)} \u00b7 ${fmtAgo(u.at)} ago</div><div class="ans"></div><div class="row"><button class="btn ghost sm" data-skip>Skip</button><button class="btn soft sm" data-voice>${ic('mic')}Voice</button><button class="btn dark sm" data-ans>Answer</button></div></div>`).join('')
-  : `<div class="empty card">${ic('chat')}<h3>No open questions</h3><p>Questions your second brain couldn\u2019t answer show up here.</p></div>`}</div>`;
+  m.innerHTML = `<div class="ph"><div><h1>Review queue</h1><p>Questions your brain answered weakly or couldn\u2019t cover. Your correction becomes a stance card.</p></div></div>
+  <div style="max-width:720px">${list.length ? list.map(u => `<div class="uq" data-q="${esc(u.q)}"><p class="q">${esc(u.q)}</p><div class="m">Asked by ${esc(u.from)} \u00b7 ${fmtAgo(u.at)} ago</div><div class="src" style="margin:10px 0"><span class="t"><small style="margin:0 0 4px">Your brain said</small>${esc(answer(p, u.q, { draft: true, test: true }).a)}</span></div><div class="ans"></div><div class="row"><button class="btn ghost sm" data-skip>Skip</button><button class="btn soft sm" data-voice>${ic('mic')}Voice</button><button class="btn dark sm" data-ans>Answer</button></div></div>`).join('')
+  : `<div class="empty card">${ic('chat')}<h3>Queue is clear</h3><p>Weak or uncovered answers show up here for you to correct.</p></div>`}</div>`;
   $$('.uq', m).forEach(el => {
     const q = el.dataset.q; let get;
     const open = start => { get = capture($('.ans', el), { start, sample: 'My honest take: it depends on cash, but I would only do services if the clients are your future product users.' }); $('[data-ans]', el).textContent = 'Add to mind'; $('[data-ans]', el).onclick = commit; };
-    const commit = () => { const v = get && get(); if (!v) return toast('Add your answer first'); S.custom[id].push({ q, a: v.text, via: v.mode, at: Date.now() }); const i = S.unanswered.findIndex(x => x.q === q && x.to === id); if (i > -1) S.unanswered.splice(i, 1); save(); toast('Added to mind'); el.style.animation = 'outr .35s forwards'; setTimeout(() => studio('questions'), 350); };
+    const commit = () => { const v = get && get(); if (!v) return toast('Add your answer first'); S.custom[id].push({ q, a: v.text, via: v.mode, at: Date.now() }); const i = S.unanswered.findIndex(x => x.q === q && x.to === id); if (i > -1) S.unanswered.splice(i, 1); draftCard(['Correction', q.slice(0, 48), q], v.text, '', 'Review queue'); save(); toast('Saved as a draft stance card'); el.style.animation = 'outr .35s forwards'; setTimeout(() => studio('questions'), 350); };
     $('[data-ans]', el).onclick = () => open(0); $('[data-voice]', el).onclick = () => open(1);
     $('[data-skip]', el).onclick = () => { const i = S.unanswered.findIndex(x => x.q === q); if (i > -1) S.unanswered.splice(i, 1); else S.custom[id].push({ q, a: '(skipped)', via: 'skip', at: Date.now() }); save(); studio('questions'); };
   });
@@ -405,7 +547,7 @@ function vConv(m) {
   const convs = [
     ...(mine.length ? [{ who: S.user ? S.user.name : 'You (test)', at: mine.at(-1).at, msgs: mine }] : []),
     { who: 'Founder, seed, Bengaluru', at: Date.now() - 3.6e6 * 5, msgs: [{ r: 'me', t: 'How did you think about pricing in the first year?' }, { r: 'ai', t: draftFor(DECK[0]) }] },
-    { who: 'Anonymous visitor', at: Date.now() - 3.6e6 * 26, msgs: [{ r: 'me', t: 'Would you raise venture money again?' }, { r: 'ai', t: answer(p, 'Would you raise venture money again?').a }] }];
+    { who: 'Anonymous visitor', at: Date.now() - 3.6e6 * 26, msgs: [{ r: 'me', t: 'Would you raise venture money again?' }, { r: 'ai', t: answer(p, 'Would you raise venture money again?', { test: true }).a }] }];
   let sel = 0;
   const draw = () => {
     m.innerHTML = `<div class="ph"><div><h1>Conversations</h1><p>What founders asked your second brain. Flag anything that doesn\u2019t sound like you.</p></div></div>
