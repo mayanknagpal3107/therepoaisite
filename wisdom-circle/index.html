@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex, nofollow">
+<title>Wisdom Circle · Repo</title>
+<meta name="description" content="Bring one hard decision. A council of founders, investors and experts debates it, then the Chair gives a scored verdict.">
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/wisdom-circle/wc.css">
+<script>(()=>{const s=localStorage.getItem('repo-theme');document.documentElement.dataset.theme=s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/"><span class="dot"></span>Repo <small>Wisdom Circle</small></a>
+  <span class="sp"></span>
+  <span id="tools"></span>
+  <a class="ib" href="/wisdom-circle/admin/" title="Create and manage councils"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Admin</span></a>
+  <button class="ib" id="mode" aria-label="Switch light or dark"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</header>
+<div id="view" style="flex:1;display:flex;flex-direction:column"></div>
+
+<script src="/second-brain/data.js"></script>
+<script src="/wisdom-circle/councils.js"></script>
+<script>
+(() => {
+const { D, ROLES, roleById, all, byId, $, $$, esc, av, loadPhotos, peopleOf, themeToggle } = WC;
+themeToggle($('#mode'));
+const ICON = {
+  pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>',
+};
+const NOTICE = 'Illustrative demo. Each seat is an AI simulation drawn from a person\'s public work. The seats are not the people, do not speak for them, and are not affiliated with or endorsed by them. A thinking aid, not financial, legal or investment advice.';
+
+/* ---------------- picker ---------------- */
+function picker() {
+  $('#tools').innerHTML = '';
+  const cs = all();
+  $('#view').innerHTML = `<main class="wrap">
+    <section class="hero">
+      <h1 class="grad-text">Wisdom Circle</h1>
+      <p>Bring one hard decision. A council argues it out in rounds: a believer, a bootstrapper, a funded founder, an investor, a founder and an expert. Then the Chair gives you a scored verdict, the strongest objection and your next steps.</p>
+      <div class="roles">${ROLES.map(r => `<span>${esc(r.short)}</span>`).join('')}</div>
+    </section>
+    <div class="note">${NOTICE}</div>
+    <div class="cards">
+      ${cs.map(c => `<a class="card" href="?c=${encodeURIComponent(c.id)}">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span class="stack">${peopleOf(c).map(p => av(p, 40)).join('')}</span>${c.builtin ? '' : '<span class="tag">Yours</span>'}</div>
+        <h3>${esc(c.name)}</h3>
+        <p>${esc(c.blurb || '')}</p>
+        <div class="seatline">${c.seats.map(s => { const p = D.byId[s.pid]; return p ? `<span><b>${esc(roleById[s.role]?.short || s.role)}</b> ${esc(p.n)}</span>` : ''; }).join('')}</div>
+        <div class="foot"><span class="mono">${c.seats.length} seats · rounds and a scored verdict</span><span class="btn soft" style="height:36px;font-size:14px">Open</span></div>
+      </a>`).join('')}
+      <a class="card new" href="/wisdom-circle/admin/#new"><span class="plus">${ICON.plus}</span><b>Create a council</b><span style="font-size:14px">Pick the seats and the people in Admin.</span></a>
+    </div>
+    <p class="mono" style="text-align:center;margin:8px 0 48px">Seats use the same people and photos as Second Brain.</p>
+  </main>`;
+  loadPhotos(cs.flatMap(peopleOf));
+}
+
+/* ---------------- markdown ---------------- */
+const inl = s => esc(s)
+  .replace(/`([^`]+)`/g, '<code>$1</code>')
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+  .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>')
+  .replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g, '$1<em>$2</em>')
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+let SEATP = [];
+function seatOf(text) { const t = text.toLowerCase(); return SEATP.find(p => t.includes(p.n.toLowerCase())) || SEATP.find(p => t.includes(p.n.split(' ').slice(-1)[0].toLowerCase())); }
+function md(src) {
+  const L = src.replace(/\r/g, '').split('\n'); let o = '', i = 0;
+  const isRow = l => /^\s*\|.*\|\s*$/.test(l);
+  const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  while (i < L.length) {
+    const l = L[i];
+    if (/^```/.test(l)) { let b = []; i++; while (i < L.length && !/^```/.test(L[i])) b.push(L[i++]); i++; o += `<pre><code>${esc(b.join('\n'))}</code></pre>`; continue; }
+    if (/^#{1,6}\s/.test(l)) {
+      const n = Math.min(l.match(/^#+/)[0].length, 4), t = l.replace(/^#+\s*/, '');
+      const p = n === 3 ? seatOf(t) : null;
+      o += `<h${n}>${p ? av(p, 30) : ''}<span>${inl(t)}</span></h${n}>`; i++; continue;
+    }
+    if (/^\s*([-*_])\s*\1\s*\1[\s\1]*$/.test(l)) { o += '<hr>'; i++; continue; }
+    if (isRow(l) && i + 1 < L.length && /^\s*\|?\s*:?-{2,}/.test(L[i + 1])) {
+      const h = cells(l); i += 2; let r = '';
+      while (i < L.length && isRow(L[i])) { r += '<tr>' + cells(L[i]).map(c => `<td>${inl(c)}</td>`).join('') + '</tr>'; i++; }
+      o += `<div class="tw"><table><thead><tr>${h.map(c => `<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${r}</tbody></table></div>`; continue;
+    }
+    if (/^>\s?/.test(l)) { let b = []; while (i < L.length && /^>\s?/.test(L[i])) b.push(L[i++].replace(/^>\s?/, '')); o += `<blockquote>${md(b.join('\n'))}</blockquote>`; continue; }
+    if (/^\s*([-*+]|\d+[.)])\s+/.test(l)) {
+      const ord = /^\s*\d/.test(l); let items = [];
+      while (i < L.length && (/^\s*([-*+]|\d+[.)])\s+/.test(L[i]) || (/^\s{2,}\S/.test(L[i]) && items.length))) {
+        if (/^\s*([-*+]|\d+[.)])\s+/.test(L[i])) items.push(L[i].replace(/^\s*([-*+]|\d+[.)])\s+/, '')); else items[items.length - 1] += ' ' + L[i].trim();
+        i++;
+      }
+      o += `<${ord ? 'ol' : 'ul'}>${items.map(t => `<li>${inl(t)}</li>`).join('')}</${ord ? 'ol' : 'ul'}>`; continue;
+    }
+    if (!l.trim()) { i++; continue; }
+    let p = []; while (i < L.length && L[i].trim() && !/^(#{1,6}\s|```|>|\s*([-*+]|\d+[.)])\s+)/.test(L[i]) && !isRow(L[i])) p.push(L[i++]);
+    if (!p.length) p.push(L[i++]);
+    o += `<p>${p.map(inl).join('<br>')}</p>`;
+  }
+  return o;
+}
+
+/* ---------------- room ---------------- */
+function room(c) {
+  const KEY = 'repo-wisdom-chat-' + c.id;
+  let msgs = []; try { msgs = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+  let busy = false;
+  const save = () => localStorage.setItem(KEY, JSON.stringify(msgs));
+  const seats = c.seats.map(s => ({ ...s, p: D.byId[s.pid], r: roleById[s.role] })).filter(s => s.p && s.r);
+  SEATP = seats.map(s => s.p);
+  document.title = c.name + ' · Wisdom Circle';
+
+  $('#tools').innerHTML = `<button class="ib" id="pdf" title="Save the conversation as a PDF">${ICON.pdf}<span class="lbl">Save as PDF</span></button>
+    <button class="ib" id="new" title="Start over with this council">${ICON.plus}<span class="lbl">New</span></button>
+    <a class="ib" href="/wisdom-circle/" title="All councils">${ICON.grid}<span class="lbl">Councils</span></a>`;
+
+  // seats around an oval table, the Chair in the middle
+  const pos = seats.map((s, k) => { const a = -Math.PI / 2 + (2 * Math.PI * k) / seats.length; return [50 + 42 * Math.cos(a), 50 + 40 * Math.sin(a)]; });
+  $('#view').innerHTML = `<main class="room">
+    <div class="roomhead"><div style="flex:1;min-width:0"><h1>${esc(c.name)}</h1><p>${esc(c.blurb || 'Your council')}</p></div></div>
+    <div class="table" id="table">
+      <div class="chair"><div class="orb"></div><b>The Chair</b><small>runs the room</small></div>
+      ${seats.map((s, k) => `<button class="seat" data-k="${k}" style="left:${pos[k][0]}%;top:${pos[k][1]}%" title="Ask the ${esc(s.p.n)} seat">${av(s.p, 56)}<span class="nm">${esc(s.p.n)}</span><span class="rl">${esc(s.r.short)}${s.field ? ' · ' + esc(s.field) : ''}</span></button>`).join('')}
+    </div>
+    <div class="note">${NOTICE}</div>
+    <section id="empty"></section>
+    <section id="log" aria-live="polite"></section>
+  </main>
+  <div class="composer">
+    <form class="box" id="f"><textarea id="q" rows="1" placeholder="Bring your decision: should I …" aria-label="Your decision"></textarea><button class="send" id="go" type="submit" aria-label="Send" disabled>${ICON.send}</button></form>
+    <div class="fine">The council runs two rounds, then the Chair gives a scored verdict. Tap a seat to ask that person's seat a question.</div>
+  </div>`;
+  loadPhotos(SEATP);
+
+  const STARTERS = [
+    ['Raise or bootstrap', 'I run a B2B SaaS tool for Indian CA firms. ₹18 lakh MRR, 82% gross margin, ₹90 lakh in the bank, ₹9 lakh monthly burn. A seed fund has offered ₹6 crore at ₹40 crore post. Take it, raise later at a better price, or stay bootstrapped? I must answer in three weeks.'],
+    ['Where to spend ₹50 lakh', 'I run a protein snack brand. ₹40 lakh monthly revenue, 45% gross margin, ₹1.2 crore in the bank, ₹15 lakh monthly burn. Should I spend ₹50 lakh on a cricketer endorsement, put it into creators and performance ads, or hold the cash? I need to decide in two weeks.'],
+    ['Quick commerce or not', 'Should I move my D2C home-care brand from my own website to quick commerce? 60% of sales are on our site today, and margins there are 20 points higher.'],
+    ['US or India first', 'We are a 6-person AI startup in Bengaluru with an agent for accounts payable. Should our first 20 customers be in the US or in India?'],
+  ];
+  function render() {
+    $('#empty').innerHTML = msgs.length ? '' : `<p class="mono" style="margin:18px 0 8px">Try one of these, or type your own</p><div class="starters">${STARTERS.map(([h, t], k) => `<button data-st="${k}"><b>${esc(h)}</b>${esc(t)}</button>`).join('')}</div>`;
+    $('#log').innerHTML = msgs.map((m, k) => m.role === 'user'
+      ? `<div class="msg user"><div class="bubble">${esc(m.content)}</div></div>`
+      : `<div class="msg bot${busy && k === msgs.length - 1 ? ' live' : ''}"><div class="me"></div><div class="md">${m.content ? md(m.content) : '<span class="typing">The Chair is convening the council…</span>'}</div></div>`).join('');
+    // who is speaking: the last seat heading in the reply being written
+    const last = msgs[msgs.length - 1];
+    $$('.seat').forEach(el => el.classList.remove('on', 'said'));
+    if (last && last.role === 'assistant') {
+      const heads = [...last.content.matchAll(/^###\s+(.+)$/gm)].map(m => seatOf(m[1])).filter(Boolean);
+      heads.forEach(p => { const k = SEATP.indexOf(p); $$('.seat')[k]?.classList.add('said'); });
+      if (busy && heads.length && !/^##\s+Verdict/m.test(last.content)) { const k = SEATP.indexOf(heads[heads.length - 1]); $$('.seat')[k]?.classList.add('on'); }
+    }
+    $('#table').parentElement.classList.toggle('live', busy);
+  }
+  const atBottom = () => innerHeight + scrollY >= document.body.scrollHeight - 160;
+  const toBottom = () => scrollTo({ top: document.body.scrollHeight });
+  const q = $('#q');
+  function grow() { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, innerHeight * .4) + 'px'; }
+
+  async function send(text) {
+    text = text.trim(); if (!text || busy) return;
+    busy = true; $('#go').disabled = true; q.value = ''; grow();
+    msgs.push({ role: 'user', content: text }); const bot = { role: 'assistant', content: '' }; msgs.push(bot);
+    render(); toBottom();
+    try {
+      const r = await fetch('/api/council', { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ council: { name: c.name, seats: c.seats }, messages: msgs.slice(0, -1) }) });
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error === 'no_key' ? 'The Wisdom Circle is not switched on yet: the Anthropic API key is missing in Vercel.' : `The server said ${r.status}.`); }
+      const rd = r.body.getReader(), dec = new TextDecoder(); let t = 0;
+      for (;;) {
+        const { done, value } = await rd.read(); if (done) break;
+        bot.content += dec.decode(value, { stream: true });
+        const now = performance.now(); if (now - t > 90) { t = now; const b = atBottom(); render(); if (b) toBottom(); }
+      }
+    } catch (e) { bot.content += `\n\n*${e.message || 'Network error.'}*`; }
+    if (!bot.content.trim()) bot.content = '*No reply came back. Please try again.*';
+    busy = false; save(); render(); $('#go').disabled = !q.value.trim();
+  }
+
+  $('#empty').onclick = e => { const b = e.target.closest('[data-st]'); if (b) send(STARTERS[b.dataset.st][1]); };
+  $('#table').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; q.value = `Ask the ${seats[b.dataset.k].p.n} seat: `; grow(); q.focus(); $('#go').disabled = false; };
+  q.oninput = () => { grow(); $('#go').disabled = busy || !q.value.trim(); };
+  q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(q.value); } };
+  $('#f').onsubmit = e => { e.preventDefault(); send(q.value); };
+  $('#new').onclick = () => { if (busy) return; if (msgs.length && !confirm('Start over with this council? This clears the conversation.')) return; msgs = []; save(); render(); q.focus(); };
+  $('#pdf').onclick = () => print();
+  render(); if (msgs.length) toBottom();
+}
+
+const id = new URLSearchParams(location.search).get('c');
+const c = id && byId(id);
+if (c) room(c); else picker();
+})();
+</script>
+</body>
+</html>

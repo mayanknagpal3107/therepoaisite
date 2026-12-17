@@ -20,6 +20,15 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/wisdom-circle/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -42,6 +51,27 @@
       "source": "/digital-brain/:path*",
       "destination": "/second-brain/:path*",
       "permanent": false
+    },
+    {
+      "source": "/boardroom",
+      "destination": "/wisdom-circle/",
+      "permanent": false
+    },
+    {
+      "source": "/boardroom/:path*",
+      "destination": "/wisdom-circle/",
+      "permanent": false
+    },
+    {
+      "source": "/council",
+      "destination": "/wisdom-circle/",
+      "permanent": false
     }
-  ]
+  ],
+  "functions": {
+    "api/council.js": {
+      "maxDuration": 300,
+      "includeFiles": "second-brain/data.js"
+    }
+  }
 }
