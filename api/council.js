@@ -3,7 +3,7 @@
 // Second Brain demo data. The server reads that data itself (second-brain/data.js), so the client only
 // sends role ids, person ids and a short field label: never free-form prompt text for a seat.
 //
-// Needs ANTHROPIC_API_KEY in Vercel. Optional: COUNCIL_MODEL (default claude-opus-5-5), COUNCIL_EFFORT (default medium).
+// Needs ANTHROPIC_API_KEY in Vercel. Optional: COUNCIL_MODEL (default claude-opus-5-5), COUNCIL_EFFORT (default low), COUNCIL_FAST=0 to turn fast mode off.
 
 import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync } from "node:fs";
@@ -78,7 +78,7 @@ Each seat is an AI simulation drawn from one real person's public work (talks, i
 5. Follow-ups. If the founder asks one seat a question ("ask the Vani Kola seat ..."), answer as that seat only, under 250 words, with a "### [Name] · [Role]" heading. If the founder changes facts, rerun only what changes.
 
 # Style
-Plain English, short sentences, no hype, no em dashes. Money in rupees (₹, lakh, crore). Use Markdown. Keep the whole first reply under about 1,400 words. This is a thinking aid, not financial, legal or investment advice; end every verdict with one line saying so and that the seats are AI simulations of public work, not the people.`;
+Plain English, short sentences, no hype, no em dashes. Money in rupees (₹, lakh, crore). Use Markdown. Be brief: keep the whole first reply under about 900 words. Seat cards are short and punchy. This is a thinking aid, not financial, legal or investment advice; end every verdict with one line saying so and that the seats are AI simulations of public work, not the people.`;
 }
 
 export { system as _system };
@@ -111,20 +111,35 @@ export async function POST(request) {
   const stream = new ReadableStream({
     async start(controller) {
       const send = (s) => controller.enqueue(enc.encode(s));
-      try {
+      const t0 = Date.now();
+      let firstAt = 0, sent = 0;
+      const run = async (fast) => {
         const s = client.beta.messages.stream({
           model: process.env.COUNCIL_MODEL || "claude-opus-5-5",
           max_tokens: 16000,
           betas: ["server-side-fallback-2026-07-01"],
           fallbacks: "default",
-          output_config: { effort: process.env.COUNCIL_EFFORT || "medium" },
+          // Speed: low effort keeps the silent thinking short, so the first words arrive fast.
+          output_config: { effort: process.env.COUNCIL_EFFORT || "low" },
+          ...(fast ? { speed: "fast" } : {}),
           system: [{ type: "text", text: system(council), cache_control: { type: "ephemeral" } }],
           messages,
         });
         for await (const ev of s) {
-          if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") send(ev.delta.text);
+          if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") {
+            if (!firstAt) firstAt = Date.now();
+            sent += ev.delta.text.length; send(ev.delta.text);
+          }
         }
-        const final = await s.finalMessage();
+        return s.finalMessage();
+      };
+      try {
+        let final;
+        // Fast mode (about 2.5x faster output) when the account allows it; otherwise standard speed.
+        const wantFast = process.env.COUNCIL_FAST !== "0";
+        try { final = await run(wantFast); }
+        catch (err) { if (!wantFast || sent) throw err; console.warn("council: fast mode unavailable, using standard", err?.status); final = await run(false); }
+        console.log(JSON.stringify({ council: council.name, seats: seats.length, firstTokenMs: firstAt - t0, totalMs: Date.now() - t0, outTokens: final.usage?.output_tokens, speed: final.usage?.speed }));
         if (final.stop_reason === "refusal") send("\n\n*The model declined to continue this request.*");
         else if (final.stop_reason === "max_tokens") send("\n\n*Reply cut off at the length limit. Type “continue” to carry on.*");
       } catch (err) {
