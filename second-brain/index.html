@@ -17,7 +17,7 @@
 <button class="fab" data-act="perspective" aria-label="Add your perspective"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button>
 
 <script src="/second-brain/data.js"></script>
-<script src="/second-brain/kb-india.js"></script><script src="/second-brain/kb-saas.js"></script><script src="/second-brain/kb-investors.js"></script><script src="/second-brain/kb-global.js"></script>
+<script src="/second-brain/kb-india.js"></script><script src="/second-brain/kb-saas.js"></script><script src="/second-brain/kb-investors.js"></script><script src="/second-brain/kb-global.js"></script><script src="/second-brain/kb-community.js"></script>
 <script src="/kit/account.js"></script>
 <script src="/second-brain/app.js"></script>
 <script src="/wisdom-circle/councils.js"></script>
@@ -37,7 +37,13 @@ function shell(on, mid) {
 window.addEventListener('twin:header', () => route());
 const go = h => { location.hash = h; };
 const allPv = () => D.ALL.flatMap(p => p.pv);
-const pvOf = t => { const l = t === 'all' ? allPv() : allPv().filter(v => v.t === t); const rk = v => D.ALL.findIndex(p => p.id === v.by), ix = v => P[v.by].pv.indexOf(v); const fi = v => { const i = D.FEATURED.indexOf(v.by); return i < 0 ? 99 : i; }; return l.sort((a, b) => ix(a) - ix(b) || fi(a) - fi(b) || rk(a) - rk(b)); };
+const pvOf = t => { const l = t === 'all' ? allPv() : allPv().filter(v => v.t === t); const rk = v => D.ALL.findIndex(p => p.id === v.by), ix = v => P[v.by].pv.indexOf(v); const fi = v => { const i = D.FEATURED.indexOf(v.by); return i < 0 ? 99 : i; };
+  const sorted = l.sort((a, b) => ix(a) - ix(b) || fi(a) - fi(b) || rk(a) - rk(b));
+  /* mix points of view: after the featured faces, alternate Indian and global voices */
+  const glob = v => ['global', 'us'].includes(P[v.by].g), head = sorted.filter(v => ix(v) === 0 && fi(v) < 99), rest = sorted.filter(v => !head.includes(v));
+  const a = rest.filter(v => !glob(v)), g = rest.filter(glob), out = [...head];
+  while (a.length || g.length) { if (a.length) out.push(a.shift()); if (a.length) out.push(a.shift()); if (g.length) out.push(g.shift()); }
+  return out; };
 const hl = v => !v.h ? esc(v.q) : esc(v.q).replace(esc(v.h), `<mark class="hl">${esc(v.h)}</mark>`);
 const pick = (arr, n, seed) => { const a = arr.slice(); let h = seed; for (let i = a.length - 1; i > 0; i--) { h = (h * 9301 + 49297) % 233280; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
 

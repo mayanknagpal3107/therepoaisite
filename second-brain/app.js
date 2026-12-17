@@ -183,22 +183,33 @@ function shareTwin(p) {
   $('#cp').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); toast('Link copied'); };
 }
 /* ---------- take this brain to where you work ---------- */
+const MCP_HOW = 'Add the URL below as a custom connector (MCP). Then ask: \u201cWhat would {f} do about my pricing?\u201d';
 const TOOLS = [
-  ['chatgpt', 'ChatGPT', 'GPT', 'Add as a connector in ChatGPT (Settings, Connectors, Add custom). Then ask: \u201cWhat would {f} do about my pricing?\u201d'],
-  ['claude', 'Claude', 'C', 'Add as a custom connector in Claude (Settings, Connectors). Works in chat, Projects and Claude Code.'],
-  ['cursor', 'Cursor, Windsurf or any MCP app', '{}', 'Paste the MCP URL into your app\u2019s MCP settings. {f}\u2019s brain shows up as a tool.'],
-  ['slack', 'Slack', '#', 'Install the Repo app, then type /ask-{id} in any channel or DM.'],
-  ['whatsapp', 'WhatsApp', 'W', 'Save the Repo number and start your message with @{f}.'],
-  ['api', 'API', '</>', 'POST your question to the URL below with your Repo key. Answers come back with sources.']
+  ['chatgpt', 'ChatGPT', 'G', '#10a37f', MCP_HOW + ' In ChatGPT: Settings, Connectors, Add custom.'],
+  ['claude', 'Claude', 'C', '#d97757', MCP_HOW + ' In Claude: Settings, Connectors. Works in chat, Projects and Claude Code.'],
+  ['gemini', 'Gemini', 'G', 'linear-gradient(135deg,#4285f4,#9b72cb,#d96570)', 'Add {f}\u2019s brain as a Gem extension, or connect it in Gemini CLI as an MCP server.'],
+  ['grok', 'Grok', 'X', '#000', MCP_HOW],
+  ['perplexity', 'Perplexity', 'P', '#20808d', MCP_HOW + ' Answers keep their sources.'],
+  ['deepseek', 'DeepSeek', 'D', '#4d6bfe', MCP_HOW],
+  ['kimi', 'Kimi', 'K', '#111', MCP_HOW],
+  ['copilot', 'Microsoft Copilot', 'Co', 'linear-gradient(135deg,#0078d4,#7b61ff,#e3008c)', 'Add as a Copilot agent connector in Copilot Studio, then ask in Teams or Outlook.'],
+  ['metaai', 'Meta AI', 'M', '#0866ff', 'Message the Repo account and start with @{f}.'],
+  ['mistral', 'Mistral Le Chat', 'M', '#fa520f', MCP_HOW],
+  ['cursor', 'Cursor, Windsurf or any MCP app', '{}', '#333', 'Paste the MCP URL into your app\u2019s MCP settings. {f}\u2019s brain shows up as a tool.'],
+  ['slack', 'Slack', '#', '#4a154b', 'Install the Repo app, then type /ask-{id} in any channel or DM.'],
+  ['whatsapp', 'WhatsApp', 'W', '#25d366', 'Save the Repo number and start your message with @{f}.'],
+  ['api', 'API', '</>', '#5f6368', 'POST your question to the URL below with your Repo key. Answers come back with sources.']
 ];
+const toolMark = (t, s = 30) => `<span class="tmk" style="--s:${s}px;background:${t[3]}">${esc(t[2])}</span>`;
+const toolStack = (n = 6) => `<span class="tstack">${TOOLS.slice(0, n).map(t => toolMark(t, 26)).join('')}</span>`;
 function takeToWork(p) {
   const f = p.n.split(' ')[0], mcp = location.origin + '/mcp/brain/' + p.id, fill = t => t.replace(/\{f\}/g, f).replace(/\{id\}/g, p.id);
   const m = modal(`<div style="display:flex;justify-content:center;margin-bottom:10px">${av(p, 56, 'sq')}</div><h3>Take ${esc(f)}\u2019s brain to where you work</h3>
     <p class="sub">Ask it from the tools you already use. Same answers, same sources.</p>
-    <div class="optlist" id="tw-list">${TOOLS.map(([k, n, i], j) => `<button class="opt ${j ? '' : 'on'}" data-tw="${k}"><span class="ic"><span style="font:700 12px var(--font)">${esc(i)}</span></span><span style="flex:1"><b>${n}</b></span>${ic('arrow')}</button>`).join('')}</div>
+    <div class="tgrid" id="tw-list">${TOOLS.map((t, j) => `<button class="${j ? '' : 'on'}" data-tw="${t[0]}">${toolMark(t)}<span>${t[1]}</span></button>`).join('')}</div>
     <div class="panel" style="margin-top:12px;padding:14px" id="tw-how"></div>
     <p class="fine">Connectors go live at launch. Demo brain built from public sources; not affiliated with or endorsed by ${esc(p.n)}.</p>`);
-  const show = k => { const t = TOOLS.find(x => x[0] === k); $('#tw-how', m).innerHTML = `<b style="font-weight:500">${t[1]}</b><p class="note" style="margin:6px 0 10px">${esc(fill(t[3]))}</p><div class="copy"><span>${esc(mcp)}</span><button class="btn soft sm" id="tw-cp">${ic('copy')}Copy</button></div>`; $('#tw-cp', m).onclick = () => { navigator.clipboard && navigator.clipboard.writeText(mcp); toast('Copied. Paste it into ' + t[1]); }; };
+  const show = k => { const t = TOOLS.find(x => x[0] === k); $('#tw-how', m).innerHTML = `<div style="display:flex;align-items:center;gap:10px">${toolMark(t, 28)}<b style="font-weight:500">${t[1]}</b></div><p class="note" style="margin:8px 0 10px">${esc(fill(t[4]))}</p><div class="copy"><span>${esc(mcp)}</span><button class="btn soft sm" id="tw-cp">${ic('copy')}Copy</button></div>`; $('#tw-cp', m).onclick = () => { navigator.clipboard && navigator.clipboard.writeText(mcp); toast('Copied. Paste it into ' + t[1]); }; };
   $('#tw-list', m).onclick = e => { const b = e.target.closest('[data-tw]'); if (!b) return; $$('[data-tw]', m).forEach(x => x.classList.toggle('on', x === b)); show(b.dataset.tw); };
   show('chatgpt');
 }
@@ -285,5 +296,5 @@ const topicName = t => (D.TOPICS.find(x => x.id === t) || {}).name || '';
 function orbMount() { if (window.orbMood || window.__orbLoaded) return; window.__orbLoaded = true; const s = document.createElement('script'); s.src = '/kit/orb.js'; document.body.appendChild(s); }
 window.orbMount = orbMount;
 
-window.T = { takeToWork, memKey, forgotten, TOPIC_WORDS, D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, modal, closeModal, toast, signup, requireUser, talkToReal, shareTwin, addPerspective, answer, fmtAgo, covTag, groupName, topicName, setTheme, BASE, toks, hash, initials };
+window.T = { toolStack, takeToWork, memKey, forgotten, TOPIC_WORDS, D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, modal, closeModal, toast, signup, requireUser, talkToReal, shareTwin, addPerspective, answer, fmtAgo, covTag, groupName, topicName, setTheme, BASE, toks, hash, initials };
 })();

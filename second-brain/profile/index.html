@@ -14,7 +14,7 @@
 <div id="rail"></div>
 <main class="with-rail" id="view"></main>
 <script src="/second-brain/data.js"></script>
-<script src="/second-brain/kb-india.js"></script><script src="/second-brain/kb-saas.js"></script><script src="/second-brain/kb-investors.js"></script><script src="/second-brain/kb-global.js"></script>
+<script src="/second-brain/kb-india.js"></script><script src="/second-brain/kb-saas.js"></script><script src="/second-brain/kb-investors.js"></script><script src="/second-brain/kb-global.js"></script><script src="/second-brain/kb-community.js"></script>
 <script src="/kit/account.js"></script>
 <script src="/second-brain/app.js"></script>
 <script src="/kit/orb.js"></script>
@@ -47,7 +47,7 @@ function profile() {
     <p class="bio">${esc(p.th)}</p>
     <div class="badges"><span class="tag amber">${ic('trophy')}${esc(p.im)}</span><span class="tag grad">${ic('spark')}Second brain \u00b7 demo</span>${covTag(p.cov)}<span class="tag">Data coverage ${mind}/100</span><span class="tag">${ic('refresh')}Updated ${new Date(Date.now() - (T.hash(p.id) % 20) * 864e5).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>${p.owner ? '<span class="tag blue">Claimed</span>' : '<span class="tag">Not yet claimed</span>'}</div>
     <div class="stats">${st.map(([k, v]) => `<div><b>${esc(v)}</b><small>${k}</small></div>`).join('')}</div>
-    <button class="tailor" id="ttw" style="margin-bottom:8px"><span class="ic" style="display:grid;place-items:center;width:40px">${ic('link')}</span><span class="t"><b>Take this brain to where you work</b><small>ChatGPT, Claude, Cursor, Slack, WhatsApp or API</small></span>${ic('arrow')}</button>
+    <button class="tailor" id="ttw" style="margin-bottom:8px"><span class="t"><b>Take this brain to where you work</b><small>ChatGPT, Claude, Gemini, Grok, Perplexity, DeepSeek, Kimi, Copilot and more</small></span>${T.toolStack(6)}${ic('arrow')}</button>
     <button class="tailor" id="tailor"><span class="stack">${av({ id: 'u1', n: 'You' }, 24)}${av(p, 24)}</span><span class="t"><b>Tailor ${esc(first)}\u2019s second brain to you</b><small>3 quick questions \u00b7 about 30 sec</small></span>${ic('arrow')}</button>
   </section>
 
@@ -74,8 +74,11 @@ function profile() {
   ${p.pv.length ? `<div class="feed one">${p.pv.map((v, i) => `<article class="pv" style="animation-delay:${i * 50}ms"><div class="topic"><span class="tag">${esc(topicName(v.t))}</span> <span class="tag">Sample</span></div><div class="head">${av(p, 42)}<span><b>${esc(p.n)} ${vf}</b><small>${esc(p.role)}</small></span></div><div class="body">${esc(v.q).replace(esc(v.h), `<mark class="hl">${esc(v.h)}</mark>`)}</div><div class="acts"><a class="btn soft sm" href="?u=${p.id}&tab=chat&q=${encodeURIComponent('Tell me more: ' + v.h)}">${ic('chat')}Ask a follow-up</a></div></article>`).join('')}</div>`
   : `<div class="empty card">${ic('book')}<h3>Thin public footprint</h3><p>${esc(first)} hasn\u2019t said much in public yet. Perspectives appear here as more of their public material is added.</p></div>`}
 
+  ${(p.community || []).length ? `<div class="sec-h"><h2>What people say</h2><span class="muted">Hacker News, Reddit and the news</span></div>
+  <div style="display:grid;gap:8px">${p.community.map(c => `<div class="src" style="align-items:flex-start"><span class="site ${c.site}">${{ hn: 'Y', reddit: 'r/', news: 'N' }[c.site]}</span><span class="t">${esc(c.a)}<small>${c.kind === 'own' ? 'In their own words \u00b7 ' : 'About them \u00b7 '}${esc(c.src)}</small></span></div>`).join('')}</div>` : ''}
+
   <div class="sec-h"><h2>How this second brain was built</h2></div>
-  <div class="g2e">${[['X', p.st[1] + ' posts', 'globe'], ['LinkedIn', p.st[2] + ' followers', 'users'], ['Podcasts', p.st[3] + ' episodes', 'mic'], ['YouTube', p.st[4], 'play'], ['Own writing', p.st[0], 'book'], ['Repo Summit sessions', 'Coming mid-2027', 'trophy']].map(([k, v, i]) => `<div class="src"><span class="ic">${ic(i)}</span><span class="t">${k}<small>${esc(v)}</small></span></div>`).join('')}</div>
+  <div class="g2e">${[['X', p.st[1] + ' posts', 'globe'], ['LinkedIn', p.st[2] + ' followers', 'users'], ['Podcasts', p.st[3] + ' episodes', 'mic'], ['YouTube', p.st[4], 'play'], ['Own writing', p.st[0], 'book'], ['Hacker News and Reddit', (p.community || []).filter(c => c.site !== 'news').length ? 'Threads by and about them' : 'Checked, nothing notable yet', 'chat'], ['News coverage', (p.community || []).some(c => c.site === 'news') ? 'Interviews and features' : 'Interviews', 'file'], ['Repo Summit sessions', 'Coming mid-2027', 'trophy']].map(([k, v, i]) => `<div class="src"><span class="ic">${ic(i)}</span><span class="t">${k}<small>${esc(v)}</small></span></div>`).join('')}</div>
 
   <div class="sec-h"><h2>Also in the library</h2></div>
   <div class="carousel five" id="sim">${similar().map(x => `<div class="tw">${av(x, 64)}<h4>${esc(x.n)}</h4><p>${esc(x.role)}</p><a class="btn soft block sm" href="?u=${x.id}">View</a></div>`).join('')}</div>

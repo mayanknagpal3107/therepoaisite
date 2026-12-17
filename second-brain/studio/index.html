@@ -13,7 +13,7 @@
 <div id="hdr"></div>
 <div id="app"></div>
 <script src="/second-brain/data.js"></script>
-<script src="/second-brain/kb-india.js"></script><script src="/second-brain/kb-saas.js"></script><script src="/second-brain/kb-investors.js"></script><script src="/second-brain/kb-global.js"></script>
+<script src="/second-brain/kb-india.js"></script><script src="/second-brain/kb-saas.js"></script><script src="/second-brain/kb-investors.js"></script><script src="/second-brain/kb-global.js"></script><script src="/second-brain/kb-community.js"></script>
 <script src="/kit/account.js"></script>
 <script>Repo.require(() => {}, { reason: "Sign in to your studio", sub: "Your second brain studio uses your one Repo account.", cancel: () => { location.href = "/second-brain/"; } })</script>
 <script src="/second-brain/app.js"></script>
@@ -34,7 +34,7 @@ const verified = () => !!S.verified[id];
 const persona = S.persona[id];
 
 /* ---------- source catalogue ---------- */
-const PUBLIC = [['linkedin', 'LinkedIn', 'in', p.st[2] !== '—' ? p.st[2] + ' followers' : 'Profile and posts'], ['x', 'X', 'X', p.st[1] !== '—' ? p.st[1] + ' posts' : 'Posts and threads'], ['youtube', 'YouTube', 'play', p.st[4]], ['podcast', 'Podcasts', 'mic', p.st[3] !== '—' ? p.st[3] + ' episodes found' : 'Episodes you appeared on'], ['website', 'Website or blog', 'globe', p.st[0] !== '—' ? p.st[0] : 'Your site and essays'], ['substack', 'Substack or newsletter', 'mail', 'Your newsletter archive'], ['github', 'GitHub', 'grid', 'Repos and READMEs']];
+const PUBLIC = [['linkedin', 'LinkedIn', 'in', p.st[2] !== '—' ? p.st[2] + ' followers' : 'Profile and posts'], ['x', 'X', 'X', p.st[1] !== '—' ? p.st[1] + ' posts' : 'Posts and threads'], ['youtube', 'YouTube', 'play', p.st[4]], ['podcast', 'Podcasts', 'mic', p.st[3] !== '—' ? p.st[3] + ' episodes found' : 'Episodes you appeared on'], ['website', 'Website or blog', 'globe', p.st[0] !== '—' ? p.st[0] : 'Your site and essays'], ['substack', 'Substack or newsletter', 'mail', 'Your newsletter archive'], ['github', 'GitHub', 'grid', 'Repos and READMEs'], ['hn', 'Hacker News', 'Y', 'Your comments and threads about you'], ['reddit', 'Reddit', 'r/', 'Threads that discuss your ideas'], ['news', 'News coverage', 'file', 'Interviews and features about you']];
 const PRIVATE = [['gdrive', 'Google Drive', 'file', 'Pick folders, not everything'], ['notion', 'Notion', 'note', 'Pages you choose'], ['granola', 'Granola', 'mic', 'Meeting notes you mark shareable'], ['gmail', 'Gmail', 'mail', 'Only threads you star'], ['obsidian', 'Obsidian', 'book', 'A vault folder'], ['seedtoscale', 'SeedToScale archive', 'trophy', 'Your talks in the Repo archive']];
 const autoDetected = () => PUBLIC.filter(([k]) => ['linkedin', 'x', 'youtube', 'podcast', 'website'].includes(k) && p.cov !== 'Thin' || k === 'linkedin');
 
