@@ -225,6 +225,10 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-ask], a[href="#ask"]'); if (!a || host.contains(a)) return;
   e.preventDefault(); open(a.dataset.ask || '');
 });
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-ask-form]'); if (!f) return;
+  e.preventDefault(); const i = f.querySelector('input,textarea'); const q = i?.value || ''; if (i) i.value = ''; open(q);
+});
 // Links inside answers go to other pages: close the panel on the way.
 log.addEventListener('click', e => { if (e.target.closest('a[href^="/"]') && !inline) host.classList.remove('open'); });
 

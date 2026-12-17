@@ -28,7 +28,11 @@ const finder = mode => `
       </div>
       <div id="awardList" data-mode="${mode}"></div>`;
 const suggest = ``;
-const faq = qs => `<div class="faq">${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z"/></svg>';
+const strip = s => s.replace(/<[^>]+>/g, '').replace(/"/g, '&quot;');
+// Every FAQ answer offers Ask Repo (kit/ask.js picks up data-ask), and the list ends with an ask box.
+const faq = (qs, topic) => `<div class="faq">${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p><button class="faq-askq" type="button" data-ask="${strip(q)}">${STAR}Ask Repo about this</button></details>`).join('')}</div>
+      <form class="faq-ask" data-ask-form><span class="fa-star">${STAR}</span><input name="q" type="text" maxlength="300" placeholder="Ask Repo anything about the ${topic}" aria-label="Ask Repo a question about the ${topic}" autocomplete="off"><button type="submit">Ask</button></form>`;
 
 /* =========================== /awards/ =========================== */
 const awardsFaq = [
@@ -180,7 +184,7 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
     <div class="wrap">
       <p class="eyebrow"><b>06</b> · Top questions</p>
       <h2>Before you <em>enter.</em></h2>
-      ${faq(awardsFaq)}
+      ${faq(awardsFaq, 'Awards')}
       <p class="after"><a class="more" href="#" data-soon="The full list of questions is coming soon.">All questions ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
     </div>
   </section>
@@ -420,7 +424,7 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
     <div class="wrap">
       <p class="eyebrow"><b>05</b> · Top questions</p>
       <h2>Before you <em>apply.</em></h2>
-      ${faq(summitFaq)}
+      ${faq(summitFaq, 'Summit')}
       <p class="after"><a class="more" href="#" data-soon="The full list of questions is coming soon.">All questions ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
     </div>
   </section>

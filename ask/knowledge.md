@@ -96,7 +96,6 @@ Grand Jury: The headline honours, chosen from across the shortlist. Craft: For o
 # Page text, as published
 ## Home page (/)
 The Repo
-Skip
 The Repo is open. A place for India's founders to learn from people who've done it, work through hard problems together, and be recognised for the craft behind great companies.
 What one generation the next one
 learned the hard way, starts with.
@@ -121,9 +120,6 @@ Show Off the Record
 Map India AI, mapped
 Report The Outlier Report
 Watch and read
-It started with
-a letter.
-Read the letter
 A letter to the founders who come next.
 Not that long ago, founding or working at a startup in India was an unusual and rare choice. But things have changed dramatically in the last two decades as the startups our entrepreneurs built came to serve hundreds of millions of people in India and overseas.
 This wouldn't have been possible without the bold and ambitious people who left safer jobs to build these companies, and the families who stood by them. We're also thankful to the investors who backed founders early and in the public markets, and to the policymakers behind the public digital rails that all of us build on.
@@ -134,7 +130,6 @@ We're founders, operators and investors from across the startup industry, and we
 Paragraphs on the Awards and the Summit, to be finalised.
 Most of us learned how to build from people who'd done it before us. We'd like to do the same for the founders who come next, and we hope you'll join us.
 Signed,
-Fold the letter
 From India's best to the world's best. Learn more about the Summit and Awards .
 Second Brain Wisdom Circle Skills Your account
 Contact
@@ -146,14 +141,13 @@ Working files
 
 ## Awards page (/awards/)
 The Repo Awards 2027 · For India’s outliers, found early
-Apply
 The Repo Awards 2027
 For India’s outliers, found early.
 Awards for young founders and operators building in India, judged on their work by independent juries. The shortlist joins The Repo.
 Free to enter
 Entries close date to come
 Winners announced at The Repo Summit, April–May 2027, Bengaluru
-Apply Explore the awards
+Explore the awards
 Awards
 What we celebrate, we become.
 01 · Why these awards
@@ -162,7 +156,6 @@ Explore the awards
 02 · The awards
 Five families. Seventeen awards.
 Each recognises one kind of work, whether you’re building your own company or inside someone else’s. For individuals and very early teams.
-All Grand Jury Craft Outliers Breakthroughs Angels
 Every award takes applications, with two exceptions. The Grand Jury Prize has no entry: the Grand Jury chooses it from the shortlist. First Angel Cheque is by private invitation.
 See all 17 awards
 03 · What it leads to
@@ -203,7 +196,7 @@ Juror to be announced Role · what they’ve built
 Juror to be announced Role · what they’ve built
 Juror to be announced Role · what they’ve built
 Juror to be announced Role · what they’ve built
-Meet the jury How judging works Apply
+Meet the jury How judging works
 05 · Who can enter
 Who can enter.
 Early in your career. Individuals and very early teams.
@@ -213,7 +206,6 @@ Building in India.
 Free to enter.
 Apply yourself
 Entries come from you. There is no public nomination: the jury, and people we invite with a private link, can put someone forward. Everyone else applies with their own work.
-Apply
 date to come
 Entries open Apply with your work.
 date to come
@@ -222,7 +214,6 @@ date to come
 Shortlist announced About 125, made public.
 April–May 2027
 Winners announced At The Repo Summit in Bengaluru.
-Apply
 06 · Top questions
 Before you enter.
 Who can enter?
@@ -246,7 +237,6 @@ The Summit brings together about 300 founders, operators and partners, with the 
 All questions
 Show us the work, before it’s obvious.
 Free to enter. Entries close date to come .
-Start applying
 From India's best to the world's best.
 The Repo
 Awards
@@ -255,18 +245,17 @@ Contact
 Privacy policy
 © 2026 The Repo
 The Repo was founded by Accel and is open to founders and operators backed by any firm, or none.
-Entries close date to come Apply
+Entries close date to come
 
 ## Summit page (/summit/)
 The Repo Summit 2027 · A working day with founders who’ve done it
-Apply
 The Repo Summit 2027
 A working day with founders who’ve done it.
 Invite only, for the most serious builders.
 Invite only
 April–May 2027, Bengaluru
 Exact date to be confirmed
-Apply See the day
+See the day
 Summit
 The fastest way to grow is to learn from people who’ve done it.
 01 · Why the Summit
@@ -287,7 +276,7 @@ Sector rooms
 Rooms by sector, for questions specific to your market.
 One-on-ones
 Conversations matched ahead of the day with people relevant to what you’re building.
-See the full programme Apply
+See the full programme
 03 · The hosts
 Good company builds great companies.
 The rooms are hosted by founders and operators who have built and scaled companies in India and beyond.
@@ -304,7 +293,7 @@ Bring a case or a question. Something you’re working through now.
 Come prepared. You’ll get a short brief before the day.
 Take part. Every session is a working session.
 Pass it on. Share what you learn with the founders who come after you.
-Meet the hosts Apply
+Meet the hosts
 04 · Who it’s for
 Invite only. A few seats.
 For the most serious builders: people building companies, from seed to Series B.
@@ -318,7 +307,6 @@ A short video.
 Behind the scenes: what you’ve done so far.
 What happens next
 A council reviews applications every two weeks. If you’re selected, you’re invited, and the venue and details are shared with you directly. There are only a few seats.
-Apply
 Now
 Applications open Show us what you’re building.
 Every two weeks
@@ -340,7 +328,7 @@ If you’ve built a company before and would like to host, write to us at email 
 All questions
 Learn from the best. Let it compound.
 Invite only. A council reviews applications every two weeks.
-Apply See the day
+See the day
 From India's best to the world's best.
 The Repo
 Awards
@@ -349,16 +337,14 @@ Contact
 Privacy policy
 © 2026 The Repo
 The Repo was founded by Accel and is open to founders and operators backed by any firm, or none.
-Invite only · a few seats Apply
+Invite only · a few seats
 
 ## Originals page (/originals/)
 Repo Originals · What founders only say behind closed doors
-Notify me
 Repo Originals Season one
 What founders only say behind closed doors.
 A documentary, a show and a market map, made slowly with the people who did it. Very few pieces. None of them on a feed.
 Start with the film
-Tell me when it’s out
 Documentary · 2 episodes The Next Kind of Company
 The show · pilot episode Off the Record
 Market map and report India AI, mapped
@@ -367,22 +353,18 @@ Scroll. The film is first.
 An AI documentary in two parts Working title
 The Next Kind of Company
 India is about to build companies it has never built before. This is the film of the people trying, filmed in their offices, not on stages.
-Watch the trailer
-Notify me at premiere
 Two episodes. No talking heads reading slides.
 We followed founders building AI from India through the months they don’t post about: the bet, the doubt, the room where it was decided. What you see is what they told us when the usual answers ran out.
 Format Two episodes, about 40 minutes each
 Status Episode 1 in the final edit
 Premiere date to be confirmed
-Episode 1 Targeting December 2026 The Bet Why a handful of founders decided the frontier could be built from here, and what they gave up to try.
-Episode 2 Coming after The Room Inside the decisions: the hire, the pivot, the cheque that almost didn’t come. Told by the people in the room.
 02 The show
 Off the Record.
 One founder. One decision they have never talked about in public. One hour to take it apart: what they knew, what they feared, what they would do now.
 01 The decision A real call, with the real numbers, picked by the founder.
 02 The room Told with someone who was there: a co-founder, an investor, the first hire.
 03 The playbook What it means for you, written up after, so it compounds in the archive.
-Get the pilot first Pilot episode coming
+Pilot episode coming
 Pilot · case file 001 OFF THE RECORD
 The founder
 A second-time founder who built a B2B software company out of Bengaluru .
@@ -390,7 +372,7 @@ The decision
 Whether to shut down the product that paid the bills to bet on the one that nobody had asked for yet .
 What they never said
 “For three months I didn’t tell the board.”
-Illustrative. Tap a line to see it. Reveal all
+Illustrative. Tap a line to see it.
 03 Maps and reports
 The market, as insiders see it.
 One map and one report a year, built from conversations and data you can’t buy. Every company placed by people who know it, not by a scrape.
@@ -405,7 +387,6 @@ Repo · Report 01 How India’s outliers actually build
 What the fastest young founders did in their first 500 days
 Hiring, pricing and fundraising, with the numbers behind them
 Drawn from the Awards and Summit shortlist
-Reserve a copy
 The data behind each map and report goes into the archive, so members can go deeper than the headline.
 04 Not another channel
 Made to be kept, not scrolled.
@@ -429,7 +410,6 @@ Browse seedtoscale.com
 Older pieces link to seedtoscale.com until the move is done.
 Be first in the room.
 Season one is nearly here. Sign in once and we’ll tell you the day each piece is out.
-Notify me Why the Repo exists
+Why the Repo exists
 © The Repo · Originals, season one Home · Awards · Summit · Thesis
 The trailer is in the edit. It lands here first, before anywhere else. Ask to be told and you’ll see it the day it’s ready.
-Notify me
