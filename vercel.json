@@ -3,6 +3,35 @@
   "cleanUrls": true,
   "trailingSlash": true,
   "headers": [
-    { "source": "/work/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+    {
+      "source": "/work/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/digital-twin/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/digital-brain",
+      "destination": "/digital-twin/",
+      "permanent": false
+    },
+    {
+      "source": "/digital-brain/:path*",
+      "destination": "/digital-twin/:path*",
+      "permanent": false
+    }
   ]
 }

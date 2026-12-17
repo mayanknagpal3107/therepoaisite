@@ -1,0 +1,285 @@
+/* =====================================================================
+   Repo digital twins: shared runtime for every page.
+   Theme, icons, avatars and photos, state in localStorage, modals
+   (sign-up, talk to the real person, share), toast and the chat engine.
+   ===================================================================== */
+(() => {
+const D = window.TWIN;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const BASE = '/digital-twin/';
+
+/* ---------- theme ---------- */
+const root = document.documentElement;
+const applyTheme = pref => { const t = pref === 'light' || pref === 'dark' ? pref : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); root.dataset.theme = t; };
+applyTheme(localStorage.getItem('repo-theme'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!localStorage.getItem('repo-theme')) applyTheme(); });
+function setTheme(pref) { if (pref === 'system') localStorage.removeItem('repo-theme'); else localStorage.setItem('repo-theme', pref); applyTheme(pref); }
+function toggleTheme() { setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'); }
+
+/* ---------- icons ---------- */
+const IC = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', left: '<path d="m15 6-6 6 6 6"/>', right: '<path d="m9 6 6 6-6 6"/>',
+  shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>', heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', share: '<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/>', compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4a3.5 3.5 0 0 1 0 7M18 20a7 7 0 0 0-2-5"/>', phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="m5 12 5 5 9-10"/>', plus: '<path d="M12 5v14M5 12h14"/>', clip: '<path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 21h4"/>', home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM19 19v2"/>',
+  spark: '<path d="M12 3c.5 4.5 4.5 8.5 9 9-4.5.5-8.5 4.5-9 9-.5-4.5-4.5-8.5-9-9 4.5-.5 8.5-4.5 9-9z"/>', inbox: '<path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  thumbUp: '<path d="M7 11v9H4v-9h3zm0 0 4-8a2 2 0 0 1 2 2v4h5.5a2 2 0 0 1 2 2.3l-1.2 6.5a2 2 0 0 1-2 1.7H7"/>', thumbDown: '<path d="M17 13V4h3v9h-3zm0 0-4 8a2 2 0 0 1-2-2v-4H5.5a2 2 0 0 1-2-2.3l1.2-6.5A2 2 0 0 1 6.7 4H17"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', file: '<path d="M14 3H6v18h12V7l-4-4zM14 3v4h4"/>', note: '<path d="M5 4h14v12l-4 4H5zM15 20v-4h4"/>',
+  play: '<path d="M7 4v16l13-8z"/>', video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>', pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  coffee: '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', send: '<path d="M4 12 20 4l-6 16-3-7-7-1z"/>',
+  wave: '<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 21h8M9 17h6v4H9z"/>', target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>', send2: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  logout: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>', filter: '<path d="M4 5h16l-6 8v6l-4-2v-4z"/>', eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+};
+const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
+const vf = `<svg class="vf-ic" viewBox="0 0 24 24" aria-label="Verified"><path fill="currentColor" d="m12 1.5 2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3 3.2.1z"/><path d="m8 12.2 2.7 2.7L16.3 9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* ---------- state ---------- */
+const KEY = 'repo-twin-v1';
+const S = Object.assign({ user: null, likes: [], chats: {}, free: 0, requests: [], unanswered: [], custom: {}, invites: {}, verified: {}, persona: {}, sources: {}, added: [], tuned: {}, ownerId: 'mayank-nagpal' }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+S.edits = S.edits || {};
+Object.entries(S.edits).forEach(([id, e]) => { if (D.byId[id]) Object.assign(D.byId[id], e); });
+
+/* ---------- avatars and photos ---------- */
+const HUES = [['#4285f4', '#9b72cb'], ['#9b72cb', '#d96570'], ['#1a73e8', '#34a853'], ['#d96570', '#f29900'], ['#0b8043', '#4285f4'], ['#7b1fa2', '#4285f4'], ['#c5221f', '#9b72cb'], ['#00897b', '#1a73e8']];
+const initials = n => n.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const PH = JSON.parse(localStorage.getItem('repo-twin-photos') || '{}');
+function photoOf(p) { if (PH[p.id]) return PH[p.id]; if (p.x) return `https://unavatar.io/x/${p.x}?fallback=false`; return null; }
+function av(p, s = 40, extra = '') {
+  if (!p) return '';
+  const [a, b] = HUES[hash(p.id) % HUES.length], src = photoOf(p);
+  return `<span class="av ${extra}" data-pid="${p.id}" style="--s:${s}px;background:linear-gradient(135deg,${a},${b})">${esc(initials(p.n))}${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+}
+const avStyle = document.createElement('style');
+avStyle.textContent = '.av{overflow:visible}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;background:var(--t-sunk)}';
+document.head.appendChild(avStyle);
+async function loadPhotos() {
+  const need = D.ALL.filter(p => p.w && !PH[p.id]);
+  if (!need.length) return;
+  try {
+    for (let i = 0; i < need.length; i += 45) {
+      const ch = need.slice(i, i + 45);
+      const url = 'https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=400&redirects=1&format=json&origin=*&titles=' + encodeURIComponent(ch.map(p => p.w).join('|'));
+      const r = await fetch(url).then(r => r.json());
+      const map = {}; (r.query.normalized || []).forEach(x => map[x.to] = x.from); (r.query.redirects || []).forEach(x => map[x.to] = map[x.from] || x.from);
+      Object.values(r.query.pages || {}).forEach(pg => {
+        const orig = map[pg.title] || pg.title, p = ch.find(c => c.w === orig);
+        if (p && pg.thumbnail && !/logo|\.svg/i.test(pg.thumbnail.source)) PH[p.id] = pg.thumbnail.source;
+      });
+    }
+    localStorage.setItem('repo-twin-photos', JSON.stringify(PH));
+    $$('.av[data-pid]').forEach(el => { const src = PH[el.dataset.pid]; if (!src) return; const old = $('img', el); if (old && old.src === src) return; old && old.remove(); el.insertAdjacentHTML('beforeend', `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`); });
+  } catch (e) { /* offline: initials stay */ }
+}
+
+/* ---------- shell ---------- */
+function header(opts = {}) {
+  const u = S.user;
+  return `<header class="top ${opts.line ? 'line' : ''}" id="top">
+    <a class="logo" href="${BASE}"><span class="dot"></span>Repo<small>Twins</small></a>
+    <div class="mid">${opts.mid || ''}</div>
+    <div class="right">
+      <button class="icon-btn mode" data-act="theme" aria-label="Switch light or dark">${ic('moon', 'moon')}${ic('sun', 'sun')}</button>
+      ${u ? `<button class="icon-btn" data-act="me" aria-label="Your account">${av({ id: 'me-' + u.name, n: u.name }, 34)}</button>`
+          : `<button class="btn soft sm" data-act="login">Log in</button><button class="btn grad sm" data-act="signup">Sign up</button>`}
+    </div></header>`;
+}
+function rail(on) {
+  const items = [['discover', 'compass', 'Discover', BASE], ['people', 'users', 'People', BASE + '#people'], ['chats', 'chat', 'Chats', BASE + '#chats'], ['likes', 'heart', 'Saved', BASE + '#saved'], ['studio', 'user', 'My twin', BASE + 'studio/']];
+  return `<nav class="rail" aria-label="Main">${items.map(([k, i, t, h]) => `<a href="${h}" class="${on === k ? 'on' : ''}" aria-label="${t}">${ic(i)}<span class="tip">${t}</span></a>`).join('')}<a href="#" class="compose" data-act="perspective" aria-label="Add your perspective">${ic('edit')}<span class="tip">Add your perspective</span></a></nav>`;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'theme') { toggleTheme(); }
+  else if (act === 'signup' || act === 'login') { e.preventDefault(); signup({ mode: act }); }
+  else if (act === 'me') { meMenu(); }
+  else if (act === 'perspective') { e.preventDefault(); addPerspective(); }
+  else if (act === 'close') { closeModal(); }
+});
+
+/* ---------- modal + toast ---------- */
+let onClose = null;
+function modal(html, cls = '', cb) {
+  closeModal(true);
+  const s = document.createElement('div'); s.className = 'scrim'; s.id = 'scrim';
+  s.innerHTML = `<div class="modal ${cls}" role="dialog" aria-modal="true"><button class="icon-btn x" data-act="close" aria-label="Close">${ic('x')}</button>${html}</div>`;
+  s.addEventListener('click', e => { if (e.target === s) closeModal(); });
+  document.body.appendChild(s); onClose = cb || null;
+  const f = $('input,textarea', s); f && setTimeout(() => f.focus(), 60);
+  return $('.modal', s);
+}
+function closeModal(silent) { const s = $('#scrim'); if (s) s.remove(); if (!silent && onClose) { const c = onClose; onClose = null; c(); } }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+let tt;
+function toast(msg) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); } t.innerHTML = ic('check') + esc(msg); t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* ---------- sign-up ---------- */
+function signup(opt = {}) {
+  const reason = opt.reason || (opt.mode === 'login' ? 'Welcome back' : 'Join Repo');
+  const sub = opt.sub || 'Ask founders\u2019 twins anything about building a company, and request time with the real person.';
+  const m = modal(`<div class="steps"><i class="on"></i><i></i></div><h3>${esc(reason)}</h3><p class="sub">${esc(sub)}</p>
+    <div class="optlist">
+      <button class="opt" data-sso="Google"><span class="ic">${ic('globe')}</span><span><b>Continue with Google</b></span></button>
+      <button class="opt" data-sso="LinkedIn"><span class="ic" style="font:700 13px var(--font)">in</span><span><b>Continue with LinkedIn</b><small>Fastest: fills your role and company</small></span></button>
+    </div>
+    <div class="or">or</div>
+    <div class="field"><input class="input" id="su-email" type="email" placeholder="Work email or phone number" autocomplete="email"></div>
+    <button class="btn dark block lg" id="su-go">Continue</button>
+    <p class="fine">Demo prototype. Nothing is sent anywhere; your details stay in this browser.</p>`);
+  const step2 = name => {
+    m.innerHTML = `<button class="icon-btn x" data-act="close" aria-label="Close">${ic('x')}</button><div class="steps"><i class="on"></i><i class="on"></i></div>
+      <h3>Tell us about you</h3><p class="sub">Two taps. Twins tailor their answers to your stage.</p>
+      <div class="field"><label>Your name</label><input class="input" id="su-name" value="${esc(name)}"></div>
+      <div class="field"><label>I am a</label><div class="chipset" id="su-role">${['Founder', 'Operator', 'Investor', 'Student', 'Other'].map((r, i) => `<button class="pill ${i ? '' : 'on'}">${r}</button>`).join('')}</div></div>
+      <div class="field"><label>Stage</label><div class="chipset" id="su-stage">${['Idea', 'Pre-seed', 'Seed', 'Series A+', 'Profitable'].map((r, i) => `<button class="pill ${i === 1 ? 'on' : ''}">${r}</button>`).join('')}</div></div>
+      <div class="field"><label>City</label><input class="input" id="su-city" placeholder="Bengaluru"></div>
+      <button class="btn grad block lg" id="su-done">Start exploring</button>`;
+    $$('.chipset', m).forEach(cs => cs.addEventListener('click', e => { const b = e.target.closest('.pill'); if (!b) return; $$('.pill', cs).forEach(x => x.classList.remove('on')); b.classList.add('on'); }));
+    $('#su-done', m).onclick = () => {
+      S.user = { name: $('#su-name', m).value.trim() || 'Founder', role: $('#su-role .on', m).textContent, stage: $('#su-stage .on', m).textContent, city: $('#su-city', m).value.trim() || 'Bengaluru', at: Date.now() };
+      save(); const cb = opt.then; onClose = null; closeModal(true); toast('You\u2019re in, ' + S.user.name.split(' ')[0]); refreshHeader(); cb && cb();
+    };
+  };
+  $$('[data-sso]', m).forEach(b => b.onclick = () => step2(b.dataset.sso === 'LinkedIn' ? 'Aditi Rao' : ''));
+  $('#su-go', m).onclick = () => { const v = $('#su-email', m).value.trim(); step2(v.includes('@') ? v.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : ''); };
+}
+function requireUser(cb, opt) { if (S.user) cb(); else signup({ ...opt, then: cb }); }
+function refreshHeader() { const t = $('#top'); if (!t) return; const mid = $('.mid', t).innerHTML; const line = t.classList.contains('line'); t.outerHTML = header({ mid, line }); window.dispatchEvent(new Event('twin:header')); loadPhotos(); }
+function meMenu() {
+  const u = S.user;
+  modal(`<h3>${esc(u.name)}</h3><p class="sub">${esc(u.role)} \u00b7 ${esc(u.stage)} \u00b7 ${esc(u.city)}</p>
+    <div class="optlist">
+      <a class="opt" href="${BASE}#chats"><span class="ic">${ic('chat')}</span><span><b>My chats</b></span></a>
+      <a class="opt" href="${BASE}#saved"><span class="ic">${ic('heart')}</span><span><b>Saved perspectives</b></span></a>
+      <a class="opt" href="${BASE}studio/"><span class="ic">${ic('user')}</span><span><b>My twin studio</b><small>Build your own second brain</small></span></a>
+      <a class="opt" href="${BASE}admin/"><span class="ic">${ic('shield')}</span><span><b>Admin portal</b><small>Invite people to claim their twin</small></span></a>
+      <button class="opt" id="lo"><span class="ic">${ic('logout')}</span><span><b>Log out</b></span></button>
+    </div>`);
+  $('#lo').onclick = () => { S.user = null; save(); closeModal(true); refreshHeader(); toast('Logged out'); };
+}
+
+/* ---------- talk to the real person ---------- */
+const WAYS = [
+  ['online', 'video', '20-minute video call', 'Pick a slot from their open office hours'],
+  ['online', 'mic', 'Async voice note', 'Send a 2-minute question, get a voice reply'],
+  ['online', 'mail', 'Warm intro by email', 'Repo introduces you with context from your chat'],
+  ['offline', 'coffee', 'Coffee in their city', 'When you are both in the same city'],
+  ['offline', 'trophy', 'Repo Summit office hours', 'Mid-2027, Bengaluru, 15-minute slots'],
+  ['offline', 'users', 'Repo circle dinner', 'Small founder dinners, shortlist members']
+];
+function talkToReal(p, preset) {
+  requireUser(() => {
+    const first = p.n.split(' ')[0];
+    const m = modal(`<div style="display:flex;justify-content:center;margin-bottom:10px">${av(p, 64, 'sq')}</div><h3>Talk to the real ${esc(first)}</h3>
+      <p class="sub">Your twin chat gives them context, so the real conversation starts deeper.</p>
+      <div class="seg" style="display:flex;margin:0 auto 14px;width:max-content" id="tr-seg"><button class="on" data-k="online">${ic('globe')}Online</button><button data-k="offline">${ic('pin')}Offline</button></div>
+      <div class="optlist" id="tr-ways"></div>
+      <div class="field" style="margin-top:14px"><label>What do you want to talk about?</label><textarea class="textarea" id="tr-msg" style="min-height:80px" placeholder="I'm raising a seed round for a B2B SaaS and want your take on pricing for US customers."></textarea></div>
+      <button class="btn grad block lg" id="tr-go">Send request</button>
+      <p class="fine">Demo twin built from public sources. ${esc(p.n)} has not joined Repo; in the live product requests go only to people who have claimed their twin.</p>`, 'wide');
+    let kind = preset && preset.startsWith('off') ? 'offline' : 'online', way = null;
+    const draw = () => {
+      $$('#tr-seg button', m).forEach(b => b.classList.toggle('on', b.dataset.k === kind));
+      $('#tr-ways', m).innerHTML = WAYS.filter(w => w[0] === kind).map((w, i) => `<button class="opt ${i === 0 ? 'on' : ''}" data-w="${w[2]}"><span class="ic">${ic(w[1])}</span><span><b>${w[2]}</b><small>${w[3]}</small></span></button>`).join('');
+      way = WAYS.find(w => w[0] === kind)[2];
+    };
+    draw();
+    $('#tr-seg', m).onclick = e => { const b = e.target.closest('button'); if (b) { kind = b.dataset.k; draw(); } };
+    $('#tr-ways', m).onclick = e => { const b = e.target.closest('.opt'); if (!b) return; $$('.opt', m).forEach(x => x.classList.remove('on')); b.classList.add('on'); way = b.dataset.w; };
+    const ctx = (S.chats[p.id] || []).filter(x => x.r === 'me').map(x => x.t).slice(-2).join(' / ');
+    if (ctx) $('#tr-msg', m).value = 'Following up on my twin chat: ' + ctx;
+    $('#tr-go', m).onclick = () => {
+      S.requests.unshift({ id: Date.now(), to: p.id, from: S.user.name, role: S.user.role, stage: S.user.stage, city: S.user.city, kind, way, msg: $('#tr-msg', m).value.trim() || 'Would love 20 minutes of your time.', at: Date.now(), status: 'pending' });
+      save();
+      m.innerHTML = `<div style="text-align:center;padding:10px 0"><canvas class="k-orb" data-orb data-mood="happy" style="width:110px;margin:0 auto 6px;display:block"></canvas><h3>Request sent</h3><p class="sub">${esc(way)} with ${esc(p.n)}. You\u2019ll hear back here and by email. Meanwhile, keep chatting with the twin.</p><button class="btn dark" data-act="close">Done</button></div>`;
+      window.orbMount && window.orbMount();
+    };
+  }, { reason: 'Sign up to reach the real ' + p.n.split(' ')[0], sub: 'Free for founders. We share your name, stage and question with them, nothing else.' });
+}
+
+/* ---------- share ---------- */
+function shareTwin(p) {
+  const url = location.origin + BASE + 'profile/?u=' + p.id;
+  modal(`<svg class="qr" viewBox="0 0 29 29" shape-rendering="crispEdges">${qr(p.id)}</svg><h3>${esc(p.n)}\u2019s twin</h3><p class="sub">${esc(p.role)}</p>
+    <div class="copy"><span>${esc(url)}</span><button class="btn soft sm" id="cp">${ic('copy')}Copy</button></div>
+    <div class="share-row">${['chat', 'mail', 'link', 'share'].map(i => `<button class="circ" aria-label="Share">${ic(i)}</button>`).join('')}</div>`);
+  $('#cp').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); toast('Link copied'); };
+}
+function qr(seed) {
+  let h = hash(seed), out = '';
+  const fin = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#111"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#111"/>`;
+  for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) { if ((x < 8 && y < 8) || (x > 20 && y < 8) || (x < 8 && y > 20)) continue; h = (h * 1103515245 + 12345) >>> 0; if (h % 100 < 46) out += `<rect x="${x}" y="${y}" width="1" height="1" fill="#111"/>`; }
+  return out + fin(0, 0) + fin(22, 0) + fin(0, 22);
+}
+
+/* ---------- add your perspective ---------- */
+function addPerspective(topic) {
+  requireUser(() => {
+    const me = { id: 'me-' + S.user.name, n: S.user.name };
+    const m = modal(`<h3 style="text-align:left">Add your perspective</h3><p class="sub" style="text-align:left">${topic ? esc(topic) : 'Share a lesson from building. It goes into your own twin too.'}</p>
+      <div style="display:flex;gap:12px">${av(me, 36)}<div style="flex:1"><b style="font-weight:500">${esc(S.user.name)}</b><textarea class="textarea" id="ap" style="border:0;padding:6px 0;box-shadow:none;min-height:90px" placeholder="What's on your mind?"></textarea></div></div>
+      <div style="display:flex;align-items:center;gap:6px;border-top:1px solid var(--t-line-2);padding-top:12px"><button class="icon-btn" id="ap-mic" aria-label="Record">${ic('mic')}</button><span class="sp" style="flex:1"></span><button class="btn grad sm" id="ap-go" disabled>Add</button></div>`);
+    const ta = $('#ap', m), go = $('#ap-go', m);
+    ta.oninput = () => go.disabled = !ta.value.trim();
+    $('#ap-mic', m).onclick = () => { ta.value = 'The thing nobody told me: your first ten customers will tell you exactly what to build if you sit next to them while they use it.'; go.disabled = false; toast('Voice note transcribed'); };
+    go.onclick = () => { S.added.unshift({ kind: 'Perspective', title: ta.value.trim().slice(0, 80), at: Date.now() }); save(); closeModal(true); toast('Perspective added. Your twin learned it too.'); };
+  }, { reason: 'Sign up to add your perspective' });
+}
+
+/* ---------- chat engine ---------- */
+const STOP = new Set('a an the and or but of to in on for with at by from is are was were be been am i you your my me we our it this that what how why when which who do does did can could should would will have has had about into as if so not no just than then there their they them very more most also get got any some much many think tell take like want know say said your yours things thing really'.split(' '));
+const TOPIC_WORDS = {
+  start: 'start starting idea ideas founding begin first company quit job cofounder', pmf: 'product market fit pmf users customers build feedback mvp want',
+  raise: 'raise raising fundraising investor investors vc seed funding round valuation pitch deck angel capital money', gtm: 'marketing sales sell channel distribution customers growth audience brand content',
+  saas: 'saas global us customers india export b2b enterprise software', boot: 'bootstrap bootstrapping profitable profit revenue without funding frugal',
+  hire: 'hire hiring team culture people engineers first employees remote', scale: 'scale scaling growth fast speed later org board',
+  price: 'price pricing charge expensive cheap discount plan', mind: 'stress burnout fear failure lonely motivation mental quit keep going',
+  ai: 'ai llm models gpt agents automation', bharat: 'bharat india upi aadhaar stack tier rural consumer', inv: 'investing invest bet portfolio returns'
+};
+const toks = s => (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !STOP.has(w) && w.length > 1);
+function corpus(p) {
+  const c = [];
+  (S.custom[p.id] || []).forEach(x => c.push({ text: x.q + ' ' + x.a, a: x.a, src: 'Answered by ' + p.n.split(' ')[0], w: 2.2 }));
+  (p.kb || []).forEach(([k, a, s]) => c.push({ text: k + ' ' + a, a, src: s, w: 1.4 }));
+  p.pv.forEach(v => c.push({ text: v.q + ' ' + (TOPIC_WORDS[v.t] || ''), a: v.q, src: (D.TOPICS.find(t => t.id === v.t) || {}).name + ' \u00b7 public talk', w: 1 }));
+  c.push({ text: p.th + ' thesis believe worldview philosophy', a: p.th, src: 'Thesis', w: .9 });
+  c.push({ text: p.a.join(' ') + ' achievements built company career story background done', a: 'A few things I have done: ' + p.a.join('; ') + '.', src: 'Public profile', w: .9 });
+  return c;
+}
+function answer(p, q) {
+  const t = toks(q), first = p.n.split(' ')[0];
+  if (!t.length || /^(hi|hey|hello|yo|namaste)\b/i.test(q.trim())) return { a: `Hey! I\u2019m ${first}\u2019s twin, built from what ${first} has said in public. Ask me about ${p.ab.slice(0, 2).join(' or ').toLowerCase()}, or anything about building a company.`, src: [], fu: p.ab.slice(0, 3) };
+  const qs = new Set(t); let best = null, bs = 0;
+  corpus(p).forEach(c => { const ct = new Set(toks(c.text)); let sc = 0; qs.forEach(w => { if (ct.has(w)) sc += 1; else if ([...ct].some(x => x.length > 4 && (x.startsWith(w) || w.startsWith(x)))) sc += .5; }); sc *= c.w; if (sc > bs) { bs = sc; best = c; } });
+  if (!best || bs < 1) return null;
+  const tone = S.persona[p.id] || {};
+  let a = best.a;
+  if ((tone.length || 50) > 65 && best.a !== p.th) a += ' ' + p.th;
+  if ((tone.warm || 50) > 65) a = 'Good question. ' + a;
+  const fu = p.ab.filter(x => !q.toLowerCase().includes(x.toLowerCase())).slice(0, 2).concat(['What would you do in my shoes?']);
+  return { a, src: [best.src], fu };
+}
+
+/* ---------- misc ---------- */
+const fmtAgo = ts => { const s = (Date.now() - ts) / 1000; if (s < 60) return 'now'; if (s < 3600) return Math.floor(s / 60) + 'm'; if (s < 86400) return Math.floor(s / 3600) + 'h'; return Math.floor(s / 86400) + 'd'; };
+const covTag = c => `<span class="tag ${c === 'Rich' ? 'green' : c === 'Workable' ? 'blue' : 'amber'}">${c} coverage</span>`;
+const groupName = g => (D.GROUPS.find(x => x.id === g) || {}).name || '';
+const topicName = t => (D.TOPICS.find(x => x.id === t) || {}).name || '';
+function orbMount() { if (window.orbMood || window.__orbLoaded) return; window.__orbLoaded = true; const s = document.createElement('script'); s.src = '/kit/orb.js'; document.body.appendChild(s); }
+window.orbMount = orbMount;
+
+window.T = { TOPIC_WORDS, D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, modal, closeModal, toast, signup, requireUser, talkToReal, shareTwin, addPerspective, answer, fmtAgo, covTag, groupName, topicName, setTheme, BASE, toks, hash, initials };
+})();

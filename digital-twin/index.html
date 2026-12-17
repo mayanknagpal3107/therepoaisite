@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Repo Twins: ask India's founders anything</title>
+<meta name="description" content="Digital twins of founders, operators and investors. Startups and entrepreneurship only.">
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/digital-twin/twin.css">
+<script>(()=>{const s=localStorage.getItem('repo-theme');document.documentElement.dataset.theme=s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+</head>
+<body>
+<div id="hdr"></div>
+<div id="rail"></div>
+<main class="with-rail"><div class="wrap" id="view"></div></main>
+<button class="fab" data-act="perspective" aria-label="Add your perspective"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button>
+
+<script src="/digital-twin/data.js"></script>
+<script src="/digital-twin/app.js"></script>
+<script>
+(() => {
+const { D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, toast, addPerspective, fmtAgo, covTag, groupName, topicName, BASE } = T;
+const P = D.byId;
+let topic = 'all', feedN = 8, rotI = 0;
+const ROT = ['founders who bootstrapped to profit', 'the people behind UPI and Aadhaar', 'Indian SaaS that sells to the world', 'investors who write the first cheque', 'operators who scaled to IPO'];
+
+const miniSearch = `<form class="mini-search" id="ms"><div class="box">${ic('search')}<input name="q" placeholder="Ask founders anything about building" aria-label="Search"><button class="icon-btn" type="button" aria-label="Voice">${ic('mic')}</button></div></form>`;
+function shell(on, mid) {
+  $('#hdr').innerHTML = header({ mid: mid ?? miniSearch });
+  $('#rail').innerHTML = rail(on);
+  const ms = $('#ms'); if (ms) ms.onsubmit = e => { e.preventDefault(); go('#q=' + encodeURIComponent(ms.q.value)); };
+}
+window.addEventListener('twin:header', () => route());
+const go = h => { location.hash = h; };
+const allPv = () => D.ALL.flatMap(p => p.pv);
+const pvOf = t => t === 'all' ? allPv() : allPv().filter(v => v.t === t);
+const hl = v => esc(v.q).replace(esc(v.h), `<mark class="hl">${esc(v.h)}</mark>`);
+const pick = (arr, n, seed) => { const a = arr.slice(); let h = seed; for (let i = a.length - 1; i > 0; i--) { h = (h * 9301 + 49297) % 233280; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
+
+function pvCard(v, i = 0) {
+  const p = P[v.by], liked = S.likes.includes(v.by + v.t + v.h);
+  const n = 6 + (T.hash(v.q) % 22);
+  const others = pick(D.ALL.filter(x => x.id !== p.id && x.pv.some(y => y.t === v.t)), 3, T.hash(v.h));
+  return `<article class="pv" style="animation-delay:${i * 40}ms">
+    <div class="topic"><span class="tag">${esc(topicName(v.t))}</span> <span class="tag" title="Paraphrased from public talks and writing">Sample</span></div>
+    <a class="head" href="${BASE}profile/?u=${p.id}">${av(p, 42)}<span><b>${esc(p.n)} ${vf}</b><small>${esc(p.role)}</small></span></a>
+    <div class="body">${hl(v)}</div>
+    <div class="acts">
+      <button class="circ ${liked ? 'on' : ''}" data-like="${esc(v.by + v.t + v.h)}" aria-label="Save">${ic('heart')}</button>
+      <a class="circ" href="${BASE}profile/?u=${p.id}&tab=chat&q=${encodeURIComponent('Tell me more: ' + v.h)}" aria-label="Ask a follow-up">${ic('chat')}</a>
+      <button class="circ" data-share="${p.id}" aria-label="Share">${ic('share')}</button>
+      <span class="sp"></span>
+      <span class="count"><span class="stack">${others.map(o => av(o, 24)).join('')}</span>${n}</span>
+      <button class="btn ghost sm" data-take="${esc(topicName(v.t))}">${ic('edit')}Your take</button>
+    </div></article>`;
+}
+function bindCards(r = document) {
+  $$('[data-like]', r).forEach(b => b.onclick = () => { const k = b.dataset.like, i = S.likes.indexOf(k); if (i > -1) S.likes.splice(i, 1); else { S.likes.push(k); toast('Saved'); } save(); b.classList.toggle('on'); });
+  $$('[data-share]', r).forEach(b => b.onclick = () => T.shareTwin(P[b.dataset.share]));
+  $$('[data-take]', r).forEach(b => b.onclick = () => addPerspective('Your take on ' + b.dataset.take.toLowerCase()));
+}
+function carCtl(id) { return `<div class="ctl"><button class="icon-btn" data-shuf="${id}" aria-label="Shuffle">${ic('shuffle')}</button><button class="icon-btn" data-car="${id}" data-d="-1" aria-label="Previous">${ic('left')}</button><button class="icon-btn" data-car="${id}" data-d="1" aria-label="Next">${ic('right')}</button></div>`; }
+function bindCar() { $$('[data-car]').forEach(b => b.onclick = () => { const c = $('#' + b.dataset.car); c.scrollBy({ left: c.clientWidth * +b.dataset.d, behavior: 'smooth' }); }); }
+
+/* ---------- home feed ---------- */
+function home() {
+  shell('discover');
+  const qsCards = D.QUICK.filter(q => topic === 'all' || q[1] === topic);
+  const ddCards = D.DEEP.filter(q => topic === 'all' || q[1] === topic);
+  const twins = D.ALL.filter(p => !p.owner && (topic === 'all' || p.pv.some(v => v.t === topic))).sort((a, b) => (b.cov === 'Rich') - (a.cov === 'Rich'));
+  const feed = pvOf(topic);
+  $('#view').innerHTML = `
+  <section class="hero">
+    <h1>Get perspectives from<span class="rot grad-text" id="rot"><span>${ROT[rotI]}</span></span></h1>
+    <p>Ask the digital twins of ${D.ALL.length - 1} founders, operators and investors about building a company. Then meet the real people.</p>
+    <form class="search" id="bigsearch"><div class="box">
+      <textarea name="q" rows="2" placeholder="Ask anything about starting up, fundraising, hiring or selling" aria-label="Ask"></textarea>
+      <div class="row"><span class="tag grad">${ic('spark')}Startups and entrepreneurship only</span><span style="display:flex;gap:4px"><button type="button" class="icon-btn" id="voice" aria-label="Voice">${ic('mic')}</button><button class="go" aria-label="Ask">${ic('up')}</button></span></div></div>
+      <div class="sugg">${D.DEEP.slice(0, 5).map(d => `<button type="button" data-q="${esc(d[0].replace(/<[^>]+>/g, ''))}">${ic('search')}${d[0].replace(/<[^>]+>/g, '')}</button>`).join('')}</div>
+    </form>
+  </section>
+  <div class="chips" role="tablist">${D.TOPICS.map(t => `<button class="pill ${t.id === topic ? 'on' : ''}" data-topic="${t.id}">${t.name}</button>`).join('')}</div>
+  ${qsCards.length ? `<div class="sec-h"><h2>Quick start</h2>${carCtl('qs')}</div>
+  <div class="carousel" id="qs">${qsCards.map(([t, tp, by]) => { const p = P[by]; return `<a class="qs" href="#q=${encodeURIComponent(t)}&t=${tp}"><h3>${esc(t)}</h3><div><div class="from">Perspectives from</div><div class="who"><span class="who-chip">${av(p, 26)}<span><b>${esc(p.n.split(' ')[0])}</b>, ${esc(p.role.split(',')[0])}</span></span><span class="circ">${ic('arrow')}</span></div></div></a>`; }).join('')}</div>` : ''}
+  ${ddCards.length ? `<div class="sec-h"><h2>Dive deeper</h2></div>
+  <div class="dd-grid">${ddCards.map(([q, tp, ids]) => `<a class="dd" href="#q=${encodeURIComponent(q.replace(/<[^>]+>/g, ''))}&t=${tp}"><p>${q}</p><div class="meta"><span><span class="stack">${ids.slice(0, 3).map(i => av(P[i], 24)).join('')}</span>${ids.length + 8} perspectives</span><span class="circ">${ic('edit')}</span></div></a>`).join('')}</div>` : ''}
+  <div class="sec-h"><h2>Popular twins${topic !== 'all' ? ' on ' + esc(topicName(topic)) : ''}</h2>${carCtl('tw')}</div>
+  <div class="carousel five" id="tw">${twins.slice(0, 15).map(twinCard).join('')}</div>
+  <div class="sec-h"><h2>Perspectives${topic !== 'all' ? ' on ' + esc(topicName(topic)) : ''}</h2><a class="btn ghost sm" href="#people">All ${D.ALL.length - 1} people</a></div>
+  <div class="feed" id="feed">${pick(feed, feedN, 7).map(pvCard).join('')}</div>
+  ${feed.length > feedN ? `<div style="text-align:center;margin-top:20px"><button class="btn soft" id="more">Show more</button></div>` : ''}
+  ${footer()}`;
+  bindCards(); bindCar();
+  $$('[data-topic]').forEach(b => b.onclick = () => { topic = b.dataset.topic; feedN = 8; home(); });
+  $$('[data-shuf]').forEach(b => b.onclick = () => { const c = $('#' + b.dataset.shuf); [...c.children].sort(() => Math.random() - .5).forEach(x => c.appendChild(x)); });
+  const more = $('#more'); if (more) more.onclick = () => { feedN += 8; home(); setTimeout(() => $('#feed').lastElementChild.scrollIntoView({ block: 'end', behavior: 'smooth' }), 50); };
+  const bs = $('#bigsearch'), ta = bs.q;
+  bs.onsubmit = e => { e.preventDefault(); if (ta.value.trim()) go('#q=' + encodeURIComponent(ta.value.trim())); };
+  ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); bs.requestSubmit(); } };
+  ta.onfocus = () => bs.classList.add('open'); ta.onblur = () => setTimeout(() => bs.classList.remove('open'), 150);
+  $$('.sugg [data-q]').forEach(b => b.onclick = () => go('#q=' + encodeURIComponent(b.dataset.q)));
+  $('#voice').onclick = () => { ta.value = 'How do I price my SaaS for US customers?'; ta.focus(); toast('Heard you. Press enter to ask.'); };
+  clearInterval(window.__rot); window.__rot = setInterval(() => { const r = $('#rot'); if (!r) return clearInterval(window.__rot); rotI = (rotI + 1) % ROT.length; r.innerHTML = `<span>${ROT[rotI]}</span>`; }, 3200);
+  const top = $('#top'), hero = $('.search');
+  window.onscroll = () => top && hero && top.classList.toggle('scrolled', hero.getBoundingClientRect().bottom < 60);
+  loadPhotos();
+}
+function twinCard(p) { return `<div class="tw">${av(p, 78)}<h4>${esc(p.n)} ${vf}</h4><p>${esc(p.role)}</p><div class="stat">${esc(p.sec)}</div><a class="btn soft block" href="${BASE}profile/?u=${p.id}">View profile</a></div>`; }
+function footer() {
+  return `<footer class="foot"><div><a class="logo" href="${BASE}"><span class="dot"></span>Repo<small>Twins</small></a><p style="max-width:44ch;margin-top:12px">Prototype. Every twin here is an illustrative demo built from public talks and writing. None of these people has joined or endorsed Repo.</p></div>
+  <div class="cols"><a href="${BASE}">Discover</a><a href="#people">People</a><a href="${BASE}studio/">Build your twin</a><a href="${BASE}admin/">Admin portal</a><a href="/work/">Repo working files</a><a href="#" data-act="signup">Sign up</a></div></footer>`;
+}
+
+/* ---------- search / topic results ---------- */
+function results(q, t) {
+  shell('discover', `<form class="mini-search" id="ms" style="display:block"><div class="box"><a class="icon-btn" href="#" aria-label="Back">${ic('left')}</a><input name="q" value="${esc(q)}" aria-label="Search"><button class="icon-btn" type="button" aria-label="Voice">${ic('mic')}</button></div></form>`);
+  const qt = T.toks(q);
+  const tw = {}; Object.entries(T.TOPIC_WORDS).forEach(([k, w]) => { const ws = w.split(' '); tw[k] = qt.filter(x => ws.includes(x)).length; });
+  const best = Object.keys(tw).sort((a, b) => tw[b] - tw[a])[0]; if (!t && tw[best] > 0) t = best;
+  const scored = allPv().map(v => { const p = P[v.by]; const txt = T.toks(v.q + ' ' + topicName(v.t) + ' ' + p.ab.join(' ')); let s = qt.reduce((a, w) => a + (txt.some(x => x === w || (x.length > 4 && x.startsWith(w))) ? 1 : 0), 0); if (t && v.t === t) s += 2; return [s, v]; })
+    .filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  const top = scored.slice(0, 12);
+  const people = [...new Set(top.map(v => v.by))].slice(0, 4).map(id => P[id]);
+  $('#view').innerHTML = `<div class="narrow" style="padding:0">
+    <div class="results-h"><h2>${esc(q)}</h2></div>
+    ${top.length ? `<div class="ai-sum"><h4>${ic('spark')}What ${top.length} founders say</h4><p>${esc(summary(top))}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${people.map(p => `<a class="who-chip" style="text-decoration:none" href="${BASE}profile/?u=${p.id}&tab=chat&q=${encodeURIComponent(q)}">${av(p, 26)}<span>Ask <b>${esc(p.n.split(' ')[0])}</b></span></a>`).join('')}</div></div>
+      <div class="sec-h" style="margin-top:26px"><h2>Top perspectives</h2></div>
+      <div class="feed one">${top.map(pvCard).join('')}</div>`
+    : `<div class="empty">${ic('search')}<h3>No perspectives on that yet</h3><p>Twins only talk about startups and entrepreneurship. Try fundraising, hiring, pricing or product.</p><a class="btn dark" href="#">Back to Discover</a></div>`}
+  </div>${footer()}`;
+  bindCards(); window.onscroll = null; loadPhotos();
+  $('#ms').onsubmit = e => { e.preventDefault(); go('#q=' + encodeURIComponent($('#ms').q.value)); };
+}
+function summary(top) {
+  const t = {}; top.forEach(v => t[v.t] = (t[v.t] || 0) + 1);
+  const main = Object.keys(t).sort((a, b) => t[b] - t[a])[0];
+  const names = [...new Set(top.map(v => P[v.by].n.split(' ')[0]))].slice(0, 3);
+  return `Most answers here are about ${topicName(main).toLowerCase()}. ${names.join(', ')} and others keep coming back to one idea: ${top[0].h.toLowerCase()}. Tap a founder to go deeper with their twin.`;
+}
+
+/* ---------- people directory ---------- */
+let pg = 'all', pc = 'all', pq = '';
+function people() {
+  shell('people');
+  const list = D.ALL.filter(p => !p.owner && (pg === 'all' || p.g === pg) && (pc === 'all' || p.cov === pc) && (!pq || (p.n + p.role + p.sec).toLowerCase().includes(pq.toLowerCase())));
+  $('#view').innerHTML = `<div class="results-h" style="margin-top:40px;flex-wrap:wrap"><h2>People</h2><span class="muted">${list.length} twins \u00b7 demo profiles from public sources</span></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <div class="mini-search" style="display:block;width:min(340px,100%)"><div class="box" style="height:40px;box-shadow:none">${ic('search')}<input id="pq" value="${esc(pq)}" placeholder="Search name, company, sector"></div></div>
+    <div class="seg" id="pc">${['all', 'Rich', 'Workable', 'Thin'].map(c => `<button class="${c === pc ? 'on' : ''}" data-c="${c}">${c === 'all' ? 'Any coverage' : c}</button>`).join('')}</div>
+  </div>
+  <div class="chips" style="padding-top:16px">${[{ id: 'all', name: 'Everyone' }, ...D.GROUPS].map(g => `<button class="pill ${g.id === pg ? 'on' : ''}" data-g="${g.id}">${g.name}</button>`).join('')}</div>
+  ${(pg === 'all' ? D.GROUPS : D.GROUPS.filter(g => g.id === pg)).map(g => { const ps = list.filter(p => p.g === g.id); return ps.length ? `<div class="sec-h"><h2>${g.name}</h2><span class="muted">${ps.length}</span></div>
+    <div class="card" style="overflow-x:auto"><table class="tbl" style="min-width:760px"><thead><tr><th>Name</th><th>Sector</th><th>Present</th><th>Coverage</th><th>X posts</th><th>LinkedIn</th><th>Podcasts</th><th></th></tr></thead><tbody>
+    ${ps.map(p => `<tr><td><a class="nm" href="${BASE}profile/?u=${p.id}" style="text-decoration:none">${av(p, 34)}<b style="font-weight:500">${esc(p.n)}</b></a></td><td class="muted">${esc(p.sec)}</td><td>${esc(p.role)}</td><td>${T.covTag(p.cov)}</td><td class="mono">${esc(p.st[1])}</td><td class="mono">${esc(p.st[2])}</td><td class="mono">${esc(p.st[3])}</td>
+    <td style="white-space:nowrap"><a class="btn soft sm" href="${BASE}profile/?u=${p.id}&tab=chat">${ic('chat')}Chat</a></td></tr>`).join('')}</tbody></table></div>` : ''; }).join('')}
+  ${footer()}`;
+  $$('[data-g]').forEach(b => b.onclick = () => { pg = b.dataset.g; people(); });
+  $$('#pc [data-c]').forEach(b => b.onclick = () => { pc = b.dataset.c; people(); });
+  const inp = $('#pq'); inp.oninput = () => { pq = inp.value; clearTimeout(window.__pq); window.__pq = setTimeout(() => { people(); const i = $('#pq'); i.focus(); i.setSelectionRange(pq.length, pq.length); }, 220); };
+  window.onscroll = null; loadPhotos();
+}
+
+/* ---------- my chats ---------- */
+function chats() {
+  shell('chats');
+  const ids = Object.keys(S.chats).filter(id => P[id] && S.chats[id].length).sort((a, b) => S.chats[b].at(-1).at - S.chats[a].at(-1).at);
+  $('#view').innerHTML = `<div class="narrow" style="padding:0"><div class="results-h"><h2>Chats</h2></div>
+  ${ids.length ? `<div class="card" style="padding:8px">${ids.map(id => { const p = P[id], last = S.chats[id].at(-1); return `<a class="cl-item" href="${BASE}profile/?u=${id}&tab=chat" style="text-decoration:none">${av(p, 44)}<span class="t"><b>${esc(p.n)}<span>${fmtAgo(last.at)}</span></b><small>${esc(last.t)}</small></span></a>`; }).join('')}</div>`
+  : `<div class="empty">${ic('chat')}<h3>No chats yet</h3><p>Ask a founder\u2019s twin a question and it shows up here.</p><a class="btn dark" href="#people">Browse people</a></div>`}</div>`;
+  window.onscroll = null; loadPhotos();
+}
+function saved() {
+  shell('likes');
+  const v = allPv().filter(x => S.likes.includes(x.by + x.t + x.h));
+  $('#view').innerHTML = `<div class="narrow" style="padding:0"><div class="results-h"><h2>Saved</h2></div>
+  ${v.length ? `<div class="feed one">${v.map(pvCard).join('')}</div>` : `<div class="empty">${ic('heart')}<h3>Nothing saved yet</h3><p>Tap the heart on a perspective worth keeping. It\u2019ll wait for you here.</p><a class="btn grad" href="#">Go to Discover ${ic('arrow')}</a></div>`}</div>`;
+  bindCards(); window.onscroll = null; loadPhotos();
+}
+
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('q=')) { const [q, t] = h.slice(2).split('&t='); results(q, t); }
+  else if (h === 'people') people();
+  else if (h === 'chats') chats();
+  else if (h === 'saved') saved();
+  else home();
+  if (!h.startsWith('q=')) scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Twin profile · Repo</title>
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/digital-twin/twin.css">
+<script>(()=>{const s=localStorage.getItem('repo-theme');document.documentElement.dataset.theme=s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+</head>
+<body>
+<div id="hdr"></div>
+<div id="rail"></div>
+<main class="with-rail" id="view"></main>
+<script src="/digital-twin/data.js"></script>
+<script src="/digital-twin/app.js"></script>
+<script src="/kit/orb.js"></script>
+<script>
+(() => {
+const { D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, toast, talkToReal, shareTwin, answer, covTag, groupName, topicName, BASE } = T;
+const qs = new URLSearchParams(location.search);
+const p = D.byId[qs.get('u')] || D.byId['paul-graham'];
+const first = p.n.split(' ')[0];
+let tab = qs.get('tab') === 'chat' ? 'chat' : 'profile';
+document.title = p.n + ' \u00b7 Repo Twins';
+const FREE = 3;
+
+function shell() {
+  $('#hdr').innerHTML = header({ mid: `<nav class="tabs-top"><a href="?u=${p.id}" class="${tab === 'profile' ? 'on' : ''}" data-tab="profile">${ic('user')}Profile</a><a href="?u=${p.id}&tab=chat" class="${tab === 'chat' ? 'on' : ''}" data-tab="chat">${ic('chat')}Chat</a></nav>` });
+  $('#rail').innerHTML = rail('');
+  $$('[data-tab]').forEach(a => a.onclick = e => { e.preventDefault(); tab = a.dataset.tab; history.replaceState(null, '', a.getAttribute('href')); render(); });
+}
+window.addEventListener('twin:header', () => { shell(); });
+const similar = () => D.ALL.filter(x => x.id !== p.id && !x.owner && (x.g === p.g || x.pv.some(v => p.pv.some(w => w.t === v.t)))).slice(0, 8);
+
+/* ---------- profile ---------- */
+function profile() {
+  const st = [['X posts', p.st[1]], ['LinkedIn followers', p.st[2]], ['Podcast episodes', p.st[3]], ['YouTube (top 20)', p.st[4]]];
+  const mind = { Rich: 82, Workable: 54, Thin: 18 }[p.cov];
+  $('#view').innerHTML = `<div class="narrow">
+  <section class="prof">
+    <button class="icon-btn share" id="shr" aria-label="Share">${ic('share')}</button>
+    <div class="row1">${av(p, 104)}<div><h1>${esc(p.n)} ${vf}</h1><div class="role">${esc(p.role)}</div><div class="mono" style="margin-top:4px">${esc(p.sec)} \u00b7 ${esc(groupName(p.g))}</div></div></div>
+    <p class="bio">${esc(p.th)}</p>
+    <div class="badges"><span class="tag grad">${ic('spark')}Digital twin \u00b7 demo</span>${covTag(p.cov)}<span class="tag">Mind score ${mind}</span>${p.owner ? '<span class="tag blue">Claimed</span>' : '<span class="tag">Not yet claimed</span>'}</div>
+    <div class="stats">${st.map(([k, v]) => `<div><b>${esc(v)}</b><small>${k}</small></div>`).join('')}</div>
+    <button class="tailor" id="tailor"><span class="stack">${av({ id: 'u1', n: 'You' }, 24)}${av(p, 24)}</span><span class="t"><b>Tailor ${esc(first)}\u2019s twin to you</b><small>3 quick questions \u00b7 about 30 sec</small></span>${ic('arrow')}</button>
+  </section>
+
+  <div class="sec-h"><h2>Thesis</h2></div>
+  <div class="soft-card" style="padding:22px"><p style="margin:0;font:400 22px/1.4 var(--font);letter-spacing:-.01em">\u201c${esc(p.th)}\u201d</p><p class="mono" style="margin:12px 0 0">Paraphrased from public talks and writing \u00b7 sample</p></div>
+
+  <div class="sec-h"><h2>Achievements</h2></div>
+  <div class="card" style="padding:6px 18px">${p.a.map((a, i) => `<div class="setrow"><span class="ic">${ic(['trophy', 'target', 'spark', 'book'][i % 4])}</span><span class="t"><b>${esc(a)}</b></span></div>`).join('')}</div>
+
+  <div class="sec-h"><h2>Ask me about</h2><div class="ctl"><button class="icon-btn" data-car="ab" data-d="-1" aria-label="Previous">${ic('left')}</button><button class="icon-btn" data-car="ab" data-d="1" aria-label="Next">${ic('right')}</button></div></div>
+  <div class="carousel" id="ab" style="grid-auto-columns:calc((100% - 16px)/2)">${p.ab.map(t => `<a class="qs ask-card" href="?u=${p.id}&tab=chat&q=${encodeURIComponent(t)}"><h3>${esc(t)}</h3><div class="who"><span class="tag">${ic('chat')}Ask ${esc(first)}</span><span class="circ">${ic('arrow')}</span></div></a>`).join('')}</div>
+
+  <section class="real">
+    <span class="mono" style="color:rgb(255 255 255 / .55)">BEYOND THE TWIN</span>
+    <h3>Want the real ${esc(first)}?</h3>
+    <p>Sign up and request time. Your twin chat goes along as context, so you skip the small talk.</p>
+    <div class="ways">
+      <button class="way" data-way="online">${ic('video')}<span><span class="k">Online</span><b>Video call, voice note or intro</b><small>Office hours and async replies</small></span></button>
+      <button class="way" data-way="offline">${ic('coffee')}<span><span class="k">Offline</span><b>Coffee, Summit or a Repo dinner</b><small>Meet in person in their city</small></span></button>
+    </div>
+  </section>
+
+  <div class="sec-h"><h2>Perspectives</h2><span class="muted">${p.pv.length}</span></div>
+  ${p.pv.length ? `<div class="feed one">${p.pv.map((v, i) => `<article class="pv" style="animation-delay:${i * 50}ms"><div class="topic"><span class="tag">${esc(topicName(v.t))}</span> <span class="tag">Sample</span></div><div class="head">${av(p, 42)}<span><b>${esc(p.n)} ${vf}</b><small>${esc(p.role)}</small></span></div><div class="body">${esc(v.q).replace(esc(v.h), `<mark class="hl">${esc(v.h)}</mark>`)}</div><div class="acts"><a class="btn soft sm" href="?u=${p.id}&tab=chat&q=${encodeURIComponent('Tell me more: ' + v.h)}">${ic('chat')}Ask a follow-up</a></div></article>`).join('')}</div>`
+  : `<div class="empty card">${ic('book')}<h3>Thin public footprint</h3><p>${esc(first)} hasn\u2019t said much in public yet. Once they claim the twin and add a few voice notes, perspectives appear here.</p></div>`}
+
+  <div class="sec-h"><h2>Where this twin learned</h2></div>
+  <div class="g2e">${[['X', p.st[1] + ' posts', 'globe'], ['LinkedIn', p.st[2] + ' followers', 'users'], ['Podcasts', p.st[3] + ' episodes', 'mic'], ['YouTube', p.st[4], 'play'], ['Own writing', p.st[0], 'book'], ['Repo Summit sessions', 'Coming mid-2027', 'trophy']].map(([k, v, i]) => `<div class="src"><span class="ic">${ic(i)}</span><span class="t">${k}<small>${esc(v)}</small></span></div>`).join('')}</div>
+
+  <div class="sec-h"><h2>Similar twins</h2></div>
+  <div class="carousel five" id="sim">${similar().map(x => `<div class="tw">${av(x, 64)}<h4>${esc(x.n)}</h4><p>${esc(x.role)}</p><a class="btn soft block sm" href="?u=${x.id}">View</a></div>`).join('')}</div>
+
+  <div class="ask-bar"><form class="box" id="askf">${ic('clip')}<input name="q" placeholder="Ask ${esc(first)} anything" aria-label="Ask"><button type="button" class="icon-btn" aria-label="Voice">${ic('mic')}</button><button type="button" class="call" id="callb" aria-label="Voice call with twin">${ic('phone')}</button></form>
+  <p class="terms">Demo twin built from public sources. Not affiliated with or endorsed by ${esc(p.n)}.</p></div>
+  <div style="height:40px"></div></div>`;
+  $('#shr').onclick = () => shareTwin(p);
+  $('#tailor').onclick = tailor;
+  $$('[data-way]').forEach(b => b.onclick = () => talkToReal(p, b.dataset.way));
+  $$('[data-car]').forEach(b => b.onclick = () => { const c = $('#' + b.dataset.car); c.scrollBy({ left: c.clientWidth * +b.dataset.d, behavior: 'smooth' }); });
+  $('#askf').onsubmit = e => { e.preventDefault(); const q = e.target.q.value.trim(); if (!q) return; tab = 'chat'; history.replaceState(null, '', `?u=${p.id}&tab=chat`); render(); send(q); };
+  $('#callb').onclick = call;
+  loadPhotos();
+}
+function tailor() {
+  const Q = [['What are you building?', ['B2B SaaS', 'Consumer app', 'Fintech', 'D2C brand', 'Deep tech', 'Not yet']], ['Where are you right now?', ['Idea', 'Pre-seed', 'Seed', 'Series A+', 'Profitable']], ['What do you need most?', ['First customers', 'Fundraising', 'Hiring', 'Pricing', 'Focus']]];
+  let i = 0; const ans = [];
+  const m = T.modal('');
+  const draw = () => {
+    if (i === Q.length) { S.tailor = ans; save(); m.innerHTML = `<div style="text-align:center"><div style="display:flex;justify-content:center;margin-bottom:10px">${av(p, 64)}</div><h3>Tailored</h3><p class="sub">${esc(first)}\u2019s twin now knows you\u2019re ${esc(ans[1].toLowerCase())}, building ${esc(ans[0].toLowerCase())}, focused on ${esc(ans[2].toLowerCase())}.</p><a class="btn grad lg" href="?u=${p.id}&tab=chat&q=${encodeURIComponent('Given my stage, what should I focus on for ' + ans[2].toLowerCase() + '?')}">Start chatting ${ic('arrow')}</a></div>`; return; }
+    m.innerHTML = `<button class="icon-btn x" data-act="close" aria-label="Close">${ic('x')}</button><div class="steps">${Q.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div><h3>${Q[i][0]}</h3><p class="sub">${i + 1} of ${Q.length}</p><div class="optlist">${Q[i][1].map(o => `<button class="opt" data-o="${o}"><span><b>${o}</b></span></button>`).join('')}</div>`;
+    $$('[data-o]', m).forEach(b => b.onclick = () => { ans.push(b.dataset.o); i++; draw(); });
+  };
+  draw();
+}
+
+/* ---------- chat ---------- */
+const log = () => S.chats[p.id] || (S.chats[p.id] = []);
+function chat() {
+  const L = log();
+  $('#view').innerHTML = `<div class="narrow chat-page">
+    <div class="chat-scroll" id="cs">
+      <div class="start"><canvas class="k-orb" data-orb data-mood="idle" id="orb"></canvas><div style="display:flex;justify-content:center;align-items:center;gap:8px">${av(p, 28)}<b>${esc(p.n)}</b>${vf}</div>
+        <p>Hi, I\u2019m ${esc(first)}\u2019s digital twin. I answer from what ${esc(first)} has said in public about building companies. What brought you here?</p>
+        <div class="starters">${[...p.ab.slice(0, 2).map(a => 'Tell me about ' + a.toLowerCase()), ...D.STARTERS.slice(0, 2)].map(s => `<button class="pill" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+      <div id="msgs"></div>
+    </div>
+    <div class="chat-dock">
+      <div style="display:flex;justify-content:center;margin-bottom:8px"><button class="btn ghost sm" id="realb" style="background:var(--t-panel)">${ic('users')}Talk to the real ${esc(first)}</button></div>
+      <form class="ask-bar box" id="cf" style="position:static;margin:0">${ic('clip')}<input name="q" placeholder="Ask ${esc(first)} anything" aria-label="Message" autocomplete="off"><button type="button" class="icon-btn" id="micb" aria-label="Voice">${ic('mic')}</button><button class="send" aria-label="Send">${ic('up')}</button><button type="button" class="call" id="callb" aria-label="Voice call">${ic('phone')}</button></form>
+      <p class="terms">Demo twin from public sources \u00b7 not affiliated with or endorsed by ${esc(p.n)} \u00b7 answers can be wrong</p>
+    </div></div>`;
+  $('#cf').classList.remove('ask-bar');
+  const f = $('#cf'); f.style.cssText = 'display:flex;align-items:center;gap:6px;background:var(--t-panel);border:1px solid var(--t-line);border-radius:999px;padding:6px 6px 6px 14px;box-shadow:var(--t-shadow-lg)';
+  $('input', f).style.cssText = 'flex:1;border:0;outline:0;background:transparent;font-size:15px;min-width:0;padding:0 6px';
+  L.forEach(m => draw(m, false));
+  f.onsubmit = e => { e.preventDefault(); const q = f.q.value.trim(); if (q) { f.q.value = ''; send(q); } };
+  $$('[data-s]').forEach(b => b.onclick = () => send(b.dataset.s));
+  $('#realb').onclick = () => talkToReal(p);
+  $('#callb').onclick = call;
+  $('#micb').onclick = () => { f.q.value = 'How did you find your first 10 customers?'; f.q.focus(); toast('Heard you. Press enter to send.'); };
+  const pre = qs.get('q'); if (pre) { history.replaceState(null, '', `?u=${p.id}&tab=chat`); qs.delete('q'); send(pre); }
+  else window.scrollTo(0, document.body.scrollHeight);
+  loadPhotos();
+}
+function draw(m, anim = true) {
+  const box = $('#msgs'); if (!box) return;
+  const el = document.createElement('div');
+  if (m.r === 'me') { el.className = 'msg me'; el.innerHTML = `<div class="b">${esc(m.t)}</div>`; }
+  else if (m.r === 'handoff') { el.className = 'handoff'; el.innerHTML = `${av(p, 40)}<div class="t"><b>That one needs the real ${esc(first)}</b>I\u2019ve saved your question for ${esc(first)}. Want to ask them directly, online or in person?</div><button class="btn dark sm">Request time</button>`; $('button', el).onclick = () => talkToReal(p); }
+  else if (m.r === 'gate') { el.className = 'gate'; el.innerHTML = `<h4>Keep the conversation going</h4><p>You\u2019ve used ${FREE} free questions. Sign up (free for founders) to keep chatting with ${esc(first)}\u2019s twin and request time with the real person.</p><button class="btn grad lg">Sign up to continue</button>`; $('button', el).onclick = () => T.signup({ reason: 'Keep chatting with ' + first, then: () => { el.remove(); const L = log(); const i = L.findIndex(x => x.r === 'gate'); if (i > -1) L.splice(i, 1); save(); } }); }
+  else {
+    el.className = 'msg ai'; el.innerHTML = `${av(p, 30)}<div><div class="b">${esc(m.t)}${m.src && m.src.length ? `<div class="srcs">${m.src.map(s => `<span class="tag">${ic('book')}${esc(s)}</span>`).join('')}</div>` : ''}</div>${m.fu ? `<div class="fu">${m.fu.map(x => `<button>${esc(x)}</button>`).join('')}</div>` : ''}</div>`;
+    $$('.fu button', el).forEach(b => b.onclick = () => send(b.textContent));
+  }
+  if (!anim) el.style.animation = 'none';
+  box.appendChild(el);
+  if (anim) window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+function send(q) {
+  const L = log();
+  if (!S.user && S.free >= FREE) { if (!L.some(x => x.r === 'gate')) { const g = { r: 'gate', at: Date.now() }; L.push(g); save(); draw(g); } else window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); return; }
+  const me = { r: 'me', t: q, at: Date.now() }; L.push(me); draw(me);
+  if (!S.user) S.free++;
+  save();
+  const orb = $('#orb'); orb && window.orbMood && orbMood(orb, 'thinking');
+  const ty = document.createElement('div'); ty.className = 'msg ai'; ty.innerHTML = `${av(p, 30)}<div class="b typing"><i></i><i></i><i></i></div>`; $('#msgs').appendChild(ty);
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  setTimeout(() => {
+    ty.remove();
+    const r = answer(p, q);
+    if (r) { const m = { r: 'ai', t: r.a, src: r.src, fu: r.fu, at: Date.now() }; L.push(m); draw(m); }
+    else {
+      const m = { r: 'ai', t: `I haven\u2019t talked about that in public, so I won\u2019t guess. I\u2019ve passed it to the real ${first}; when they answer, I\u2019ll learn it too.`, at: Date.now() };
+      L.push(m); draw(m);
+      S.unanswered.unshift({ id: Date.now(), to: p.id, q, from: S.user ? S.user.name : 'Anonymous visitor', at: Date.now() });
+      const h = { r: 'handoff', at: Date.now() }; L.push(h); draw(h);
+    }
+    if (!S.user && S.free >= FREE && !L.some(x => x.r === 'gate')) { const g = { r: 'gate', at: Date.now() }; L.push(g); draw(g); }
+    save(); orb && window.orbMood && orbMood(orb, 'responding', 1600, 'idle');
+  }, 700 + Math.min(1400, q.length * 18));
+}
+
+/* ---------- voice call with the twin ---------- */
+function call() {
+  const ui = document.createElement('div'); ui.className = 'call-ui';
+  const lines = [p.th, ...p.pv.map(v => v.q)];
+  ui.innerHTML = `<canvas class="k-orb" data-orb data-mood="listening" id="corb"></canvas><h3>${esc(p.n)}</h3><p id="ct">Connecting\u2026</p><div class="line" id="cl"></div><button class="end" aria-label="End call">${ic('phone')}</button><p>Demo voice twin \u00b7 not ${esc(p.n)}</p>`;
+  document.body.appendChild(ui);
+  let s = 0, k = 0; const tick = setInterval(() => { s++; $('#ct', ui).textContent = `0:${String(s).padStart(2, '0')}`; if (s % 4 === 1) { const o = $('#corb', ui); window.orbMood && orbMood(o, k % 2 ? 'listening' : 'responding'); if (!(k % 2)) $('#cl', ui).textContent = lines[(k / 2) % lines.length]; k++; } }, 1000);
+  $('.end', ui).onclick = () => { clearInterval(tick); ui.remove(); };
+}
+
+function render() { shell(); tab === 'chat' ? chat() : profile(); if (tab !== 'chat') scrollTo(0, 0); }
+render();
+})();
+</script>
+</body>
+</html>
