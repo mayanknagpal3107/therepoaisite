@@ -107,5 +107,9 @@ if (!document.querySelector('link[href="/kit/site-nav.css"]')) {
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/kit/site-nav.css'; document.head.appendChild(l);
 }
 document.querySelectorAll('header[data-rn]').forEach(mount);
+/* Ask Repo: the site answers questions about The Repo. Public pages only; kit/ask.js decides where. */
+if (!focus() && !location.pathname.startsWith('/ask') && !document.querySelector('script[src="/kit/ask.js"]')) {
+  const a = document.createElement('script'); a.src = '/kit/ask.js'; a.defer = true; document.head.appendChild(a);
+}
 window.RepoNav = { html, inner, mount, LINKS, focus, FOCUS };
 })();

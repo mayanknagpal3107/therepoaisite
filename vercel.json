@@ -72,6 +72,10 @@
     "api/council.js": {
       "maxDuration": 300,
       "includeFiles": "second-brain/data.js"
+    },
+    "api/ask.js": {
+      "maxDuration": 60,
+      "includeFiles": "ask/knowledge.md"
     }
   },
   "regions": [
