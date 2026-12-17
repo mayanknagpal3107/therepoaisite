@@ -337,19 +337,14 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
       <div class="split">
         <div>
           <p class="eyebrow"><b>01</b> · Why the Summit</p>
-          <p class="lede">Every stage of building asks for new judgement: the first senior hires, pricing, a second product, the next round. The quickest way to build that judgement is alongside people who have already made those calls.</p>
-          <p class="lede" style="margin-top:16px">The Repo Summit brings founders together with them for a day, in small rooms, to work on what’s in front of them now. What you learn in a day keeps compounding for years.</p>
+          <h2>One day, <em>small rooms.</em></h2>
+          <p class="lede">About ten founders to a room, led by someone who has already made the calls you face now. Bring a real decision, leave with a clearer way forward.</p>
         </div>
         <div>
           <div class="room" aria-label="About ten founders and a host to a room"><div class="tb">About ten<br>to a room</div></div>
           <div class="room-key"><span class="h">The host</span><span>Founders</span></div>
         </div>
       </div>
-      <ol class="beliefs">
-        <li><span class="n">01</span><b>Small rooms.</b><span>About ten founders to a room, so everyone takes part.</span></li>
-        <li><span class="n">02</span><b>Hosted by people who’ve done it.</b><span>Every room is led by a founder or operator who has been there.</span></li>
-        <li><span class="n">03</span><b>Your work at the centre.</b><span>Bring a case or a question, and leave with a clearer way forward.</span></li>
-      </ol>
       <p class="after"><a class="more" href="#day">See the day ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
     </div>
   </section>
