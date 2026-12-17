@@ -39,7 +39,7 @@ const autoDetected = () => PUBLIC.filter(([k]) => ['linkedin', 'x', 'youtube', '
 /* ---------- tune deck ---------- */
 function deck() {
   const qs2 = [];
-  p.ab.forEach(a => qs2.push('What\u2019s your take on ' + a.toLowerCase() + '?'));
+  p.ab.forEach(a => qs2.push('What\u2019s your take on ' + (/^[A-Z]{2}|^[A-Z][a-z]+ [A-Z]/.test(a) ? a : a.charAt(0).toLowerCase() + a.slice(1)) + '?'));
   p.pv.forEach(v => qs2.push('How should a first-time founder think about ' + topicName(v.t).toLowerCase() + '?'));
   ['What was the hardest year of building, and why?', 'How do you decide who to hire first?', 'Would you raise venture money again?', 'What do you look for before you take a meeting?', 'What should Indian founders copy from Silicon Valley, and what should they ignore?'].forEach(q => qs2.push(q));
   return [...new Set(qs2)].map(q => ({ q, r: answer(p, q) }));
@@ -59,7 +59,7 @@ function styled(text) {
   else if (persona.blunt < 30) t = 'It depends on your situation, but ' + t.replace(/^\w/, c => c.toLowerCase());
   return t.trim();
 }
-const draftFor = item => item.r ? styled(item.r.a) : `I haven\u2019t talked about that in public, so I\u2019d pass it to ${first}.`;
+const draftFor = item => styled((item.r || answer(p, item.q)).a);
 
 /* ---------- answer capture: type, voice, paste, link ---------- */
 function capture(el, opts = {}) {
@@ -94,12 +94,12 @@ const QUICK = [
   ['In one line, what are you building right now?', 'We are building ...'],
   ['What advice do you give every first-time founder?', 'Talk to customers before you write code.'],
   ['What\u2019s a mistake you made that others should avoid?', 'I hired too fast before we knew what we needed.'],
-  ['Who should reach out to you, and for what?', 'Seed-stage SaaS founders thinking about global pricing.'],
+  ['What should founders ask your second brain about?', 'Pricing for seed-stage SaaS selling globally.'],
   ['What should your second brain never answer for you?', 'Anything about my personal investments.']
 ];
 function claim(step = 0) {
   $('#hdr').innerHTML = header({ line: true });
-  const steps = ['Welcome', 'Verify', 'Sources', 'Questions', 'Tune', 'Live'];
+  const steps = ['Welcome', 'Verify', 'Your data', 'Questions', 'Tune', 'Live'];
   const bar = `<div class="steps">${steps.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div><div class="mono">Step ${step + 1} of ${steps.length} \u00b7 ${steps[step]} \u00b7 about ${Math.max(1, 5 - step)} min left</div>`;
   const wrap = h => { $('#app').innerHTML = `<div class="flow"><div class="flow-card">${bar}${h}</div></div>`; loadPhotos(); scrollTo(0, 0); };
   const inv = S.invites[id];
@@ -107,18 +107,18 @@ function claim(step = 0) {
     wrap(`<div style="display:flex;align-items:center;gap:14px;margin:22px 0 6px">${av(p, 64, 'sq')}<div><b style="font-weight:500;font-size:18px">${esc(p.n)}</b><div class="muted" style="font-size:14px">${esc(p.role)}</div></div></div>
       <h2>Your second brain is ready for you to check.</h2>
       <p class="lead">${inv ? 'Repo invited you to claim it. ' : ''}We drafted ${esc(first)}\u2019s second brain from what you\u2019ve already said in public: ${esc(p.st[3])} podcast episodes, ${esc(p.st[1])} posts and more. Take five minutes to make it sound like you. Nothing goes live until you say so.</p>
-      <div class="soft-card" style="padding:16px 18px">${[['shield', 'Verify it\u2019s you', 'One tap with LinkedIn, or a code by SMS'], ['link', 'Connect what you want', 'Public sources are already found. Private ones are optional.'], ['thumbUp', 'Say good or bad', 'Swipe through a few answers. Fix the bad ones by voice or text.']].map(([i, t, s]) => `<div class="setrow"><span class="ic">${ic(i)}</span><span class="t"><b>${t}</b><small>${s}</small></span></div>`).join('')}</div>
+      <div class="soft-card" style="padding:16px 18px">${[['shield', 'Verify it\u2019s you', 'One tap with LinkedIn, or a code by SMS'], ['eye', 'See what we already have', 'Every fact, quote and source. Remove anything before it goes live.'], ['thumbUp', 'Say good or bad', 'Swipe through a few answers. Fix the bad ones by voice or text.']].map(([i, t, s]) => `<div class="setrow"><span class="ic">${ic(i)}</span><span class="t"><b>${t}</b><small>${s}</small></span></div>`).join('')}</div>
       <div class="foot-acts"><button class="btn grad lg block" id="nx">Get started ${ic('arrow')}</button></div><p class="fine">Demo: ${esc(p.n)} has not been invited for real. This shows the flow.</p>`);
     $('#nx').onclick = () => claim(1);
   }
   if (step === 1) {
     wrap(`<h2>Verify it\u2019s you</h2><p class="lead">So nobody else can edit your second brain.</p>
-      <div class="optlist"><button class="opt" data-v="LinkedIn"><span class="ic" style="font:700 13px var(--font)">in</span><span><b>Verify with LinkedIn</b><small>Fastest. We match your profile to the second brain.</small></span></button><button class="opt" data-v="X"><span class="ic" style="font:700 13px var(--font)">X</span><span><b>Verify with X</b></span></button></div>
+      <div class="optlist"><button class="opt" data-v="LinkedIn"><span class="ic" style="font:700 13px var(--font)">in</span><span><b>Verify with LinkedIn</b><small>Fastest. We also fill in your role, location and background.</small></span></button><button class="opt" data-v="X"><span class="ic" style="font:700 13px var(--font)">X</span><span><b>Verify with X</b></span></button></div>
       <div class="or">or get a code</div>
       <div style="display:flex;gap:8px"><input class="input" style="width:96px" value="+91" aria-label="Country code"><input class="input" id="ph" placeholder="Phone number" inputmode="tel"></div>
       <div id="otpw" style="display:none;text-align:center;margin-top:18px"><div class="muted" style="font-size:14px">Enter the 4-digit code. Demo code: <b>2027</b></div><div class="otp">${'<input maxlength="1" inputmode="numeric">'.repeat(4)}</div></div>
       <div class="foot-acts"><button class="btn ghost" id="bk">${ic('left')}Back</button><span class="sp"></span><button class="btn dark lg" id="sendc">Send code</button></div>`);
-    const done = how => { S.verified[id] = { how, at: Date.now() }; if (S.invites[id]) S.invites[id].status = 'verified'; save(); toast('Verified with ' + how); setTimeout(() => claim(2), 500); };
+    const done = how => { S.verified[id] = { how, at: Date.now() }; if (S.invites[id]) S.invites[id].status = 'verified'; save(); toast('Verified with ' + how); setTimeout(() => how === 'LinkedIn' ? enrich() : claim(2), 500); };
     $$('[data-v]').forEach(b => b.onclick = () => { b.innerHTML = `<span class="ic">${ic('refresh')}</span><span><b>Checking ${b.dataset.v}\u2026</b></span>`; setTimeout(() => done(b.dataset.v), 900); });
     $('#bk').onclick = () => claim(0);
     $('#sendc').onclick = () => { $('#otpw').style.display = 'block'; const ins = $$('.otp input'); ins[0].focus(); ins.forEach((x, i) => x.oninput = () => { if (x.value && ins[i + 1]) ins[i + 1].focus(); if (ins.map(y => y.value).join('') === '2027') done('phone'); }); $('#sendc').textContent = 'Resend'; };
@@ -126,10 +126,18 @@ function claim(step = 0) {
   if (step === 2) {
     const det = autoDetected().map(x => x[0]);
     det.forEach(k => S.sources[id][k] ??= true);
-    wrap(`<h2>What should your second brain learn from?</h2><p class="lead">We found these public sources. Untick anything you don\u2019t want used. Private sources are optional and only use what you pick.</p>
-      <div class="mono" style="margin-bottom:8px">FOUND IN PUBLIC</div><div class="optlist" id="pub">${PUBLIC.map(([k, n, i, s]) => srcRow(k, n, i, s)).join('')}</div>
-      <div class="mono" style="margin:18px 0 8px">PRIVATE, OPTIONAL</div><div class="optlist" id="pri">${PRIVATE.map(([k, n, i, s]) => srcRow(k, n, i, s)).join('')}</div>
-      <div class="foot-acts"><button class="btn ghost" id="bk">${ic('left')}Back</button><span class="sp"></span><button class="btn dark lg" id="nx">Continue</button></div>`);
+    const items = memItems().filter(x => x.kind !== 'source'), cov = mindScore();
+    const groups = ['thesis', 'achievement', 'perspective', 'note', 'answer'].map(k => [k, items.filter(x => x.kind === k)]).filter(([, l]) => l.length);
+    const en = (S.enriched || {})[id];
+    wrap(`<h2>Here\u2019s what we already have</h2><p class="lead">Before you go further, check everything your second brain would learn from. Remove anything that\u2019s wrong, private or out of date. Every removal is logged.</p>
+      <div class="soft-card" style="padding:16px 18px;display:flex;align-items:center;gap:16px;margin-bottom:14px"><div class="ring" style="--v:${cov}"><b>${cov}</b></div><div><b style="font-weight:500">Data coverage score</b><div class="muted" style="font-size:14px">${items.length} facts and quotes \u00b7 ${Object.values(S.sources[id]).filter(Boolean).length} sources${en ? ' \u00b7 LinkedIn details added' : ''}</div></div></div>
+      ${en ? `<div class="mono" style="margin:0 0 8px">FROM LINKEDIN \u00b7 ${en.fields.length} ADDED</div><div class="src" style="margin-bottom:16px;display:block"><span class="t">${en.fields.filter(([k]) => ['Headline', 'Location', 'Followers', 'Sector'].includes(k)).map(([k, v]) => `<span style="display:inline-block;margin:0 14px 4px 0"><small style="display:inline">${esc(k)}</small> ${esc(v)}</span>`).join('')}</span></div>` : ''}
+      ${groups.map(([k, l]) => `<div class="mono" style="margin:0 0 8px">${KLBL[k].toUpperCase()}${l.length > 1 ? 'S' : ''} \u00b7 ${l.length}</div><div style="display:grid;gap:6px;margin-bottom:16px">${l.map(x => `<div class="src"><span class="t">${esc((x.show || x.text).slice(0, 160))}<small>${esc(x.from || '')}</small></span><button class="btn ghost sm" data-rm="${items.indexOf(x)}">${ic('x')}Remove</button></div>`).join('')}</div>`).join('')}
+      <details class="soft-card" style="padding:14px 18px"><summary style="cursor:pointer"><b style="font-weight:500">Sources</b> <span class="muted">\u00b7 ${Object.values(S.sources[id]).filter(Boolean).length} on \u00b7 tap to change</span></summary>
+        <div class="mono" style="margin:14px 0 8px">FOUND IN PUBLIC</div><div class="optlist" id="pub">${PUBLIC.map(([k, n, i, s]) => srcRow(k, n, i, s)).join('')}</div>
+        <div class="mono" style="margin:18px 0 8px">PRIVATE, OPTIONAL</div><div class="optlist" id="pri">${PRIVATE.map(([k, n, i, s]) => srcRow(k, n, i, s)).join('')}</div></details>
+      <div class="foot-acts"><button class="btn ghost" id="bk">${ic('left')}Back</button><span class="sp"></span><button class="btn dark lg" id="nx">Looks right, continue</button></div>`);
+    $$('[data-rm]').forEach(b => b.onclick = () => { forget([items[+b.dataset.rm]], 'Removed while claiming', 'Claim review'); toast('Removed and logged'); claim(2); });
     bindSrc(); $('#bk').onclick = () => claim(1); $('#nx').onclick = () => claim(3);
   }
   if (step === 3) quickQ(0, () => claim(4), () => claim(2), bar);
@@ -141,6 +149,21 @@ function claim(step = 0) {
     let vis = 'public'; $$('[data-vis]').forEach(b => b.onclick = () => { $$('[data-vis]').forEach(x => x.classList.remove('on')); b.classList.add('on'); vis = b.dataset.vis; });
     $('#nx').onclick = () => { persona.visibility = vis; if (S.invites[id]) S.invites[id].status = vis === 'private' ? 'verified' : 'live'; S.live = S.live || {}; S.live[id] = vis !== 'private'; save(); location.href = `?u=${id}#home`; };
   }
+}
+function enrich() {
+  const loc = { global: 'United States', us: 'San Francisco Bay Area' }[p.g] || 'India';
+  const fields = [['Headline', p.role], ['Location', loc], ['Followers', p.st[2] !== '\u2014' ? p.st[2] : 'Not public'], ['About', p.th], ...p.a.slice(0, 3).map(x => ['Experience', x]), ['Sector', p.sec]];
+  $('#app').innerHTML = `<div class="flow"><div class="flow-card"><div class="mono">Verified with LinkedIn</div>
+    <h2>We filled in your profile from LinkedIn</h2><p class="lead">Untick anything you don\u2019t want on your second brain. You can edit all of it later in your studio.</p>
+    <div class="optlist" id="enl">${fields.map(([k, v], i) => `<button class="opt on" data-en="${i}"><span class="ic">${ic('check')}</span><span style="flex:1"><b style="font-weight:400">${esc(v)}</b><small>${esc(k)}</small></span></button>`).join('')}</div>
+    <div class="foot-acts"><span class="sp"></span><button class="btn dark lg" id="nx">Use these details</button></div></div></div>`;
+  $$('[data-en]').forEach(b => b.onclick = () => { b.classList.toggle('on'); $('.ic', b).innerHTML = b.classList.contains('on') ? ic('check') : ''; });
+  $('#nx').onclick = () => {
+    const keep = $$('[data-en].on').map(b => fields[+b.dataset.en]);
+    S.enriched = S.enriched || {}; S.enriched[id] = { at: Date.now(), fields: keep };
+    const h = keep.find(f => f[0] === 'Headline'); if (h) { S.edits[id] = Object.assign(S.edits[id] || {}, { role: h[1] }); }
+    save(); toast(keep.length + ' details added'); claim(2);
+  };
 }
 function srcRow(k, n, i, s) { const on = !!S.sources[id][k]; return `<button class="opt ${on ? 'on' : ''}" data-src="${k}"><span class="ic">${i.length <= 2 ? `<span style="font:700 13px var(--font)">${i}</span>` : ic(i)}</span><span style="flex:1"><b>${n}</b><small>${esc(s || '')}</small></span><span class="tag ${on ? 'green' : ''}">${on ? 'Connected' : 'Connect'}</span></button>`; }
 function bindSrc(r = document) { $$('[data-src]', r).forEach(b => b.onclick = () => { const k = b.dataset.src; S.sources[id][k] = !S.sources[id][k]; save(); const [kk, n, i, s] = [...PUBLIC, ...PRIVATE].find(x => x[0] === k); b.outerHTML = srcRow(kk, n, i, s); bindSrc(r); if (S.sources[id][k]) toast(n + ' connected. Learning in the background.'); }); }
@@ -162,7 +185,7 @@ function tuneView(host, o = {}) {
   let k = 0;
   const draw = () => {
     const item = queue[k];
-    const head = o.flow ? `${o.bar}<div class="mono" style="margin-top:22px">RATE YOUR TWIN \u00b7 ${Math.min(k + 1, queue.length)} OF ${queue.length}</div><h2>Does this sound like you?</h2><p class="lead">Tap good or bad. Fix the bad ones in your own words.</p>` : '';
+    const head = o.flow ? `${o.bar}<div class="mono" style="margin-top:22px">RATE YOUR SECOND BRAIN \u00b7 ${Math.min(k + 1, queue.length)} OF ${queue.length}</div><h2>Does this sound like you?</h2><p class="lead">Tap good or bad. Fix the bad ones in your own words.</p>` : '';
     if (!item) {
       host.innerHTML = o.flow ? `<div class="flow"><div class="flow-card">${head}<div class="bigdone"><h3 style="font:500 20px var(--font)">All rated</h3></div></div></div>` : `<div class="bigdone card">${ic('check')}<h3 style="font:500 20px var(--font);margin:8px 0">You\u2019re all caught up</h3><p class="muted">${S.tuned[id].good} good, ${S.tuned[id].bad} fixed. New questions arrive as founders chat with your second brain.</p><button class="btn soft" id="again">${ic('refresh')}Review again</button></div>`;
       if (o.flow) return o.done(); $('#again').onclick = () => { S.tuned[id].done = []; save(); tuneView(host, o); }; return;
@@ -171,7 +194,7 @@ function tuneView(host, o = {}) {
     const card = `<div class="tune" id="tc"><div class="asked">${ic('users')}A founder might ask</div><div class="q">${esc(item.q)}</div>
       <div class="draft">${av(p, 28)}<div>${esc(d)}${item.r && item.r.src.length ? `<div class="srcs" style="margin-top:8px">${item.r.src.map(s => `<span class="tag">${ic('book')}${esc(s)}</span>`).join('')}</div>` : ''}</div></div>
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost sm" id="lis">${ic('play')}Listen</button></div>
-      <div class="verdict"><button class="bad" id="bad">${ic('thumbDown')}<span class="lg-only">Response isResponse is bad</button>nbsp;</span>bad</button><button class="good" id="good">${ic('thumbUp')}<span class="lg-only">Response isResponse is good</button>nbsp;</span>good</button></div></div>
+      <div class="verdict"><button class="bad" id="bad">${ic('thumbDown')}Response is bad</button><button class="good" id="good">${ic('thumbUp')}Response is good</button></div></div>
       <div id="fix"></div>`;
     host.innerHTML = o.flow ? `<div class="flow"><div class="flow-card">${head}${card}<div class="foot-acts"><button class="btn ghost" id="bk">${ic('left')}Back</button><span class="sp"></span><button class="btn soft" id="sk">Skip the rest</button></div></div></div>` : card;
     loadPhotos();
