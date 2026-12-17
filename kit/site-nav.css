@@ -1,0 +1,54 @@
+/* The Repo: one top nav for the whole site (see kit/site-nav.js) */
+.rn {
+  --rn-bg: rgba(250, 249, 246, .82); --rn-ink: #0b0b0c; --rn-ink-2: #5b5c60; --rn-line: rgba(11, 11, 12, .1); --rn-hover: rgba(11, 11, 12, .06); --rn-panel: #fbfaf8;
+  position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 14px;
+  height: 64px; padding: 0 clamp(14px, 2.4vw, 28px); box-sizing: border-box; width: 100%;
+  background: var(--rn-bg); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px);
+  border-bottom: 1px solid transparent; transition: border-color .3s;
+  font-family: "Google Sans", "Google Sans Text", system-ui, sans-serif; color: var(--rn-ink);
+}
+[data-theme="dark"] .rn { --rn-bg: rgba(10, 10, 12, .78); --rn-ink: #f3f3f4; --rn-ink-2: #a3a4a9; --rn-line: rgba(255, 255, 255, .12); --rn-hover: rgba(255, 255, 255, .08); --rn-panel: #141417; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .rn { --rn-bg: rgba(10, 10, 12, .78); --rn-ink: #f3f3f4; --rn-ink-2: #a3a4a9; --rn-line: rgba(255, 255, 255, .12); --rn-hover: rgba(255, 255, 255, .08); --rn-panel: #141417; } }
+.rn.rn-sc { border-bottom-color: var(--rn-line); }
+.rn * { box-sizing: border-box; }
+.rn-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--rn-ink); text-decoration: none; font-weight: 500; font-size: 17px; letter-spacing: -.01em; flex: none; }
+.rn-brand img { width: 30px; height: 30px; display: block; }
+[data-theme="dark"] .rn-brand img { filter: invert(1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .rn-brand img { filter: invert(1); } }
+.rn-links { display: flex; align-items: center; gap: 2px; margin-left: 18px; }
+.rn-links a, .rn-admin { color: var(--rn-ink-2); text-decoration: none; font-size: 15px; padding: 8px 13px; border-radius: 999px; transition: background .2s, color .2s; white-space: nowrap; }
+.rn-links a:hover, .rn-admin:hover { color: var(--rn-ink); background: var(--rn-hover); }
+.rn-links a[aria-current="page"], .rn-admin[aria-current="page"] { color: var(--rn-ink); background: var(--rn-hover); font-weight: 500; }
+.rn-sp { flex: 1; }
+.rn-right { display: flex; align-items: center; gap: 6px; flex: none; }
+.rn-extra { display: inline-flex; align-items: center; gap: 8px; margin-right: 4px; }
+.rn-admin { font-size: 14px; }
+.rn-ib { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--rn-line); background: transparent; color: var(--rn-ink); display: inline-grid; place-items: center; cursor: pointer; padding: 0; flex: none; }
+.rn-ib:hover { background: var(--rn-hover); }
+.rn-ib svg { width: 18px; height: 18px; }
+.rn-mode .rn-sun { display: none; }
+[data-theme="dark"] .rn-mode .rn-sun { display: block; }
+[data-theme="dark"] .rn-mode .rn-moon { display: none; }
+.rn-menu { display: none; }
+.rn-panel { position: absolute; top: 64px; left: 0; right: 0; background: var(--rn-panel); border-bottom: 1px solid var(--rn-line); padding: 8px clamp(14px, 2.4vw, 28px) 16px; box-shadow: 0 18px 40px -20px rgba(0, 0, 0, .25); }
+.rn-panel nav { display: grid; }
+.rn-panel a { color: var(--rn-ink); text-decoration: none; font-size: 18px; padding: 14px 4px; border-bottom: 1px solid var(--rn-line); }
+.rn-panel a:last-child { border-bottom: 0; color: var(--rn-ink-2); font-size: 16px; }
+.rn-panel a[aria-current="page"] { font-weight: 500; }
+.rn-panel a[aria-current="page"]::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-left: 10px; vertical-align: middle; }
+@media (max-width: 1080px) { .rn-extra .rn-wide { display: none; } }
+@media (max-width: 940px) {
+  .rn-links, .rn-admin { display: none; }
+  .rn-menu { display: inline-grid; }
+}
+@media (max-width: 560px) {
+  .rn { gap: 8px; height: 60px; }
+  .rn-panel { top: 60px; }
+  .rn-brand span { display: none; }
+  .rn-right { gap: 4px; }
+  .rn-extra .rn-hide-sm { display: none; }
+  .rn-ib { width: 36px; height: 36px; }
+}
+@media print { .rn { position: static; } }
+/* pages whose layout expects a fixed bar (landing, thesis, Awards, Summit) */
+.rn.rn-fixed { position: fixed; top: 0; left: 0; right: 0; }

@@ -44,15 +44,15 @@ img { display: block; max-width: 100%; }
 .nav .links a[aria-current] { color: var(--pg-ink); background: var(--pg-3); }
 .nav .sp { flex: 1; }
 .nav .hr { display: flex; align-items: center; gap: 8px; }
-.nav .nom { text-decoration: none; color: var(--pg-ink); font: 500 14.5px var(--font); padding: 8px 12px; border-radius: 999px; border: 0; background: none; cursor: pointer; }
-.nav .nom:hover { background: var(--pg-3); }
-.nav .ap { height: 38px; padding: 0 16px; font-size: 14.5px; }
+.rn .nom { text-decoration: none; color: var(--pg-ink); font: 500 14.5px var(--font); padding: 8px 12px; border-radius: 999px; border: 0; background: none; cursor: pointer; }
+.rn .nom:hover { background: var(--pg-3); }
+.rn .ap { height: 38px; padding: 0 16px; font-size: 14.5px; }
 .mode { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--pg-line); background: transparent; color: var(--pg-ink); display: grid; place-items: center; cursor: pointer; flex: none; transition: transform .2s var(--ease); }
 .mode:hover { transform: scale(1.06); }
 .mode svg { width: 17px; height: 17px; }
 .mode .sun { display: none; } :root[data-theme=dark] .mode .sun { display: block; } :root[data-theme=dark] .mode .moon { display: none; }
-@media (max-width: 860px) { .nav .nom { display: none; } }
-@media (max-width: 720px) { .nav .ap { display: none; } .nav .links a { padding: 8px 9px; } }
+@media (max-width: 860px) { .rn .nom { display: none; } }
+@media (max-width: 720px) { .rn .ap { display: none; } .nav .links a { padding: 8px 9px; } }
 @media (max-width: 440px) { .nav .brand span { display: none; } .nav .links { margin-left: 0; } }
 
 /* mobile bar: Entries close · Apply */

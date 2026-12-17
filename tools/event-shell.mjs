@@ -14,6 +14,7 @@ export function head({ title, desc, ev, extra = '' }) {
 <link rel="stylesheet" href="/kit/tokens.css">
 <link rel="stylesheet" href="/kit/kit.css">
 <link rel="stylesheet" href="/kit/event.css">
+<link rel="stylesheet" href="/kit/site-nav.css">
 <script>(()=>{const s=localStorage.getItem('repo-theme');document.documentElement.dataset.theme=s&&s!=='system'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
 <script src="/kit/account.js"></script>${extra}
 </head>
@@ -21,20 +22,11 @@ export function head({ title, desc, ev, extra = '' }) {
 `;
 }
 export function nav(ev) {
-  return `<header class="nav" id="nav">
-  <a class="brand" href="/" aria-label="The Repo home"><img class="mark" src="/kit/logo/repo.svg" alt=""><span>The Repo</span></a>
-  <nav class="links" aria-label="Main">
-    <a href="/awards/"${ev === 'awards' ? ' aria-current="page"' : ''}>Awards</a>
-    <a href="/summit/"${ev === 'summit' ? ' aria-current="page"' : ''}>Summit</a>
-  </nav>
-  <span class="sp"></span>
-  <span class="hr">
-    <button class="mode" id="mode" type="button" aria-label="Switch to dark mode">${MOON}</button>
-    ${ev === 'awards' ? '<button class="nom" type="button" data-nominate>Nominate</button>' : ''}
-    <span data-repo-shell></span>
-    <button class="go pri ap" type="button" data-apply>Apply</button>
-  </span>
+  return `<header class="rn rn-fixed" id="nav" data-rn="${ev}">
+  ${ev === 'awards' ? '<button class="nom rn-wide" type="button" data-nominate>Nominate</button>' : ''}
+  <button class="go pri ap rn-hide-sm" type="button" data-apply>Apply</button>
 </header>
+<script src="/kit/site-nav.js"></script>
 `;
 }
 export function mbar(text) {
