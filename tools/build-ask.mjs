@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const text = html => html
-  .replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+  .replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<svg[\s\S]*?<\/svg>/gi, ' ').replace(/<button[\s\S]*?<\/button>/gi, ' ').replace(/<form[\s\S]*?<\/form>/gi, ' ')
   .replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|h\d|li|div|section|tr|summary|dt|dd|details)>/gi, '\n').replace(/<[^>]+>/g, ' ')
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, "'").replace(/&middot;/g, '·').replace(/&mdash;/g, '-')
   .replace(/[ \t]+/g, ' ').replace(/^ +| +$/gm, '').replace(/\n{2,}/g, '\n').trim();
