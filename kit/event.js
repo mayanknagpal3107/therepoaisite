@@ -112,7 +112,7 @@ if (finder && AW.length) {
     const isPreview = preview && !t && fam === 'all';
     if (isPreview) items = PICK.map(s => AW.find(a => a.slug === s)).filter(Boolean);
     cnt.textContent = isPreview ? `6 of ${AW.length} awards` : `${items.length} of ${AW.length} awards`;
-    if (!items.length) { list.innerHTML = `<p class="empty">No award matches “${esc(q.value)}”. Try a function, like design or growth, or describe your work below and we'll suggest awards.</p>`; return; }
+    if (!items.length) { list.innerHTML = `<p class="empty">No award matches “${esc(q.value)}”. Try a function, like design or growth.</p>`; return; }
     if (isPreview) { list.innerHTML = `<div class="cards">${items.map(card).join('')}</div>`; return; }
     let i = 0;
     list.innerHTML = FAMS.filter(f => items.some(a => a.family === f.id)).map(f =>
