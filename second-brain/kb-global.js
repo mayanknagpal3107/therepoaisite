@@ -41,6 +41,12 @@ window.TWIN_KB = Object.assign(window.TWIN_KB || {}, {
     ['long term games', 'Play long-term games with long-term people. Returns compound.', 'Tweetstorm and podcast'],
     ['angel investing', 'AngelList made it easier for founders to raise from many small investors.', 'Interviews']
   ],
+  'elon-musk': [
+    ['first principles thinking', 'Reason from first principles: break a problem into the basic physics and costs, then rebuild from there instead of copying what others do.', 'Interviews (TED 2013, others)'],
+    ['hiring team talent', 'Hire for evidence of exceptional ability, not for degrees. Ask people to describe the hardest problem they solved and how.', 'Interviews'],
+    ['process engineering simplify delete', 'Question every requirement, delete parts and steps, simplify, then speed up, and only then automate.', 'Starbase tour interview (2021)'],
+    ['risk failure', 'If something is important enough, do it even if the odds are against you. Early SpaceX launches failed three times.', 'Interviews']
+  ],
   'sam-altman': [
     ['ambition early', 'Be ambitious early. It is easier to do something big than something small.', 'Blog: How to Be Successful (2019)'],
     ['hiring best people', 'Hire the best people. A great team is the biggest advantage.', 'Blog'],

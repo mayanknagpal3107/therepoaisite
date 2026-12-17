@@ -62,6 +62,13 @@ const P = [
   pv: [['ai', 'The cost of intelligence keeps falling. Companies that assume models will be much better next year will beat those that build around today\'s limits.', 'assume models will be much better next year'],
        ['mind', 'Compounding works for your career too. Most people overestimate what they can do in a year and underestimate what they can do in ten.', 'underestimate what they can do in ten']],
   kb: [] },
+{ id: 'elon-musk', n: 'Elon Musk', g: 'global', role: 'CEO, Tesla and SpaceX', sec: 'EVs, space, AI', cov: 'Rich', st: ['—', '200M+ followers', '—', '100+', '20 (16)'], w: 'Elon Musk', x: 'elonmusk',
+  th: 'Reason from first principles, not by analogy. Set goals that look impossible and let the deadline force new engineering.',
+  a: ['Co-founded Zip2 and X.com (later PayPal)', 'Founded SpaceX and made rockets reusable', 'Built Tesla into the largest EV maker by value'],
+  ab: ['First-principles thinking', 'Hardware at scale', 'Hiring for hard problems'],
+  pv: [['start', 'Boil things down to the fundamental truths and reason up from there. Batteries looked expensive until we priced the raw materials.', 'reason up from there'],
+       ['scale', 'The best part is no part. Question every requirement, delete what you can, then simplify, then speed up, then automate.', 'The best part is no part']],
+  kb: [] },
 { id: 'jason-fried', n: 'Jason Fried', g: 'global', role: 'Co-founder and CEO, 37signals', sec: 'SaaS, bootstrapped software', cov: 'Rich', st: ['Blog, uncounted', '56.1K', '167,812', '86', '17 (12)'], w: 'Jason Fried', x: 'jasonfried',
   th: 'Calm, profitable companies beat frantic, funded ones. Work less, write more, and say no to most things.',
   a: ['Co-founded 37signals, makers of Basecamp and HEY', 'Co-wrote Rework, Remote and It Doesn\'t Have to Be Crazy at Work', 'Ran a profitable company for decades without venture funding'],
@@ -436,7 +443,7 @@ const IMPACT = {
   'sharad-sharma': 'Co-founded iSPIRT, product nation', 'avinash-raghava': 'Built SaaSBOOMi founder community', 'kiran-jonnalagadda': 'Co-founded Hasgeek', 'haresh-chawla': 'Ex-CEO Network18, True North', 'kailash-nadh': 'Runs Zerodha tech, open source',
   'sanjay-swamy': 'Prime Venture Partners, India Stack fintech', 'ritesh-banglani': 'Co-founded Stellaris', 'shekhar-kirani': 'Accel partner for Indian SaaS', 'manav-garg': 'Built Eka, co-founded Together Fund', 'rohit-bansal': 'Co-built Snapdeal, Titan Capital', 'prashanth-prakash': 'Accel partner, startup policy', 'dev-khare': 'Lightspeed India partner', 'shailendra-singh': 'Peak XV MD, started Surge', 'anand-daniel': 'Accel partner',
   'raj-shamani': 'Figuring Out, 23M+ subscribers', 'ankur-warikoo': 'Author of Do Epic Shit, 7M+ subscribers', 'shradha-sharma': 'Founded YourStory', 'varun-mayya': 'AI creator-founder, 1M+ subscribers', 'harkirat-singh': 'Teaches 600K+ developers', 'shantanu-deshpande': 'Built Bombay Shaving Company', 'amit-varma': 'The Seen and the Unseen', 'siddhartha-ahluwalia': 'The Neon Show, Neon Fund',
-  'sam-altman': 'Leads OpenAI, ex-YC president', 'paul-graham': 'Co-founded Y Combinator', 'patrick-collison': 'Co-founded Stripe', 'steve-blank': 'Invented customer development', 'jason-fried': 'Built Basecamp, calm companies', 'dhh': 'Created Ruby on Rails', 'joel-spolsky': 'Built Stack Overflow and Trello',
+  'sam-altman': 'Leads OpenAI, ex-YC president', 'elon-musk': 'Built Tesla and SpaceX', 'paul-graham': 'Co-founded Y Combinator', 'patrick-collison': 'Co-founded Stripe', 'steve-blank': 'Invented customer development', 'jason-fried': 'Built Basecamp, calm companies', 'dhh': 'Created Ruby on Rails', 'joel-spolsky': 'Built Stack Overflow and Trello',
   'derek-sivers': 'Built CD Baby, gave it away', 'rob-walling': 'Built MicroConf and TinySeed', 'jason-cohen': 'Built WP Engine', 'patrick-mckenzie': 'Explains how money moves', 'mayank-nagpal': 'Building Repo'
 };
 const ORDER = Object.keys(IMPACT);
@@ -465,7 +472,7 @@ const DEEP = [
   ['How did you keep going after a <mark class="hl">failed startup</mark>?', 'mind', ['ankur-warikoo', 'vani-kola', 'derek-sivers']]
 ];
 const STARTERS = ['What would you do in my first 90 days?', 'How did you find your first 10 customers?', 'What is your biggest mistake as a founder?', 'How do you think about fundraising?'];
-/* home page faces: builders of startups, institutions, AI and global companies first; about 30% women */
-const FEATURED = ['nandan-nilekani', 'falguni-nayar', 'aravind-srinivas', 'sridhar-vembu', 'prukalpa-sankar', 'nithin-kamath', 'girish-mathrubootham', 'vani-kola', 'harshil-mathur', 'deepinder-goyal', 'shradha-sharma', 'anand-mahindra', 'tarun-mehta', 'pawan-kumar-chandana', 'kunal-shah'];
+/* home page faces: recognisable global, Indian global-builders and local leaders mixed; institutions, AI and global companies first; about 30% women */
+const FEATURED = ['nandan-nilekani', 'sam-altman', 'falguni-nayar', 'nithin-kamath', 'elon-musk', 'prukalpa-sankar', 'aravind-srinivas', 'sridhar-vembu', 'vani-kola', 'paul-graham', 'girish-mathrubootham', 'shradha-sharma', 'deepinder-goyal', 'anand-mahindra', 'harshil-mathur'];
 return { GROUPS, TOPICS, ALL, byId, QUICK, DEEP, STARTERS, FEATURED };
 })();
