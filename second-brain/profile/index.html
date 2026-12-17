@@ -18,7 +18,7 @@
 <script src="/kit/orb.js"></script>
 <script>
 (() => {
-const { D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, toast, talkToReal, shareTwin, answer, covTag, groupName, topicName, BASE } = T;
+const { D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, toast, shareTwin, takeToWork, answer, covTag, groupName, topicName, BASE } = T;
 const qs = new URLSearchParams(location.search);
 const p = D.byId[qs.get('u')] || D.byId['paul-graham'];
 const first = p.n.split(' ')[0];
@@ -43,8 +43,9 @@ function profile() {
     <button class="icon-btn share" id="shr" aria-label="Share">${ic('share')}</button>
     <div class="row1">${av(p, 104)}<div><h1>${esc(p.n)} ${vf}</h1><div class="role">${esc(p.role)}</div><div class="mono" style="margin-top:4px">${esc(p.sec)} \u00b7 ${esc(groupName(p.g))}</div></div></div>
     <p class="bio">${esc(p.th)}</p>
-    <div class="badges"><span class="tag amber">${ic('trophy')}${esc(p.im)}</span><span class="tag grad">${ic('spark')}Second brain \u00b7 demo</span>${covTag(p.cov)}<span class="tag">Mind score ${mind}</span>${p.owner ? '<span class="tag blue">Claimed</span>' : '<span class="tag">Not yet claimed</span>'}</div>
+    <div class="badges"><span class="tag amber">${ic('trophy')}${esc(p.im)}</span><span class="tag grad">${ic('spark')}Second brain \u00b7 demo</span>${covTag(p.cov)}<span class="tag">Data coverage ${mind}/100</span>${p.owner ? '<span class="tag blue">Claimed</span>' : '<span class="tag">Not yet claimed</span>'}</div>
     <div class="stats">${st.map(([k, v]) => `<div><b>${esc(v)}</b><small>${k}</small></div>`).join('')}</div>
+    <button class="tailor" id="ttw" style="margin-bottom:8px"><span class="ic" style="display:grid;place-items:center;width:40px">${ic('link')}</span><span class="t"><b>Take this brain to where you work</b><small>ChatGPT, Claude, Cursor, Slack, WhatsApp or API</small></span>${ic('arrow')}</button>
     <button class="tailor" id="tailor"><span class="stack">${av({ id: 'u1', n: 'You' }, 24)}${av(p, 24)}</span><span class="t"><b>Tailor ${esc(first)}\u2019s second brain to you</b><small>3 quick questions \u00b7 about 30 sec</small></span>${ic('arrow')}</button>
   </section>
 
@@ -58,18 +59,18 @@ function profile() {
   <div class="carousel" id="ab" style="grid-auto-columns:calc((100% - 16px)/2)">${p.ab.map(t => `<a class="qs ask-card" href="?u=${p.id}&tab=chat&q=${encodeURIComponent(t)}"><h3>${esc(t)}</h3><div class="who"><span class="tag">${ic('chat')}Ask ${esc(first)}</span><span class="circ">${ic('arrow')}</span></div></a>`).join('')}</div>
 
   <section class="real">
-    <span class="mono" style="color:rgb(255 255 255 / .55)">BEYOND THE SECOND BRAIN</span>
-    <h3>Want the real ${esc(first)}?</h3>
-    <p>Sign up and request time. Your second brain chat goes along as context, so you skip the small talk.</p>
+    <span class="mono" style="color:rgb(255 255 255 / .55)">HOW THIS BRAIN ANSWERS</span>
+    <h3>${esc(first)}\u2019s brain, not ${esc(first)}</h3>
+    <p>It always gives you an answer, reasoned the way ${esc(first)} thinks, and shows where it comes from. When ${esc(first)} hasn\u2019t said it in public, it tells you it\u2019s inferring.</p>
     <div class="ways">
-      <button class="way" data-way="online">${ic('video')}<span><span class="k">Online</span><b>Video call, voice note or intro</b><small>Office hours and async replies</small></span></button>
-      <button class="way" data-way="offline">${ic('coffee')}<span><span class="k">Offline</span><b>Coffee, Summit or a Repo dinner</b><small>Meet in person in their city</small></span></button>
+      <a class="way" style="text-decoration:none" href="?u=${p.id}&tab=chat">${ic('chat')}<span><span class="k">Ask</span><b>Chat with ${esc(first)}\u2019s brain</b><small>Answers with sources</small></span></a>
+      <a class="way" style="text-decoration:none" href="?u=${p.id}&tab=chat&q=${encodeURIComponent('What would you do in my shoes?')}">${ic('spark')}<span><span class="k">Reason</span><b>Get ${esc(first)}\u2019s take on your problem</b><small>Inferred from how ${esc(first)} thinks</small></span></a>
     </div>
   </section>
 
   <div class="sec-h"><h2>Perspectives</h2><span class="muted">${p.pv.length}</span></div>
   ${p.pv.length ? `<div class="feed one">${p.pv.map((v, i) => `<article class="pv" style="animation-delay:${i * 50}ms"><div class="topic"><span class="tag">${esc(topicName(v.t))}</span> <span class="tag">Sample</span></div><div class="head">${av(p, 42)}<span><b>${esc(p.n)} ${vf}</b><small>${esc(p.role)}</small></span></div><div class="body">${esc(v.q).replace(esc(v.h), `<mark class="hl">${esc(v.h)}</mark>`)}</div><div class="acts"><a class="btn soft sm" href="?u=${p.id}&tab=chat&q=${encodeURIComponent('Tell me more: ' + v.h)}">${ic('chat')}Ask a follow-up</a></div></article>`).join('')}</div>`
-  : `<div class="empty card">${ic('book')}<h3>Thin public footprint</h3><p>${esc(first)} hasn\u2019t said much in public yet. Once they claim the second brain and add a few voice notes, perspectives appear here.</p></div>`}
+  : `<div class="empty card">${ic('book')}<h3>Thin public footprint</h3><p>${esc(first)} hasn\u2019t said much in public yet. Perspectives appear here as more of their public material is added.</p></div>`}
 
   <div class="sec-h"><h2>Where this second brain learned</h2></div>
   <div class="g2e">${[['X', p.st[1] + ' posts', 'globe'], ['LinkedIn', p.st[2] + ' followers', 'users'], ['Podcasts', p.st[3] + ' episodes', 'mic'], ['YouTube', p.st[4], 'play'], ['Own writing', p.st[0], 'book'], ['Repo Summit sessions', 'Coming mid-2027', 'trophy']].map(([k, v, i]) => `<div class="src"><span class="ic">${ic(i)}</span><span class="t">${k}<small>${esc(v)}</small></span></div>`).join('')}</div>
@@ -77,15 +78,14 @@ function profile() {
   <div class="sec-h"><h2>Similar second brains</h2></div>
   <div class="carousel five" id="sim">${similar().map(x => `<div class="tw">${av(x, 64)}<h4>${esc(x.n)}</h4><p>${esc(x.role)}</p><a class="btn soft block sm" href="?u=${x.id}">View</a></div>`).join('')}</div>
 
-  <div class="ask-bar"><form class="box" id="askf">${ic('clip')}<input name="q" placeholder="Ask ${esc(first)} anything" aria-label="Ask"><button type="button" class="icon-btn" aria-label="Voice">${ic('mic')}</button><button type="button" class="call" id="callb" aria-label="Voice call with second brain">${ic('phone')}</button></form>
+  <div class="ask-bar"><form class="box" id="askf">${ic('clip')}<input name="q" placeholder="Ask ${esc(first)} anything" aria-label="Ask"><button type="button" class="icon-btn" aria-label="Voice">${ic('mic')}</button></form>
   <p class="terms">Demo second brain built from public sources. Not affiliated with or endorsed by ${esc(p.n)}.</p></div>
   <div style="height:40px"></div></div>`;
   $('#shr').onclick = () => shareTwin(p);
   $('#tailor').onclick = tailor;
-  $$('[data-way]').forEach(b => b.onclick = () => talkToReal(p, b.dataset.way));
+  $('#ttw').onclick = () => takeToWork(p);
   $$('[data-car]').forEach(b => b.onclick = () => { const c = $('#' + b.dataset.car); c.scrollBy({ left: c.clientWidth * +b.dataset.d, behavior: 'smooth' }); });
   $('#askf').onsubmit = e => { e.preventDefault(); const q = e.target.q.value.trim(); if (!q) return; tab = 'chat'; history.replaceState(null, '', `?u=${p.id}&tab=chat`); render(); send(q); };
-  $('#callb').onclick = call;
   loadPhotos();
 }
 function tailor() {
@@ -107,13 +107,13 @@ function chat() {
   $('#view').innerHTML = `<div class="narrow chat-page">
     <div class="chat-scroll" id="cs">
       <div class="start"><canvas class="k-orb" data-orb data-mood="idle" id="orb"></canvas><div style="display:flex;justify-content:center;align-items:center;gap:8px">${av(p, 28)}<b>${esc(p.n)}</b>${vf}</div>
-        <p>Hi, I\u2019m ${esc(first)}\u2019s second brain. I answer from what ${esc(first)} has said in public about building companies. What brought you here?</p>
+        <p>Hi, I\u2019m ${esc(first)}\u2019s brain. I answer the way ${esc(first)} thinks, from what ${esc(first)} has said in public, and I show you the source. What brought you here?</p>
         <div class="starters">${[...p.ab.slice(0, 2).map(a => 'Tell me about ' + a.toLowerCase()), ...D.STARTERS.slice(0, 2)].map(s => `<button class="pill" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
       <div id="msgs"></div>
     </div>
     <div class="chat-dock">
-      <div style="display:flex;justify-content:center;margin-bottom:8px"><button class="btn ghost sm" id="realb" style="background:var(--t-panel)">${ic('users')}Talk to the real ${esc(first)}</button></div>
-      <form class="ask-bar box" id="cf" style="position:static;margin:0">${ic('clip')}<input name="q" placeholder="Ask ${esc(first)} anything" aria-label="Message" autocomplete="off"><button type="button" class="icon-btn" id="micb" aria-label="Voice">${ic('mic')}</button><button class="send" aria-label="Send">${ic('up')}</button><button type="button" class="call" id="callb" aria-label="Voice call">${ic('phone')}</button></form>
+      <form class="ask-bar box" id="cf" style="position:static;margin:0">${ic('clip')}<input name="q" placeholder="Ask ${esc(first)} anything" aria-label="Message" autocomplete="off"><button type="button" class="icon-btn" id="micb" aria-label="Voice">${ic('mic')}</button><button class="send" aria-label="Send">${ic('up')}</button></form>
+      <div style="display:flex;justify-content:center;margin-top:8px"><button class="btn ghost sm" id="ttw2">${ic('link')}Use ${esc(first)}\u2019s brain in ChatGPT, Claude or Slack</button></div>
       <p class="terms">Demo second brain from public sources \u00b7 not affiliated with or endorsed by ${esc(p.n)} \u00b7 answers can be wrong</p>
     </div></div>`;
   $('#cf').classList.remove('ask-bar');
@@ -122,8 +122,7 @@ function chat() {
   L.forEach(m => draw(m, false));
   f.onsubmit = e => { e.preventDefault(); const q = f.q.value.trim(); if (q) { f.q.value = ''; send(q); } };
   $$('[data-s]').forEach(b => b.onclick = () => send(b.dataset.s));
-  $('#realb').onclick = () => talkToReal(p);
-  $('#callb').onclick = call;
+  $('#ttw2').onclick = () => takeToWork(p);
   $('#micb').onclick = () => { f.q.value = 'How did you find your first 10 customers?'; f.q.focus(); toast('Heard you. Press enter to send.'); };
   const pre = qs.get('q'); if (pre) { history.replaceState(null, '', `?u=${p.id}&tab=chat`); qs.delete('q'); send(pre); }
   else window.scrollTo(0, document.body.scrollHeight);
@@ -133,8 +132,8 @@ function draw(m, anim = true) {
   const box = $('#msgs'); if (!box) return;
   const el = document.createElement('div');
   if (m.r === 'me') { el.className = 'msg me'; el.innerHTML = `<div class="b">${esc(m.t)}</div>`; }
-  else if (m.r === 'handoff') { el.className = 'handoff'; el.innerHTML = `${av(p, 40)}<div class="t"><b>That one needs the real ${esc(first)}</b>I\u2019ve saved your question for ${esc(first)}. Want to ask them directly, online or in person?</div><button class="btn dark sm">Request time</button>`; $('button', el).onclick = () => talkToReal(p); }
-  else if (m.r === 'gate') { el.className = 'gate'; el.innerHTML = `<h4>Keep the conversation going</h4><p>You\u2019ve used ${FREE} free questions. Sign up (free for founders) to keep chatting with ${esc(first)}\u2019s second brain and request time with the real person.</p><button class="btn grad lg">Sign up to continue</button>`; $('button', el).onclick = () => T.signup({ reason: 'Keep chatting with ' + first, then: () => { el.remove(); const L = log(); const i = L.findIndex(x => x.r === 'gate'); if (i > -1) L.splice(i, 1); save(); } }); }
+  else if (m.r === 'handoff') { return; }
+  else if (m.r === 'gate') { el.className = 'gate'; el.innerHTML = `<h4>Keep the conversation going</h4><p>You\u2019ve used ${FREE} free questions. Sign up (free for founders) to keep chatting with ${esc(first)}\u2019s brain.</p><button class="btn grad lg">Sign up to continue</button>`; $('button', el).onclick = () => T.signup({ reason: 'Keep chatting with ' + first, then: () => { el.remove(); const L = log(); const i = L.findIndex(x => x.r === 'gate'); if (i > -1) L.splice(i, 1); save(); } }); }
   else {
     el.className = 'msg ai'; el.innerHTML = `${av(p, 30)}<div><div class="b">${esc(m.t)}${m.src && m.src.length ? `<div class="srcs">${m.src.map(s => `<span class="tag">${ic('book')}${esc(s)}</span>`).join('')}</div>` : ''}</div>${m.fu ? `<div class="fu">${m.fu.map(x => `<button>${esc(x)}</button>`).join('')}</div>` : ''}</div>`;
     $$('.fu button', el).forEach(b => b.onclick = () => send(b.textContent));
@@ -155,13 +154,7 @@ function send(q) {
   setTimeout(() => {
     ty.remove();
     const r = answer(p, q);
-    if (r) { const m = { r: 'ai', t: r.a, src: r.src, fu: r.fu, at: Date.now() }; L.push(m); draw(m); }
-    else {
-      const m = { r: 'ai', t: `I haven\u2019t talked about that in public, so I won\u2019t guess. I\u2019ve passed it to the real ${first}; when they answer, I\u2019ll learn it too.`, at: Date.now() };
-      L.push(m); draw(m);
-      S.unanswered.unshift({ id: Date.now(), to: p.id, q, from: S.user ? S.user.name : 'Anonymous visitor', at: Date.now() });
-      const h = { r: 'handoff', at: Date.now() }; L.push(h); draw(h);
-    }
+    const m = { r: 'ai', t: r.a, src: r.src, fu: r.fu, inferred: r.inferred, at: Date.now() }; L.push(m); draw(m);
     if (!S.user && S.free >= FREE && !L.some(x => x.r === 'gate')) { const g = { r: 'gate', at: Date.now() }; L.push(g); draw(g); }
     save(); orb && window.orbMood && orbMood(orb, 'responding', 1600, 'idle');
   }, 700 + Math.min(1400, q.length * 18));

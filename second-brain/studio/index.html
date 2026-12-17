@@ -17,7 +17,7 @@
 <script src="/kit/orb.js"></script>
 <script>
 (() => {
-const { D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, toast, modal, closeModal, answer, covTag, topicName, setTheme, fmtAgo, BASE, memKey, forgotten } = T;
+const { D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, toast, modal, closeModal, answer, covTag, takeToWork, topicName, setTheme, fmtAgo, BASE, memKey, forgotten } = T;
 const qs = new URLSearchParams(location.search);
 if (qs.get('u') && D.byId[qs.get('u')]) { S.ownerId = qs.get('u'); save(); }
 const p = D.byId[S.ownerId] || D.byId['mayank-nagpal'];
@@ -135,7 +135,7 @@ function claim(step = 0) {
   if (step === 4) tuneView($('#app'), { flow: true, bar, n: 5, done: () => claim(5), back: () => claim(3) });
   if (step === 5) {
     wrap(`<div class="bigdone"><canvas class="k-orb" data-orb data-mood="excited"></canvas><h2>${esc(first)}\u2019s second brain is ready</h2><p class="lead">You verified, picked ${Object.values(S.sources[id]).filter(Boolean).length} sources, answered ${S.custom[id].length} questions and rated ${S.tuned[id].good + S.tuned[id].bad} answers.</p>
-      <div class="optlist" style="text-align:left"><button class="opt on" data-vis="public"><span class="ic">${ic('globe')}</span><span><b>Go live for everyone</b><small>Anyone can chat. Only signed-up founders can request time.</small></span></button><button class="opt" data-vis="members"><span class="ic">${ic('users')}</span><span><b>Repo members only</b><small>Shortlist and circle members</small></span></button><button class="opt" data-vis="private"><span class="ic">${ic('lock')}</span><span><b>Keep private for now</b><small>Only you can test it</small></span></button></div>
+      <div class="optlist" style="text-align:left"><button class="opt on" data-vis="public"><span class="ic">${ic('globe')}</span><span><b>Go live for everyone</b><small>Anyone can chat. Signed-up founders get unlimited questions.</small></span></button><button class="opt" data-vis="members"><span class="ic">${ic('users')}</span><span><b>Repo members only</b><small>Shortlist and circle members</small></span></button><button class="opt" data-vis="private"><span class="ic">${ic('lock')}</span><span><b>Keep private for now</b><small>Only you can test it</small></span></button></div>
       <div class="foot-acts"><button class="btn grad lg block" id="nx">Open my studio</button></div></div>`);
     let vis = 'public'; $$('[data-vis]').forEach(b => b.onclick = () => { $$('[data-vis]').forEach(x => x.classList.remove('on')); b.classList.add('on'); vis = b.dataset.vis; });
     $('#nx').onclick = () => { persona.visibility = vis; if (S.invites[id]) S.invites[id].status = vis === 'private' ? 'verified' : 'live'; S.live = S.live || {}; S.live[id] = vis !== 'private'; save(); location.href = `?u=${id}#home`; };
@@ -196,7 +196,7 @@ function tuneView(host, o = {}) {
 /* =====================================================================
    STUDIO (after verification)
    ===================================================================== */
-const VIEWS = [['home', 'home', 'Home'], ['tune', 'thumbUp', 'Tune answers'], ['personality', 'spark', 'Personality'], ['knowledge', 'book', 'Knowledge'], ['memory', 'grid', 'Memory'], ['questions', 'chat', 'Questions'], ['requests', 'inbox', 'Requests'], ['conversations', 'users', 'Conversations'], ['profile', 'user', 'Profile'], ['settings', 'gear', 'Settings']];
+const VIEWS = [['home', 'home', 'Home'], ['tune', 'thumbUp', 'Tune answers'], ['personality', 'spark', 'Personality'], ['knowledge', 'book', 'Knowledge'], ['memory', 'grid', 'Memory'], ['questions', 'chat', 'Questions'], ['conversations', 'users', 'Conversations'], ['profile', 'user', 'Profile'], ['settings', 'gear', 'Settings']];
 const myReq = () => [...S.requests.filter(r => r.to === id), ...SEED_REQ];
 const myUnans = () => [...S.unanswered.filter(u => u.to === id), ...SEED_Q.filter(q => !S.custom[id].some(c => c.q === q.q))];
 const SEED_REQ = [
@@ -217,30 +217,30 @@ function studio(view) {
     <div class="lab">Your second brain</div><a href="${BASE}profile/?u=${id}">${ic('eye')}View public profile</a><a href="${BASE}profile/?u=${id}&tab=chat">${ic('chat')}Test chat</a>
     <div class="live"><b><span class="k-live"></span>Learning</b><span class="muted">${S.custom[id].length} answers from you, ${Object.values(S.sources[id]).filter(Boolean).length} sources</span></div>
   </aside><section class="main" id="main"></section></div>`;
-  ({ home: vHome, tune: vTune, personality: vPersona, knowledge: vKnow, memory: vMem, questions: vQ, requests: vReq, conversations: vConv, profile: vProf, settings: vSet }[view] || vHome)($('#main'));
+  ({ home: vHome, tune: vTune, personality: vPersona, knowledge: vKnow, memory: vMem, questions: vQ, conversations: vConv, profile: vProf, settings: vSet }[view] || vHome)($('#main'));
   loadPhotos();
 }
 const mindScore = () => Math.min(100, { Rich: 48, Workable: 30, Thin: 8 }[p.cov] + S.custom[id].length * 4 + Object.values(S.sources[id]).filter(Boolean).length * 3);
 function vHome(m) {
   const hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   const ms = mindScore(), lvl = ms < 25 ? 0 : ms < 50 ? 1 : ms < 75 ? 2 : 3;
-  const tasks = [['Rate 5 answers', 'Two minutes. Good or bad.', 'tune', S.tuned[id].good + S.tuned[id].bad >= 5], ['Answer a founder\u2019s question', myUnans().length + ' waiting for you', 'questions', myUnans().length === 0], ['Add a voice note', 'Anything you told a founder this week', 'knowledge', S.custom[id].some(c => c.via === 'voice')], ['Reply to a request', myReq().filter(r => r.status === 'pending').length + ' founders want time', 'requests', !myReq().some(r => r.status === 'pending')]];
+  const tasks = [['Rate 5 answers', 'Two minutes. Good or bad.', 'tune', S.tuned[id].good + S.tuned[id].bad >= 5], ['Check an inferred answer', myUnans().length + ' to review', 'questions', myUnans().length === 0], ['Add a voice note', 'Anything you told a founder this week', 'knowledge', S.custom[id].some(c => c.via === 'voice')]];
   const pts = [2, 3, 3, 5, 4, 6, 8, 7, 9, 12, 11, 14, 13, 17, 19, 18, 22, 21, 26, 29];
   const W = 600, H = 170, mx = 30, path = pts.map((v, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1) * W).toFixed(1)},${(H - v / mx * H).toFixed(1)}`).join('');
-  m.innerHTML = `<div class="ph"><div><h1>${greet}, ${esc(first)}</h1><p>Here\u2019s what your second brain did while you were away.</p></div><div class="acts"><button class="btn ghost sm" id="shr">${ic('share')}Share second brain</button><a class="btn dark sm" href="#tune">${ic('thumbUp')}Tune answers</a></div></div>
+  m.innerHTML = `<div class="ph"><div><h1>${greet}, ${esc(first)}</h1><p>Here\u2019s what your second brain did while you were away.</p></div><div class="acts"><button class="btn ghost sm" id="shr">${ic('share')}Share second brain</button><button class="btn ghost sm" id="ttw">${ic('link')}Use in ChatGPT or Claude</button><a class="btn dark sm" href="#tune">${ic('thumbUp')}Tune answers</a></div></div>
   <div class="panel"><div class="ph3"><h3>Today\u2019s tasks</h3><span class="muted" style="font-size:13px">${tasks.filter(t => t[3]).length} of ${tasks.length} done</span></div><div class="g2e">${tasks.map(([t, s, h, d]) => `<a class="task ${d ? 'done' : ''}" href="#${h}" style="text-decoration:none"><span class="ck">${d ? ic('check') : ''}</span><span><b>${t}</b><small>${s}</small></span></a>`).join('')}</div></div>
-  <div class="g4" style="margin-top:16px">${[['Conversations', 214, '+18%'], ['Unique visitors', 1380, '+9%'], ['Requests', myReq().length, myReq().filter(r => r.status === 'pending').length + ' pending'], ['Answer rate', '91%', 'Up from 84%']].map(([k, v, d]) => `<div class="kpi"><small>${k}</small><b>${v}</b><span class="d">${d}</span></div>`).join('')}</div>
+  <div class="g4" style="margin-top:16px">${[['Conversations', 214, '+18%'], ['Unique visitors', 1380, '+9%'], ['Inferred answers', myUnans().length, 'Review in Questions'], ['Answer rate', '91%', 'Up from 84%']].map(([k, v, d]) => `<div class="kpi"><small>${k}</small><b>${v}</b><span class="d">${d}</span></div>`).join('')}</div>
   <div class="g2" style="margin-top:16px">
     <div class="panel"><div class="ph3"><h3>Conversations</h3><div class="seg"><button class="on">30 days</button><button>7 days</button></div></div>
       <svg class="chart" viewBox="0 0 ${W} ${H + 20}" preserveAspectRatio="none"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".6" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient><linearGradient id="cf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9b72cb" stop-opacity=".22"/><stop offset="1" stop-color="#9b72cb" stop-opacity="0"/></linearGradient></defs>
       ${[0, .5, 1].map(f => `<line x1="0" x2="${W}" y1="${H * f}" y2="${H * f}" stroke="var(--t-line-2)"/>`).join('')}<path d="${path} L${W},${H} L0,${H}Z" fill="url(#cf)"/><path d="${path}" fill="none" stroke="url(#cg)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
       <text x="0" y="${H + 16}">Nov 18</text><text x="${W / 2 - 20}" y="${H + 16}">Dec 2</text><text x="${W - 46}" y="${H + 16}">Dec 17</text></svg>
       <p class="note">Top topics this month: fundraising (31%), hiring (22%), pricing (17%).</p></div>
-    <div class="panel"><h3>Mind score</h3><div style="display:flex;align-items:center;gap:18px;margin:16px 0"><div class="ring" style="--v:${ms}"><b>${ms}</b></div><div><b style="font-weight:500;font-size:18px">${['Novice', 'Learner', 'Skilled', 'Expert'][lvl]}</b><p class="muted" style="margin:4px 0 0;font-size:14px">${ms < 75 ? 'Rate 5 more answers or add a voice note to level up.' : 'Your second brain answers most questions in your voice.'}</p></div></div>
-      <div class="meter"><i style="width:${ms}%"></i></div><div class="levels">${['Novice', 'Learner', 'Skilled', 'Expert'].map((l, i) => `<span class="${i === lvl ? 'on' : ''}">${l}</span>`).join('')}</div>
+    <div class="panel"><h3>Data coverage score</h3><div style="display:flex;align-items:center;gap:18px;margin:16px 0"><div class="ring" style="--v:${ms}"><b>${ms}</b></div><div><b style="font-weight:500;font-size:18px">${['Thin', 'Growing', 'Strong', 'Deep'][lvl] + ' coverage'}</b><p class="muted" style="margin:4px 0 0;font-size:14px">${ms < 75 ? 'Rate 5 more answers or add a voice note to raise coverage.' : 'Your second brain answers most questions in your voice.'}</p></div></div>
+      <div class="meter"><i style="width:${ms}%"></i></div><div class="levels">${['Thin', 'Growing', 'Strong', 'Deep'].map((l, i) => `<span class="${i === lvl ? 'on' : ''}">${l}</span>`).join('')}</div>
       <div style="margin-top:16px;display:grid;gap:8px"><div class="src"><span class="ic">${ic('book')}</span><span class="t">${S.custom[id].length} answers in your words</span></div><div class="src"><span class="ic">${ic('link')}</span><span class="t">${Object.values(S.sources[id]).filter(Boolean).length} sources connected</span></div></div></div>
   </div>`;
-  $('#shr').onclick = () => T.shareTwin(p);
+  $('#shr').onclick = () => T.shareTwin(p); $('#ttw').onclick = () => takeToWork(p);
 }
 function vTune(m) { m.innerHTML = `<div class="ph"><div><h1>Tune answers</h1><p>Real questions founders ask. Say good or bad, fix the bad ones in a few seconds.</p></div><div class="acts"><span class="tag green">${ic('thumbUp')}${S.tuned[id].good} good</span><span class="tag rose">${ic('thumbDown')}${S.tuned[id].bad} fixed</span></div></div><div style="max-width:620px" id="tv"></div>`; tuneView($('#tv')); }
 function vPersona(m) {
@@ -249,14 +249,10 @@ function vPersona(m) {
   <div class="g2"><div class="panel">
     ${[['length', 'Short', 'Detailed'], ['warm', 'Formal', 'Casual'], ['blunt', 'Gentle', 'Blunt']].map(([k, a, b]) => `<div class="tone"><span>${a}</span><input type="range" min="0" max="100" value="${persona[k]}" data-k="${k}"><span>${b}</span></div>`).join('')}
     <div class="field" style="margin-top:20px"><label>Never talk about</label><div class="chipset" id="nev">${['Personal finances', 'Politics', 'Family', 'Specific investments', 'Competitors', 'Fundraising terms'].map(x => `<button class="pill ${persona.never.includes(x) ? 'on' : ''}">${x}</button>`).join('')}</div></div>
-    <div class="setrow"><span class="t"><b>Hand off to me</b><small>When the second brain isn\u2019t sure, it saves the question and offers founders a way to reach you</small></span><label class="switch"><input type="checkbox" id="ho" ${persona.handoff ? 'checked' : ''}><span></span></label></div>
-    <div class="setrow"><span class="t"><b>Voice calls</b><small>Let founders call your second brain. Uses your recorded voice sample.</small></span><label class="switch"><input type="checkbox" id="vo" ${persona.voice ? 'checked' : ''}><span></span></label></div>
   </div>
   <div class="preview"><div class="panel"><div class="mono">LIVE PREVIEW</div><div class="tune" style="box-shadow:none;border:0;padding:12px 0 0"><div class="asked">${ic('users')}A founder asks</div><div class="q" style="font-size:19px">${esc(sample.q)}</div><div class="draft">${av(p, 28)}<div id="pv">${esc(draftFor(sample))}</div></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost sm" id="lis">${ic('play')}Listen</button></div></div></div></div></div>`;
   $$('input[type=range]', m).forEach(r => r.oninput = () => { persona[r.dataset.k] = +r.value; save(); $('#pv').textContent = draftFor(sample); });
   $$('#nev .pill').forEach(b => b.onclick = () => { b.classList.toggle('on'); persona.never = $$('#nev .pill.on').map(x => x.textContent); save(); });
-  $('#ho').onchange = e => { persona.handoff = e.target.checked; save(); };
-  $('#vo').onchange = e => { persona.voice = e.target.checked; save(); };
   $('#lis').onclick = () => speak($('#pv').textContent);
   loadPhotos();
 }
@@ -264,7 +260,7 @@ function vKnow(m) {
   const items = [...S.custom[id].map(c => ({ kind: { voice: 'Voice note', paste: 'Pasted', link: 'Link', type: 'Q&A', approved: 'Approved answer' }[c.via] || 'Q&A', title: c.q, at: c.at })), ...S.added.map(a => ({ ...a }))].sort((a, b) => b.at - a.at);
   const words = S.custom[id].reduce((n, c) => n + c.a.split(/\s+/).length, 0) + ({ Rich: 840000, Workable: 210000, Thin: 9000 }[p.cov]);
   m.innerHTML = `<div class="ph"><div><h1>Knowledge</h1><p>Everything your second brain knows. Add anything: talk, paste, drop a file or a link.</p></div></div>
-  <div class="g4">${[['Mind score', mindScore()], ['Words trained', words.toLocaleString('en-IN')], ['Sources', Object.values(S.sources[id]).filter(Boolean).length], ['Your answers', S.custom[id].length]].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+  <div class="g4">${[['Data coverage', mindScore() + '/100'], ['Words trained', words.toLocaleString('en-IN')], ['Sources', Object.values(S.sources[id]).filter(Boolean).length], ['Your answers', S.custom[id].length]].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('')}</div>
   <div class="g2" style="margin-top:16px"><div>
     <div class="panel"><div class="ph3"><h3>${ic('spark')}Add anything</h3><span class="muted" style="font-size:13px">We figure out what it is</span></div><div id="addcap"></div><div style="display:flex;justify-content:flex-end"><button class="btn dark" id="addb">Add to my second brain</button></div>
       <label class="drop" style="display:block;margin-top:12px" id="drop">${ic('file')}<b>Drop a file or browse</b>PDF, doc, slides or audio<input type="file" hidden id="fi" multiple></label></div>
@@ -380,7 +376,7 @@ function vConv(m) {
   const convs = [
     ...(mine.length ? [{ who: S.user ? S.user.name : 'You (test)', at: mine.at(-1).at, msgs: mine }] : []),
     { who: 'Founder, seed, Bengaluru', at: Date.now() - 3.6e6 * 5, msgs: [{ r: 'me', t: 'How did you think about pricing in the first year?' }, { r: 'ai', t: draftFor(DECK[0]) }] },
-    { who: 'Anonymous visitor', at: Date.now() - 3.6e6 * 26, msgs: [{ r: 'me', t: 'Would you raise venture money again?' }, { r: 'ai', t: `I haven\u2019t talked about that in public, so I won\u2019t guess. I\u2019ve passed it to the real ${first}.` }] }];
+    { who: 'Anonymous visitor', at: Date.now() - 3.6e6 * 26, msgs: [{ r: 'me', t: 'Would you raise venture money again?' }, { r: 'ai', t: answer(p, 'Would you raise venture money again?').a }] }];
   let sel = 0;
   const draw = () => {
     m.innerHTML = `<div class="ph"><div><h1>Conversations</h1><p>What founders asked your second brain. Flag anything that doesn\u2019t sound like you.</p></div></div>
@@ -413,12 +409,11 @@ function vSet(m) {
   m.innerHTML = `<div class="ph"><div><h1>Settings</h1></div></div><div style="max-width:720px">
   <div class="mono" style="margin:0 0 8px">PREFERENCES</div><div class="panel" style="padding:4px 18px">
     <div class="setrow"><span class="ic">${ic('globe')}</span><span class="t"><b>Who can chat</b><small>Everyone sees your profile; this decides who can talk</small></span><select class="select" style="width:auto" id="vis">${['public', 'members', 'private'].map(v => `<option value="${v}" ${persona.visibility === v ? 'selected' : ''}>${{ public: 'Everyone', members: 'Repo members', private: 'Only me' }[v]}</option>`).join('')}</select></div>
-    <div class="setrow"><span class="ic">${ic('users')}</span><span class="t"><b>Who can request time</b><small>Online calls, voice notes and offline meetings</small></span><select class="select" style="width:auto"><option>Signed-up founders</option><option>Repo shortlist only</option><option>Repo circle only</option><option>Nobody</option></select></div>
     <div class="setrow"><span class="ic">${ic('chat')}</span><span class="t"><b>Chat</b><small>Let visitors talk to your second brain</small></span><label class="switch"><input type="checkbox" checked><span></span></label></div>
     <div class="setrow"><span class="ic">${ic('sun')}</span><span class="t"><b>Theme</b></span><div class="seg" id="th">${['system', 'light', 'dark'].map(t => `<button class="${t === pref ? 'on' : ''}" data-t="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
   </div>
   <div class="mono" style="margin:22px 0 8px">NOTIFICATIONS</div><div class="panel" style="padding:4px 18px">
-    ${[['Weekly digest', 'What founders asked and what your second brain said', true], ['New requests', 'WhatsApp and email', true], ['Questions your second brain couldn\u2019t answer', 'Daily, in one message', true]].map(([t, s, c]) => `<div class="setrow"><span class="t"><b>${t}</b><small>${s}</small></span><label class="switch"><input type="checkbox" ${c ? 'checked' : ''}><span></span></label></div>`).join('')}
+    ${[['Weekly digest', 'What founders asked and what your second brain said', true], ['Answers it had to infer', 'Daily, in one message', true]].map(([t, s, c]) => `<div class="setrow"><span class="t"><b>${t}</b><small>${s}</small></span><label class="switch"><input type="checkbox" ${c ? 'checked' : ''}><span></span></label></div>`).join('')}
   </div>
   <div class="mono" style="margin:22px 0 8px">ACCESS</div><div class="panel" style="padding:4px 18px">
     <div class="setrow"><span class="ic">${ic('shield')}</span><span class="t"><b>Verified</b><small>${S.verified[id] ? 'With ' + esc(S.verified[id].how) + ' \u00b7 ' + fmtAgo(S.verified[id].at) + ' ago' : 'Not verified'}</small></span></div>

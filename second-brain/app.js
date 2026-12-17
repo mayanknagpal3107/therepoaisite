@@ -129,7 +129,7 @@ function toast(msg) { let t = $('#toast'); if (!t) { t = document.createElement(
 /* ---------- sign-up ---------- */
 function signup(opt = {}) {
   const reason = opt.reason || (opt.mode === 'login' ? 'Welcome back' : 'Join Repo');
-  const sub = opt.sub || 'Ask founders\u2019 second brains anything about building a company, and request time with the real person.';
+  const sub = opt.sub || 'Ask founders\u2019 second brains anything about building a company. Every answer reasons the way they think, with the source.';
   const m = modal(`<div class="steps"><i class="on"></i><i></i></div><h3>${esc(reason)}</h3><p class="sub">${esc(sub)}</p>
     <div class="optlist">
       <button class="opt" data-sso="Google"><span class="ic">${ic('globe')}</span><span><b>Continue with Google</b></span></button>
@@ -218,6 +218,26 @@ function shareTwin(p) {
     <div class="share-row">${['chat', 'mail', 'link', 'share'].map(i => `<button class="circ" aria-label="Share">${ic(i)}</button>`).join('')}</div>`);
   $('#cp').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); toast('Link copied'); };
 }
+/* ---------- take this brain to where you work ---------- */
+const TOOLS = [
+  ['chatgpt', 'ChatGPT', 'GPT', 'Add as a connector in ChatGPT (Settings, Connectors, Add custom). Then ask: \u201cWhat would {f} do about my pricing?\u201d'],
+  ['claude', 'Claude', 'C', 'Add as a custom connector in Claude (Settings, Connectors). Works in chat, Projects and Claude Code.'],
+  ['cursor', 'Cursor, Windsurf or any MCP app', '{}', 'Paste the MCP URL into your app\u2019s MCP settings. {f}\u2019s brain shows up as a tool.'],
+  ['slack', 'Slack', '#', 'Install the Repo app, then type /ask-{id} in any channel or DM.'],
+  ['whatsapp', 'WhatsApp', 'W', 'Save the Repo number and start your message with @{f}.'],
+  ['api', 'API', '</>', 'POST your question to the URL below with your Repo key. Answers come back with sources.']
+];
+function takeToWork(p) {
+  const f = p.n.split(' ')[0], mcp = location.origin + '/mcp/brain/' + p.id, fill = t => t.replace(/\{f\}/g, f).replace(/\{id\}/g, p.id);
+  const m = modal(`<div style="display:flex;justify-content:center;margin-bottom:10px">${av(p, 56, 'sq')}</div><h3>Take ${esc(f)}\u2019s brain to where you work</h3>
+    <p class="sub">Ask it from the tools you already use. Same answers, same sources.</p>
+    <div class="optlist" id="tw-list">${TOOLS.map(([k, n, i], j) => `<button class="opt ${j ? '' : 'on'}" data-tw="${k}"><span class="ic"><span style="font:700 12px var(--font)">${esc(i)}</span></span><span style="flex:1"><b>${n}</b></span>${ic('arrow')}</button>`).join('')}</div>
+    <div class="panel" style="margin-top:12px;padding:14px" id="tw-how"></div>
+    <p class="fine">Connectors go live at launch. Demo brain built from public sources; not affiliated with or endorsed by ${esc(p.n)}.</p>`);
+  const show = k => { const t = TOOLS.find(x => x[0] === k); $('#tw-how', m).innerHTML = `<b style="font-weight:500">${t[1]}</b><p class="note" style="margin:6px 0 10px">${esc(fill(t[3]))}</p><div class="copy"><span>${esc(mcp)}</span><button class="btn soft sm" id="tw-cp">${ic('copy')}Copy</button></div>`; $('#tw-cp', m).onclick = () => { navigator.clipboard && navigator.clipboard.writeText(mcp); toast('Copied. Paste it into ' + t[1]); }; };
+  $('#tw-list', m).onclick = e => { const b = e.target.closest('[data-tw]'); if (!b) return; $$('[data-tw]', m).forEach(x => x.classList.toggle('on', x === b)); show(b.dataset.tw); };
+  show('chatgpt');
+}
 function qr(seed) {
   let h = hash(seed), out = '';
   const fin = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#111"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#111"/>`;
@@ -264,16 +284,33 @@ function corpus(p) {
 }
 function answer(p, q) {
   const t = toks(q), first = p.n.split(' ')[0];
-  if (!t.length || /^(hi|hey|hello|yo|namaste)\b/i.test(q.trim())) return { a: `Hey! I\u2019m ${first}\u2019s second brain, built from what ${first} has said in public. Ask me about ${p.ab.slice(0, 2).join(' or ').toLowerCase()}, or anything about building a company.`, src: [], fu: p.ab.slice(0, 3) };
+  if (!t.length || /^(hi|hey|hello|yo|namaste)\b/i.test(q.trim())) return { a: `Hey! I\u2019m ${first}\u2019s brain. I think the way ${first} thinks, built from what ${first} has said in public. Ask me about ${p.ab.slice(0, 2).join(' or ').toLowerCase()}, or anything about building a company.`, src: [], fu: p.ab.slice(0, 3) };
   const qs = new Set(t); let best = null, bs = 0;
   corpus(p).forEach(c => { const ct = new Set(toks(c.text)); let sc = 0; qs.forEach(w => { if (ct.has(w)) sc += 1; else if ([...ct].some(x => x.length > 4 && (x.startsWith(w) || w.startsWith(x)))) sc += .5; }); sc *= c.w; if (sc > bs) { bs = sc; best = c; } });
-  if (!best || bs < 1) return null;
+  if (!best || bs < 1) return infer(p, q, t);
   const tone = S.persona[p.id] || {};
   let a = best.a;
   if ((tone.length || 50) > 65 && best.a !== p.th) a += ' ' + p.th;
   if ((tone.warm || 50) > 65) a = 'Good question. ' + a;
   const fu = p.ab.filter(x => !q.toLowerCase().includes(x.toLowerCase())).slice(0, 2).concat(['What would you do in my shoes?']);
   return { a, src: [best.src], fu };
+}
+
+/* never hand off: reason from the closest thing this person has said, and say so */
+function infer(p, q, t) {
+  const first = p.n.split(' ')[0], gone = (k, x) => forgotten(p.id, k, x);
+  const qs = new Set(t); let topic = null, ts = 0;
+  Object.entries(TOPIC_WORDS).forEach(([k, w]) => { const n = w.split(' ').filter(x => qs.has(x) || [...qs].some(y => y.length > 4 && (x.startsWith(y) || y.startsWith(x)))).length; if (n > ts) { ts = n; topic = k; } });
+  const pvs = p.pv.filter(v => !gone('perspective', v.q));
+  const pick = pvs.find(v => v.t === topic) || pvs[0];
+  const th = gone('thesis', p.th) ? '' : p.th;
+  const src = [], parts = [`${first} hasn\u2019t answered this exact question in public, so here\u2019s how I\u2019d reason about it the way ${first} thinks.`];
+  if (pick) { parts.push(pick.q); src.push((D.TOPICS.find(x => x.id === pick.t) || {}).name + ' \u00b7 public talk'); }
+  if (th && (!pick || th !== pick.q)) { parts.push('The principle underneath: ' + th.charAt(0).toLowerCase() + th.slice(1)); src.push('Thesis'); }
+  if (!pick && !th) parts.push('Start from what your customers will pay for, keep costs low until that is proven, and decide with numbers you can see today.');
+  parts.push('Apply that to your situation, and treat this as my inference, not a quote.');
+  (S.unanswered = S.unanswered || []).unshift({ id: Date.now(), to: p.id, q, from: S.user ? S.user.name : 'Anonymous visitor', at: Date.now(), inferred: true });
+  return { a: parts.join(' '), src: src.length ? src.concat(['Inferred']) : ['Inferred from public profile'], fu: p.ab.slice(0, 2).concat(['What would you do in my shoes?']), inferred: true };
 }
 
 /* ---------- misc ---------- */
@@ -284,5 +321,5 @@ const topicName = t => (D.TOPICS.find(x => x.id === t) || {}).name || '';
 function orbMount() { if (window.orbMood || window.__orbLoaded) return; window.__orbLoaded = true; const s = document.createElement('script'); s.src = '/kit/orb.js'; document.body.appendChild(s); }
 window.orbMount = orbMount;
 
-window.T = { memKey, forgotten, TOPIC_WORDS, D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, modal, closeModal, toast, signup, requireUser, talkToReal, shareTwin, addPerspective, answer, fmtAgo, covTag, groupName, topicName, setTheme, BASE, toks, hash, initials };
+window.T = { takeToWork, memKey, forgotten, TOPIC_WORDS, D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, modal, closeModal, toast, signup, requireUser, talkToReal, shareTwin, addPerspective, answer, fmtAgo, covTag, groupName, topicName, setTheme, BASE, toks, hash, initials };
 })();
