@@ -15,6 +15,7 @@
 <main class="with-rail" id="view"></main>
 <script src="/second-brain/data.js"></script>
 <script src="/second-brain/kb-india.js"></script><script src="/second-brain/kb-saas.js"></script><script src="/second-brain/kb-investors.js"></script><script src="/second-brain/kb-global.js"></script>
+<script src="/kit/account.js"></script>
 <script src="/second-brain/app.js"></script>
 <script src="/kit/orb.js"></script>
 <script>
@@ -134,7 +135,7 @@ function draw(m, anim = true) {
   const el = document.createElement('div');
   if (m.r === 'me') { el.className = 'msg me'; el.innerHTML = `<div class="b">${esc(m.t)}</div>`; }
   else if (m.r === 'handoff') { return; }
-  else if (m.r === 'gate') { el.className = 'gate'; el.innerHTML = `<h4>Keep the conversation going</h4><p>You\u2019ve used ${FREE} free questions. Sign up (free for founders) to keep chatting with ${esc(first)}\u2019s brain.</p><button class="btn grad lg">Sign up to continue</button>`; $('button', el).onclick = () => T.signup({ reason: 'Keep chatting with ' + first, then: () => { el.remove(); const L = log(); const i = L.findIndex(x => x.r === 'gate'); if (i > -1) L.splice(i, 1); save(); } }); }
+  else if (m.r === 'gate') { el.className = 'gate'; el.innerHTML = `<h4>Keep the conversation going</h4><p>Sign in with your Repo account (free for founders) to keep chatting with ${esc(first)}\u2019s brain.</p><button class="btn grad lg">Sign in to continue</button>`; $('button', el).onclick = () => T.signup({ reason: 'Keep chatting with ' + first, then: () => { el.remove(); const L = log(); const i = L.findIndex(x => x.r === 'gate'); if (i > -1) L.splice(i, 1); save(); } }); }
   else {
     el.className = 'msg ai'; el.innerHTML = `${av(p, 30)}<div><div class="b">${esc(m.t)}${m.src && m.src.length ? `<div class="srcs">${m.src.map(s => `<span class="tag">${ic('book')}${esc(s)}</span>`).join('')}</div>` : ''}</div>${m.fu ? `<div class="fu">${m.fu.map(x => `<button>${esc(x)}</button>`).join('')}</div>` : ''}</div>`;
     $$('.fu button', el).forEach(b => b.onclick = () => send(b.textContent));
@@ -145,6 +146,8 @@ function draw(m, anim = true) {
 }
 function send(q) {
   const L = log();
+  /* Browse freely, but asking needs the one Repo login (Mayank, Dec 17) */
+  if (!S.user) { T.signup({ reason: 'Sign in to ask ' + p.n.split(' ')[0] + '\u2019s brain', sub: 'Anyone can browse Repo. Asking needs one free Repo account, the same login for Second Brain, Wisdom Circle and Skills.', then: () => send(q) }); return; }
   if (!S.user && S.free >= FREE) { if (!L.some(x => x.r === 'gate')) { const g = { r: 'gate', at: Date.now() }; L.push(g); save(); draw(g); } else window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); return; }
   const me = { r: 'me', t: q, at: Date.now() }; L.push(me); draw(me);
   if (!S.user) S.free++;

@@ -48,6 +48,10 @@ const vf = `<svg class="vf-ic" viewBox="0 0 24 24" aria-label="Verified"><path f
 const KEY = 'repo-twin-v1';
 const S = Object.assign({ user: null, likes: [], chats: {}, free: 0, requests: [], unanswered: [], custom: {}, invites: {}, verified: {}, persona: {}, sources: {}, added: [], tuned: {}, ownerId: 'mayank-nagpal' }, JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+/* One Repo login: the user lives in /kit/account.js (window.Repo), shared by every Repo app. */
+delete S.user;
+Object.defineProperty(S, 'user', { enumerable: false, get: () => window.Repo ? Repo.user() : null, set: v => { if (!window.Repo) return; if (v) Repo.update(v); else Repo.signOut(); } });
+save();
 S.edits = S.edits || {};
 Object.entries(S.edits).forEach(([id, e]) => { if (D.byId[id]) Object.assign(D.byId[id], e); });
 
@@ -86,14 +90,12 @@ async function loadPhotos() {
 
 /* ---------- shell ---------- */
 function header(opts = {}) {
-  const u = S.user;
   return `<header class="top ${opts.line ? 'line' : ''}" id="top">
     <a class="logo" href="${BASE}"><span class="dot"></span>Repo<small>Build \u00b7 Second brains</small></a>
     <div class="mid">${opts.mid || ''}</div>
     <div class="right">
       <button class="icon-btn mode" data-act="theme" aria-label="Switch light or dark">${ic('moon', 'moon')}${ic('sun', 'sun')}</button>
-      ${u ? `<button class="icon-btn" data-act="me" aria-label="Your account">${av({ id: 'me-' + u.name, n: u.name }, 34)}</button>`
-          : `<button class="btn soft sm" data-act="login">Log in</button><button class="btn grad sm" data-act="signup">Sign up</button>`}
+      <span data-repo-shell></span>
     </div></header>`;
 }
 function rail(on) {
@@ -105,7 +107,6 @@ document.addEventListener('click', e => {
   const act = a.dataset.act;
   if (act === 'theme') { toggleTheme(); }
   else if (act === 'signup' || act === 'login') { e.preventDefault(); signup({ mode: act }); }
-  else if (act === 'me') { meMenu(); }
   else if (act === 'perspective') { e.preventDefault(); addPerspective(); }
   else if (act === 'close') { closeModal(); }
 });
@@ -126,50 +127,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 let tt;
 function toast(msg) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); } t.innerHTML = ic('check') + esc(msg); t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
 
-/* ---------- sign-up ---------- */
+/* ---------- sign-in: the shared Repo account ---------- */
 function signup(opt = {}) {
-  const reason = opt.reason || (opt.mode === 'login' ? 'Welcome back' : 'Join Repo');
-  const sub = opt.sub || 'Ask founders\u2019 second brains anything about building a company. Every answer reasons the way they think, with the source.';
-  const m = modal(`<div class="steps"><i class="on"></i><i></i></div><h3>${esc(reason)}</h3><p class="sub">${esc(sub)}</p>
-    <div class="optlist">
-      <button class="opt" data-sso="Google"><span class="ic">${ic('globe')}</span><span><b>Continue with Google</b></span></button>
-      <button class="opt" data-sso="LinkedIn"><span class="ic" style="font:700 13px var(--font)">in</span><span><b>Continue with LinkedIn</b><small>Fastest: fills your role and company</small></span></button>
-    </div>
-    <div class="or">or</div>
-    <div class="field"><input class="input" id="su-email" type="email" placeholder="Work email or phone number" autocomplete="email"></div>
-    <button class="btn dark block lg" id="su-go">Continue</button>
-    <p class="fine">Demo prototype. Nothing is sent anywhere; your details stay in this browser.</p>`);
-  const step2 = name => {
-    m.innerHTML = `<button class="icon-btn x" data-act="close" aria-label="Close">${ic('x')}</button><div class="steps"><i class="on"></i><i class="on"></i></div>
-      <h3>Tell us about you</h3><p class="sub">Two taps. Second brains tailor their answers to your stage.</p>
-      <div class="field"><label>Your name</label><input class="input" id="su-name" value="${esc(name)}"></div>
-      <div class="field"><label>I am a</label><div class="chipset" id="su-role">${['Founder', 'Operator', 'Investor', 'Student', 'Other'].map((r, i) => `<button class="pill ${i ? '' : 'on'}">${r}</button>`).join('')}</div></div>
-      <div class="field"><label>Stage</label><div class="chipset" id="su-stage">${['Idea', 'Pre-seed', 'Seed', 'Series A+', 'Profitable'].map((r, i) => `<button class="pill ${i === 1 ? 'on' : ''}">${r}</button>`).join('')}</div></div>
-      <div class="field"><label>City</label><input class="input" id="su-city" placeholder="Bengaluru"></div>
-      <button class="btn grad block lg" id="su-done">Start exploring</button>`;
-    $$('.chipset', m).forEach(cs => cs.addEventListener('click', e => { const b = e.target.closest('.pill'); if (!b) return; $$('.pill', cs).forEach(x => x.classList.remove('on')); b.classList.add('on'); }));
-    $('#su-done', m).onclick = () => {
-      S.user = { name: $('#su-name', m).value.trim() || 'Founder', role: $('#su-role .on', m).textContent, stage: $('#su-stage .on', m).textContent, city: $('#su-city', m).value.trim() || 'Bengaluru', at: Date.now() };
-      save(); const cb = opt.then; onClose = null; closeModal(true); toast('You\u2019re in, ' + S.user.name.split(' ')[0]); refreshHeader(); cb && cb();
-    };
-  };
-  $$('[data-sso]', m).forEach(b => b.onclick = () => step2(b.dataset.sso === 'LinkedIn' ? 'Aditi Rao' : ''));
-  $('#su-go', m).onclick = () => { const v = $('#su-email', m).value.trim(); step2(v.includes('@') ? v.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : ''); };
+  Repo.signIn({ reason: opt.reason && opt.reason !== 'Join Repo' ? opt.reason : '', sub: opt.sub, then: () => { refreshHeader(); opt.then && opt.then(); } });
 }
 function requireUser(cb, opt) { if (S.user) cb(); else signup({ ...opt, then: cb }); }
 function refreshHeader() { const t = $('#top'); if (!t) return; const mid = $('.mid', t).innerHTML; const line = t.classList.contains('line'); t.outerHTML = header({ mid, line }); window.dispatchEvent(new Event('twin:header')); loadPhotos(); }
-function meMenu() {
-  const u = S.user;
-  modal(`<h3>${esc(u.name)}</h3><p class="sub">${esc(u.role)} \u00b7 ${esc(u.stage)} \u00b7 ${esc(u.city)}</p>
-    <div class="optlist">
-      <a class="opt" href="${BASE}#chats"><span class="ic">${ic('chat')}</span><span><b>My chats</b></span></a>
-      <a class="opt" href="${BASE}#saved"><span class="ic">${ic('heart')}</span><span><b>Saved perspectives</b></span></a>
-      <a class="opt" href="${BASE}studio/"><span class="ic">${ic('user')}</span><span><b>My second brain studio</b><small>Build your own second brain</small></span></a>
-      <a class="opt" href="${BASE}admin/"><span class="ic">${ic('shield')}</span><span><b>Admin portal</b><small>Invite people to claim their second brain</small></span></a>
-      <button class="opt" id="lo"><span class="ic">${ic('logout')}</span><span><b>Log out</b></span></button>
-    </div>`);
-  $('#lo').onclick = () => { S.user = null; save(); closeModal(true); refreshHeader(); toast('Logged out'); };
-}
+window.Repo && Repo.on(() => refreshHeader());
 
 /* ---------- talk to the real person ---------- */
 const WAYS = [
