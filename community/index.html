@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en" data-focus="community">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Community · The Repo</title>
+<meta name="description" content="Repo Community is invite-only: an inner circle and an outer circle of India's outlier founders.">
+<link rel="icon" href="/kit/logo/repo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/kit/site-nav.css">
+<link rel="stylesheet" href="/community/community.css">
+<script>(()=>{const s=localStorage.getItem('repo-theme');document.documentElement.dataset.theme=s&&s!=='system'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+<script src="/kit/account.js"></script>
+<script src="/community/data.js"></script>
+</head>
+<body>
+<header class="rn" data-rn="" data-rn-theme="self"></header>
+<script src="/kit/site-nav.js"></script>
+<main class="cm" id="app"><noscript>Community needs JavaScript.</noscript></main>
+<script>
+(() => {
+const { CIRCLES, esc, initials, ic, toast, save } = RC;
+const S = () => RC.S;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const app = $('#app');
+const qs = new URLSearchParams(location.search);
+const STEPS = ['Invite', 'WhatsApp', 'LinkedIn', 'Government ID', 'House rules', 'Review'];
+const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+const mask = ph => String(ph || '').replace(/^(\+\d{1,3}\s?)?(.*)$/, (m, cc, rest) => (cc || '') + rest.replace(/\d(?=(?:\D*\d){4})/g, '•'));
+
+function inviteFor(c) {
+  if (!c) return null;
+  c = c.trim().toUpperCase();
+  if (S().invites[c]) return S().invites[c];
+  const m = /^RC-(INNER|OUTER)-[A-Z0-9]{4}$/.exec(c);
+  return m ? { code: c, name: '', phone: '', circle: m[1].toLowerCase(), by: 'a Repo member', note: '', at: Date.now(), status: 'sent' } : null;
+}
+function shell(step, h) {
+  app.innerHTML = `${step != null ? `<div class="steps" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div><div class="mono">Step ${step + 1} of ${STEPS.length} · ${STEPS[step]}</div>` : ''}${h}`;
+  scrollTo(0, 0);
+}
+const badge = c => `<span class="circle-badge ${c}"><i></i>${esc(CIRCLES[c].name)}</span>`;
+
+/* ---------- no invite: the door is closed, politely ---------- */
+function gate() {
+  shell(null, `<p class="eb"><i></i>Repo Community</p>
+    <h1>Invite only.</h1>
+    <p class="lead">Two small circles of India's outlier founders, run on WhatsApp. Nobody can apply. Members are invited by Repo, the jury or the inner circle.</p>
+    <div class="card">
+      <div class="list">
+        <div class="li"><span class="ic">${ic('users')}</span><span><b>Inner Circle · ${CIRCLES.inner.cap} people</b><small>${CIRCLES.inner.who}.</small></span></div>
+        <div class="li"><span class="ic">${ic('users')}</span><span><b>Outer Circle · ${CIRCLES.outer.cap} people</b><small>${CIRCLES.outer.who}.</small></span></div>
+        <div class="li"><span class="ic">${ic('shield')}</span><span><b>Real people only</b><small>Every member verifies a WhatsApp number, a real-name LinkedIn and a government ID.</small></span></div>
+      </div>
+    </div>
+    <form class="card" id="code"><h3>Have an invite?</h3><p class="muted small" style="margin:0 0 12px">Open the link from your WhatsApp message, or paste the code.</p>
+      <div class="row"><input class="in" id="c" placeholder="RC-INNER-XXXX" autocomplete="off" autocapitalize="characters" aria-label="Invite code"><button class="btn dark" type="submit">Open</button></div></form>
+    <p class="fine">Demo invites: <a href="?invite=RC-INNER-7Q2K">inner circle</a> · <a href="?invite=RC-OUTER-4M9P">outer circle</a>.</p>`);
+  $('#code').onsubmit = e => { e.preventDefault(); const v = $('#c').value; if (inviteFor(v)) location.search = '?invite=' + encodeURIComponent(v.trim().toUpperCase()); else toast('That code isn\u2019t valid. Check the WhatsApp message.'); };
+}
+
+/* ---------- joining ---------- */
+function join(step) {
+  const me = S().me, inv = inviteFor(me.code), C = CIRCLES[me.circle];
+  me.step = step; save();
+  if (step === 0) {
+    shell(0, `<p class="eb"><i></i>You're invited</p>
+      <h1>${inv.name ? esc(inv.name.split(' ')[0]) + ', join' : 'Join'} the ${esc(C.name)}.</h1>
+      <p class="lead">${esc(inv.by)} invited you${inv.note ? ` (${esc(inv.note)})` : ''}. It takes about three minutes on your phone.</p>
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">${badge(me.circle)}<span class="muted small">${C.cap} people</span></div>
+        <p class="muted small" style="margin:12px 0 0">${esc(C.who)}.</p>
+        <div class="list">${C.perks.map(p => `<div class="li"><span class="ic">${ic('check')}</span><span><b style="font-weight:400">${esc(p)}</b></span></div>`).join('')}</div></div>
+      <div class="card"><h3>To join, you'll verify three things</h3>
+        <div class="list">${[['phone', 'Your WhatsApp number', 'A code on WhatsApp to the number this invite went to'], ['users', 'A real-name LinkedIn', 'Your full name, as on your ID'], ['id', 'A government ID', 'Aadhaar via DigiLocker, PAN or passport. We keep only that it matched.']].map(([i, t, s]) => `<div class="li"><span class="ic">${ic(i)}</span><span><b>${t}</b><small>${s}</small></span></div>`).join('')}</div></div>
+      <div class="acts"><button class="btn dark block" id="nx">Accept invite ${ic('arrow')}</button></div>
+      <p class="fine">Invite code ${esc(me.code)}. Not you? Tell the person who invited you; invites can't be passed on.</p>`);
+    $('#nx').onclick = () => join(1);
+  }
+  if (step === 1) {
+    shell(1, `<h2>Verify your WhatsApp</h2><p class="lead">Repo Community runs on WhatsApp, so this is the number you'll be added with.</p>
+      <div class="card"><div class="fld"><label for="ph">WhatsApp number</label><div class="row"><input class="in" style="width:84px" value="+91" aria-label="Country code"><input class="in" id="ph" inputmode="tel" autocomplete="tel-national" placeholder="98450 12345" value="${esc((me.phone || inv.phone || '').replace(/^\+91\s?/, ''))}"></div></div>
+        <button class="btn wa block" id="send">${ic('wa')}Send code on WhatsApp</button>
+        <div id="ow" hidden><p class="muted small" style="text-align:center;margin:18px 0 0">Enter the 4-digit code. Demo code: <b>2027</b></p><div class="otp">${'<input maxlength="1" inputmode="numeric" aria-label="Code digit">'.repeat(4)}</div></div></div>
+      <div class="acts"><button class="btn" id="bk">${ic('left')}Back</button></div>`);
+    $('#bk').onclick = () => join(0);
+    $('#send').onclick = () => {
+      const v = $('#ph').value.replace(/\D/g, ''); if (v.length < 10) { toast('Enter your 10-digit number'); return; }
+      me.phone = '+91 ' + v.slice(0, 5) + ' ' + v.slice(5, 10); save();
+      $('#ow').hidden = false; $('#send').innerHTML = ic('wa') + 'Resend code'; toast('Code sent on WhatsApp to ' + mask(me.phone));
+      const ins = $$('.otp input'); ins[0].focus();
+      ins.forEach((x, i) => { x.oninput = () => { x.value = x.value.replace(/\D/g, ''); if (x.value && ins[i + 1]) ins[i + 1].focus(); const c = ins.map(y => y.value).join(''); if (c.length === 4) { if (c === '2027') { me.otp = Date.now(); save(); toast('WhatsApp verified'); setTimeout(() => join(2), 400); } else { toast('That code is wrong. Try 2027.'); ins.forEach(y => y.value = ''); ins[0].focus(); } } }; x.onkeydown = e => { if (e.key === 'Backspace' && !x.value && ins[i - 1]) ins[i - 1].focus(); }; });
+    };
+  }
+  if (step === 2) {
+    const U = window.Repo && Repo.user();
+    const done = u => { me.li = (u.about && u.about.linkedin) || 'linkedin.com/in/' + u.name.toLowerCase().replace(/\s+/g, '-'); me.liName = u.name; me.name = me.name || u.name; save(); join(2); };
+    if (!me.liName) {
+      shell(2, `<h2>Connect your LinkedIn</h2><p class="lead">Members use real names. Your LinkedIn has to show your full name, the same as on your ID.</p>
+        <div class="card"><button class="opt" id="li"><span class="ic" style="background:#0a66c2;color:#fff">in</span><span><b>Continue with LinkedIn</b><small>We read your name, headline and photo. Nothing is posted.</small></span></button>
+        ${U ? `<p class="muted small" style="margin:6px 0 0">Signed in as ${esc(U.name)}. We'll still confirm it on LinkedIn.</p>` : ''}</div>
+        <div class="acts"><button class="btn" id="bk">${ic('left')}Back</button></div>`);
+      $('#bk').onclick = () => join(1);
+      $('#li').onclick = () => { if (U) { $('#li').innerHTML = `<span class="ic" style="background:#0a66c2;color:#fff">in</span><span><b>Checking LinkedIn\u2026</b></span>`; setTimeout(() => done(U), 800); } else Repo.signIn({ via: 'LinkedIn', quick: true, then: done }); };
+      return;
+    }
+    const ok = !inv.name || same(me.liName, inv.name);
+    shell(2, `<h2>Is this you?</h2><p class="lead">This is the name other members will see.</p>
+      <div class="card"><div class="who"><span class="av">${esc(initials(me.liName))}</span><span><b style="font-weight:500;font-size:18px">${esc(me.liName)}</b><br><span class="muted small">${esc(me.li)}</span></span></div>
+        <div class="list" style="margin-top:18px">
+          <div class="li"><span class="ic">${ic('users')}</span><span style="flex:1"><b>Full real name on LinkedIn</b><small>${esc(me.liName)}</small></span><span class="chk">${ic('check')}Yes</span></div>
+          <div class="li"><span class="ic">${ic('send')}</span><span style="flex:1"><b>Matches your invite</b><small>${inv.name ? 'Invite was for ' + esc(inv.name) : 'Open invite from ' + esc(inv.by)}</small></span><span class="chk ${ok ? '' : 'wait'}">${ok ? ic('check') + 'Matches' : 'Repo checks by hand'}</span></div>
+        </div></div>
+      <div class="acts"><button class="btn" id="re">Use another account</button><span class="sp"></span><button class="btn dark" id="nx">That's me ${ic('arrow')}</button></div>`);
+    $('#re').onclick = () => { me.liName = ''; me.li = ''; save(); if (window.Repo && Repo.user()) Repo.signOut(); join(2); };
+    $('#nx').onclick = () => join(3);
+  }
+  if (step === 3) {
+    const IDS = [['DigiLocker', 'Aadhaar via DigiLocker', 'Fastest. Opens DigiLocker, shares only your name and the last 4 digits.', '4821'], ['PAN', 'PAN card', 'Photo of the front of your PAN card.', '7F'], ['Passport', 'Passport', 'Photo of the page with your photo.', '93']];
+    shell(3, `<h2>Verify a government ID</h2><p class="lead">Only to confirm you're a real person with this name. We keep the result, not the document.</p>
+      <div class="card">${IDS.map(([k, t, s], i) => `<button class="opt" data-id="${i}"><span class="ic">${ic('id')}</span><span><b>${t}</b><small>${s}</small></span></button>`).join('')}
+        <div id="res"></div></div>
+      <div class="acts"><button class="btn" id="bk">${ic('left')}Back</button><span class="sp"></span><button class="btn dark" id="nx" ${me.idType ? '' : 'disabled'}>Continue ${ic('arrow')}</button></div>
+      <p class="fine">${ic('lock').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"')} Checked by a verification partner (to be confirmed). The ID image is deleted after the check.</p>`);
+    const show = () => { if (!me.idType) return; $('#res').innerHTML = `<div class="list" style="margin-top:8px"><div class="li"><span class="ic">${ic('id')}</span><span style="flex:1"><b>${esc(me.idType)} · ending ${esc(me.idLast)}</b><small>Name on ID: ${esc(me.liName)}</small></span><span class="chk">${ic('check')}Matches LinkedIn</span></div></div>`; $('#nx').disabled = false; };
+    show();
+    $$('[data-id]').forEach(b => b.onclick = () => { const [, t, , last] = IDS[+b.dataset.id]; $$('[data-id]').forEach(x => x.classList.toggle('on', x === b)); $('#res').innerHTML = `<p class="muted small" style="text-align:center;margin:12px 0 0">Checking ${esc(t)}\u2026</p>`; setTimeout(() => { me.idType = t; me.idLast = last; save(); show(); }, 900); });
+    $('#bk').onclick = () => join(2);
+    $('#nx').onclick = () => join(4);
+  }
+  if (step === 4) {
+    const RULES = ['I use my real name, and I won\u2019t share anyone\u2019s number outside the circle.', 'What\u2019s said in the circle stays in the circle (Chatham House).', 'No selling, no pitching, no recruiting without asking first.', 'No recording, screenshots or forwarding of private threads.'];
+    shell(4, `<h2>House rules</h2><p class="lead">Short, and the reason the circle works.</p>
+      <div class="card">${RULES.map((r, i) => `<label class="tick"><input type="checkbox" data-r="${i}">${esc(r)}</label>`).join('')}</div>
+      <div class="acts"><button class="btn" id="bk">${ic('left')}Back</button><span class="sp"></span><button class="btn dark" id="nx" disabled>Send for review ${ic('arrow')}</button></div>`);
+    const chk = () => { $('#nx').disabled = !$$('[data-r]').every(x => x.checked); };
+    $$('[data-r]').forEach(x => x.onchange = chk);
+    $('#bk').onclick = () => join(3);
+    $('#nx').onclick = () => {
+      me.rules = Date.now(); me.status = 'pending'; me.at = Date.now();
+      const q = S().queue.filter(x => x.id !== 'q-me');
+      q.unshift({ id: 'q-me', me: true, name: me.liName, circle: me.circle, code: me.code, phone: me.phone, li: me.li, liName: me.liName, idType: me.idType, idLast: me.idLast, idName: me.liName, at: Date.now(), status: 'pending', flag: inv.name && !same(me.liName, inv.name) ? 'Name differs from the invite' : '' });
+      S().queue = q; if (S().invites[me.code]) S().invites[me.code].status = 'joined'; save(); render();
+    };
+  }
+}
+
+/* ---------- waiting for Repo ---------- */
+function pending() {
+  const me = S().me;
+  shell(5, `<div style="text-align:center"><div class="ring"><span>\u23f3</span></div>
+    <h2>Thanks, ${esc((me.liName || '').split(' ')[0])}. Repo is checking.</h2>
+    <p class="lead">A person on the Repo team looks at every member, usually within 48 hours. You'll get a WhatsApp message with the group link.</p></div>
+    <div class="card"><div class="list">
+      <div class="li"><span class="ic">${ic('phone')}</span><span style="flex:1"><b>WhatsApp</b><small>${esc(mask(me.phone))}</small></span><span class="chk">${ic('check')}Verified</span></div>
+      <div class="li"><span class="ic">${ic('users')}</span><span style="flex:1"><b>LinkedIn</b><small>${esc(me.liName)}</small></span><span class="chk">${ic('check')}Real name</span></div>
+      <div class="li"><span class="ic">${ic('id')}</span><span style="flex:1"><b>Government ID</b><small>${esc(me.idType)} · ending ${esc(me.idLast)}</small></span><span class="chk">${ic('check')}Matched</span></div>
+      <div class="li"><span class="ic">${ic('shield')}</span><span style="flex:1"><b>Repo review</b><small>${badge(me.circle)}</small></span><span class="chk wait">Waiting</span></div>
+    </div></div>
+    <div class="acts"><button class="btn dark block" id="ap">Approve me (demo)</button></div>
+    <p class="fine">Demo only: in the real product a Repo admin approves you from the <a href="/community/admin/">admin queue</a>. <a href="#" id="st">Start over</a></p>`);
+  $('#ap').onclick = () => { approve(); };
+  $('#st').onclick = e => { e.preventDefault(); S().me = null; S().queue = S().queue.filter(x => x.id !== 'q-me'); save(); location.search = '?invite=' + me.code; };
+}
+function approve() {
+  const me = S().me; me.status = 'approved'; me.approved = Date.now();
+  const q = S().queue.find(x => x.id === 'q-me'); if (q) q.status = 'approved';
+  S().members[me.circle]++; save(); toast('Approved. Welcome in.'); render();
+}
+
+/* ---------- member home: the circle, nothing else ---------- */
+const PEOPLE = { inner: [['Meera Iyer', 'Founder, Loomwell · Builder of the Year'], ['Arjun Bhatt', 'Founder, Kiranaflow'], ['Nandini Rao', 'Head Jury'], ['Kabir Mehta', 'Founder, Stackgrid'], ['Tara Sen', 'Founder, Medilane'], ['Rohan Kulkarni', 'Founder, Fieldnote']], outer: [['Ira Khanna', 'Founder, Saltbox'], ['Vikram Shah', 'Founder, Tollpass'], ['Ananya Das', 'Founder, Murmur Labs'], ['Zoya Merchant', 'Founder, Brightpath'], ['Neel Varma', 'Founder, Cartwise'], ['Pooja Rangan', 'Founder, Threadline']] };
+function home() {
+  const me = S().me, C = CIRCLES[me.circle];
+  if (window.Repo && Repo.user() && Repo.tier() !== me.circle) Repo.setTier(me.circle);
+  me.sent = me.sent || [];
+  const left = C.invites - me.sent.length;
+  shell(null, `<p class="eb"><i></i>Repo Community</p>
+    <h1>Welcome, ${esc((me.liName || '').split(' ')[0])}.</h1>
+    <p class="lead" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${badge(me.circle)}<span>${S().members[me.circle]} members · ${C.cap} at most</span></p>
+    <div class="card"><div class="who"><span class="av" style="background:var(--wa)">${ic('wa').replace('<svg', '<svg style="width:26px;height:26px"')}</span><span><h3>The ${esc(C.name)} on WhatsApp</h3><span class="muted small">Where the circle actually talks. Repo adds you with ${esc(mask(me.phone))}.</span></span></div>
+      <div class="acts"><button class="btn wa block" id="wa">${ic('wa')}Open the WhatsApp group</button></div></div>
+    <div class="card"><h3>Coming up</h3>
+      <div class="list">
+        <div class="li"><span class="ic">${ic('cal')}</span><span style="flex:1"><b>${me.circle === 'inner' ? 'Circle dinner, Bengaluru' : 'Shortlist meetup, Bengaluru'}</b><small>12 to 15 people. Off the record.</small></span><span class="tbd">date to come</span></div>
+        <div class="li"><span class="ic">${ic('cal')}</span><span style="flex:1"><b>Repo Summit</b><small>April–May 2027, Bengaluru</small></span><span class="tbd">date to come</span></div>
+      </div></div>
+    <div class="card"><h3>In your circle</h3><p class="muted small" style="margin:0">Real names, verified. Numbers stay private; say hello in the group.</p>
+      <div class="list">${PEOPLE[me.circle].map(([n, r]) => `<div class="li"><span class="av sm">${esc(initials(n))}</span><span><b>${esc(n)}</b><small>${esc(r)}</small></span></div>`).join('')}</div>
+      <p class="fine">Demo names. ${S().members[me.circle] - PEOPLE[me.circle].length} more members.</p></div>
+    <form class="card" id="inv"><h3>Invite someone</h3><p class="muted small" style="margin:0 0 14px">${left > 0 ? `You have ${left} invite${left > 1 ? 's' : ''} for the outer circle. Repo checks every invite before it is sent.` : 'You\u2019ve used your invites. Thank you.'}</p>
+      ${left > 0 ? `<div class="fld"><label for="in-n">Their full name</label><input class="in" id="in-n" autocomplete="off" required></div><div class="fld"><label for="in-p">Their WhatsApp number</label><input class="in" id="in-p" inputmode="tel" required></div><div class="fld"><label for="in-w">Why them, in one line</label><input class="in" id="in-w" required></div><button class="btn dark block" type="submit">${ic('send')}Send to Repo for a check</button>` : ''}
+      ${me.sent.length ? `<div class="list" style="margin-top:12px">${me.sent.map(s => `<div class="li"><span class="av sm">${esc(initials(s.name))}</span><span style="flex:1"><b>${esc(s.name)}</b><small>${esc(s.why)}</small></span><span class="chk wait">With Repo</span></div>`).join('')}</div>` : ''}</form>
+    <p class="fine"><a href="#" id="lv">Leave the community (demo reset)</a></p>`);
+  $('#wa').onclick = () => toast('The WhatsApp group link comes from Repo. To be confirmed.');
+  const f = $('#inv'); if (left > 0) f.onsubmit = e => { e.preventDefault(); const s = { name: $('#in-n').value.trim(), phone: $('#in-p').value.trim(), why: $('#in-w').value.trim(), at: Date.now() }; me.sent.push(s); const c = RC.code('outer'); S().invites[c] = { code: c, name: s.name, phone: s.phone, circle: 'outer', by: me.liName + ' (' + C.name + ')', note: s.why, at: Date.now(), status: 'check' }; save(); toast('Sent to Repo. They\u2019ll check and send it.'); home(); };
+  $('#lv').onclick = e => { e.preventDefault(); const c = me.code; S().me = null; save(); location.search = '?invite=' + c; };
+}
+
+function render() {
+  const me = S().me, code = qs.get('invite');
+  if (me && me.status === 'approved' && (!code || code.toUpperCase() === me.code)) return home();
+  if (me && me.status === 'pending' && (!code || code.toUpperCase() === me.code)) return pending();
+  if (me && me.status === 'declined' && (!code || code.toUpperCase() === me.code)) { shell(null, `<p class="eb"><i></i>Repo Community</p><h1>Not this time.</h1><p class="lead">Repo couldn't confirm your details for this invite. If you think that's a mistake, reply to the WhatsApp message your invite came in.</p><p class="fine"><a href="#" id="st">Start over (demo)</a></p>`); $('#st').onclick = e => { e.preventDefault(); const c = me.code; S().me = null; save(); location.search = '?invite=' + c; }; return; }
+  const inv = inviteFor(code);
+  if (!inv) return gate();
+  if (!me || me.code !== inv.code) { S().me = { code: inv.code, circle: inv.circle, name: inv.name, phone: inv.phone, step: 0, status: 'joining' }; save(); }
+  join(S().me.step || 0);
+}
+window.addEventListener('rc:change', render);
+render();
+})();
+</script>
+</body>
+</html>

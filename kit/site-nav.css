@@ -36,6 +36,8 @@
 .rn-panel a:last-child { border-bottom: 0; color: var(--rn-ink-2); font-size: 16px; }
 .rn-panel a[aria-current="page"] { font-weight: 500; }
 .rn-panel a[aria-current="page"]::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-left: 10px; vertical-align: middle; }
+/* focus flows: the Repo mark + the flow's name, nothing else */
+.rn-focus b { font-weight: 500; font-size: 14px; color: var(--rn-ink-2); padding: 5px 11px; border: 1px solid var(--rn-line); border-radius: 999px; margin-left: 2px; white-space: nowrap; }
 @media (max-width: 1080px) { .rn-extra .rn-wide { display: none; } }
 @media (max-width: 940px) {
   .rn-links, .rn-admin { display: none; }
@@ -45,6 +47,7 @@
   .rn { gap: 8px; height: 60px; }
   .rn-panel { top: 60px; }
   .rn-brand span { display: none; }
+  .rn-focus b { margin-left: 0; }
   .rn-right { gap: 4px; }
   .rn-extra .rn-hide-sm { display: none; }
   .rn-ib { width: 36px; height: 36px; }

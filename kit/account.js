@@ -20,6 +20,11 @@
      Repo.on(fn)                called with the user whenever it changes (also across tabs)
      Repo.setTheme('light' | 'dark' | 'system')
      Repo.APPS                  the ecosystem map used by the launcher
+     Repo.focus()               focus flow id ('jury' | 'owner' | 'community') or ''
+
+   FOCUS FLOWS: <html data-focus="jury|owner|community"> (or ?focus=owner in the URL)
+   strips the Repo platform: no apps launcher, no links to other apps in the account
+   menu, a sign-in sheet without the app chips, and no "Tell us about you" step.
    ===================================================================== */
 (() => {
 if (window.Repo) return;
@@ -27,6 +32,9 @@ const KEY = 'repo-account';
 /* The one demo person used across the prototype. The full profile (company, links, investments) lives in /kit/profile.js. */
 const DEMO = { name: 'Aisha Naidu', email: 'aisha@bhashaos.com' };
 const root = document.documentElement;
+/* focus flows: Jury app, Second Brain owner, Community. They never show the wider platform. */
+try { const f = new URLSearchParams(location.search).get('focus'); if (f) root.dataset.focus = f; } catch {}
+const focus = () => root.dataset.focus || '';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- the ecosystem: one list drives the launcher, account page and home ---------- */
@@ -38,13 +46,15 @@ const APPS = [
   { id: 'skills', name: 'Skills', href: '/skills/', sub: 'Founder skills and connectors', icon: 'skills', group: 'Build' },
   { id: 'awards', name: 'Awards', href: '/awards/', sub: 'Apply with your work', icon: 'trophy', group: 'Belong' },
   { id: 'summit', name: 'Summit', href: '/summit/', sub: 'April–May 2027, Bengaluru', icon: 'users', group: 'Belong' },
-  { id: 'community', name: 'Community', href: null, sub: 'Invite-only, coming soon', icon: 'users', soon: true, group: 'Belong' },
+  { id: 'community', name: 'Community', href: '/community/', sub: 'Invite-only circles', icon: 'users', group: 'Belong' },
   { id: 'work', name: 'Working files', href: '/work/', sub: 'PRDs, deck and docs', icon: 'file' }
 ];
 const ADMIN = [
   { name: 'Second Brain admin', href: '/second-brain/admin/', sub: 'Invites and owners', icon: 'shield' },
   { name: 'Wisdom Circle admin', href: '/wisdom-circle/admin/', sub: 'Create and edit councils', icon: 'gear' },
-  { name: 'Jury app', href: '/jury/', sub: 'Dossiers, voting and audit trail', icon: 'trophy' }
+  { name: 'Jury app', href: '/jury/', sub: 'Dossiers, voting and audit trail', icon: 'trophy' },
+  { name: 'Community admin', href: '/community/admin/', sub: 'Invites and member checks', icon: 'users' },
+  { name: 'User flows', href: '/flows/', sub: 'Every journey, step by step', icon: 'file' }
 ];
 const P = {
   home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -221,7 +231,12 @@ function launcher(btn) {
 }
 function accountMenu(btn) {
   const pref = localStorage.getItem('repo-theme') || 'system';
-  const pop = popover(btn, `<div class="ra-me">${avatar(U, 72, true)}<b>Hi, ${esc(U.name.split(' ')[0])}!</b><span>${esc(TIERS[U.tier || 'public'])} \u00b7 ${esc([U.role, U.stage, U.city].filter(Boolean).join(' \u00b7 '))}</span>${U.email ? `<span>${esc(U.email)}</span>` : ''}<a href="/account/">Manage your Repo account</a></div>
+  const F = focus();
+  const pop = popover(btn, F ? `<div class="ra-me">${avatar(U, 72, true)}<b>Hi, ${esc(U.name.split(' ')[0])}!</b>${U.email ? `<span>${esc(U.email)}</span>` : ''}</div>
+    <div class="ra-hr"></div>
+    <div class="ra-seg" role="group" aria-label="Theme">${[['system', 'sys', 'Auto'], ['light', 'sun', 'Light'], ['dark', 'moon', 'Dark']].map(([k, i, t]) => `<button data-th="${k}" class="${pref === k ? 'on' : ''}" aria-pressed="${pref === k}">${ic(i)}${t}</button>`).join('')}</div>
+    <button class="ra-row" data-ra="out">${ic('out')}<span>Sign out</span></button>
+    <div class="ra-foot">Demo account, saved only in this browser.</div>` : `<div class="ra-me">${avatar(U, 72, true)}<b>Hi, ${esc(U.name.split(' ')[0])}!</b><span>${esc(TIERS[U.tier || 'public'])} \u00b7 ${esc([U.role, U.stage, U.city].filter(Boolean).join(' \u00b7 '))}</span>${U.email ? `<span>${esc(U.email)}</span>` : ''}<a href="/account/">Manage your Repo account</a></div>
     <a class="ra-row" href="/second-brain/#chats">${ic('brain')}<span>My chats<small>Second Brain</small></span></a>
     <a class="ra-row" href="/second-brain/studio/">${ic('user')}<span>My second brain<small>Studio and memory</small></span></a>
     <a class="ra-row" href="/wisdom-circle/">${ic('circle')}<span>My councils<small>Wisdom Circle</small></span></a>
@@ -236,7 +251,7 @@ function accountMenu(btn) {
 
 /* ---------- shells: any [data-repo-shell] on the page ---------- */
 function shellHTML() {
-  return `<button class="ra-ib" data-ra="apps" aria-label="Repo apps" aria-haspopup="dialog" aria-expanded="false" title="Repo apps">${DOTS}</button>` +
+  return (focus() ? '' : `<button class="ra-ib" data-ra="apps" aria-label="Repo apps" aria-haspopup="dialog" aria-expanded="false" title="Repo apps">${DOTS}</button>`) +
     (U ? `<button class="ra-ib" data-ra="me" aria-label="Your Repo account: ${esc(U.name)}" aria-haspopup="dialog" aria-expanded="false" title="${esc(U.name)}">${avatar(U, 32)}</button>`
        : `<button class="ra-in" data-ra="signin">Sign in</button>`);
 }
@@ -266,11 +281,12 @@ function sheet(html) {
 }
 function signIn(opt = {}) {
   if (U) { opt.then && opt.then(U); return; }
-  const chips = APPS.filter(a => a.group).map(a => `<span class="${a.soon ? 'ra-soon' : ''}">${ic(a.icon)}${esc(a.name)}${a.soon ? ' \u00b7 soon' : ''}</span>`).join('');
+  if (focus()) opt = { quick: true, ...opt };
+  const chips = focus() ? '' : APPS.filter(a => a.group).map(a => `<span class="${a.soon ? 'ra-soon' : ''}">${ic(a.icon)}${esc(a.name)}${a.soon ? ' \u00b7 soon' : ''}</span>`).join('');
   const m = sheet(`<div class="ra-mark"><img class="repo-mark" src="/kit/logo/repo.svg" alt="">Repo</div>
-    <h3>${opt.reason ? esc(opt.reason) : 'One account for <span>all of Repo</span>'}</h3>
-    <p class="s">${esc(opt.sub || 'Sign in once. Your chats, councils, skills and saved work follow you across every Repo app.')}</p>
-    <div class="ra-chips">${chips}</div>
+    <h3>${opt.reason ? esc(opt.reason) : focus() ? 'Sign in to <span>continue</span>' : 'One account for <span>all of Repo</span>'}</h3>
+    <p class="s">${esc(opt.sub || (focus() ? 'Use the account your invite was sent to.' : '') || 'Sign in once. Your chats, councils, skills and saved work follow you across every Repo app.')}</p>
+    ${chips ? `<div class="ra-chips">${chips}</div>` : ''}
     <button class="ra-sso" data-sso="LinkedIn"><span class="li">in</span>Continue with LinkedIn</button>
     <button class="ra-sso" data-sso="ChatGPT"><span class="gp" aria-hidden="true"></span>Continue with ChatGPT</button>
     <div class="ra-or">or with email</div>
@@ -350,7 +366,7 @@ function signIn(opt = {}) {
     if (!opt.quick) return step2(name, email, via);
     const u = { name: name || 'Founder', email, role: 'Founder', stage: '', city: '', via, admin: false, tier: 'public', at: Date.now() };
     sheetDone = null; sheetScrim.remove(); sheetScrim = null;
-    write(u); toast('You\u2019re in, ' + u.name.split(' ')[0] + '. One login for all of Repo.');
+    write(u); toast('You\u2019re in, ' + u.name.split(' ')[0] + (focus() ? '.' : '. One login for all of Repo.'));
     opt.then && opt.then(u);
   };
   // the simulated provider consent, like the real LinkedIn and ChatGPT screens
@@ -388,7 +404,7 @@ function requireAdmin(cb) {
 }
 
 window.Repo = {
-  APPS, ADMIN, KEY,
+  APPS, ADMIN, KEY, focus,
   user: () => U,
   signIn, signOut, requireAdmin,
   require: (cb, opt = {}) => U ? cb(U) : signIn({ ...opt, then: cb }),

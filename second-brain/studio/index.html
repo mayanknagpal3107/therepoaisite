@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-focus="owner">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,7 +18,7 @@
 <script src="/second-brain/data.js"></script>
 <script src="/second-brain/kb-india.js"></script><script src="/second-brain/kb-saas.js"></script><script src="/second-brain/kb-investors.js"></script><script src="/second-brain/kb-global.js"></script><script src="/second-brain/kb-community.js"></script>
 <script src="/kit/account.js"></script>
-<script>Repo.require(() => {}, { reason: "Sign in to your studio", sub: "Your second brain studio uses your one Repo account.", cancel: () => { location.href = "/second-brain/"; } })</script>
+<script>Repo.require(() => {}, { reason: "Sign in to your studio", sub: "Your second brain studio uses your one Repo account.", cancel: () => { document.getElementById("app").innerHTML = '<div style="padding:96px 20px;text-align:center"><p style="margin:0 0 16px">Your studio opens once you sign in with the account your invite was sent to.</p><button class="btn dark lg" onclick="Repo.signIn({then:()=>location.reload()})">Sign in</button></div>'; } })</script>
 <script src="/second-brain/app.js"></script>
 <script src="/kit/orb.js"></script>
 <script>
@@ -243,7 +243,7 @@ function studio(view) {
   $('#app').innerHTML = `<div class="studio"><aside class="side">
     <div class="me">${av(p, 38)}<div><b>${esc(p.n)}</b><small>${S.live && S.live[id] ? 'Live' : 'Private'} \u00b7 ${esc(persona.visibility || 'public')}</small></div></div>
     ${VIEWS.map(([k, i, t]) => `<a href="#${k}" class="${k === view ? 'on' : ''}">${ic(i)}${t}${k === 'requests' && nReq ? `<span class="n">${nReq}</span>` : ''}${k === 'questions' && nQ ? `<span class="n">${nQ}</span>` : ''}</a>`).join('')}
-    <div class="lab">Your second brain</div><a href="${BASE}profile/?u=${id}">${ic('eye')}View public profile</a><a href="${BASE}profile/?u=${id}&tab=chat">${ic('chat')}Test chat</a>
+    <div class="lab">Your second brain</div><a href="${BASE}profile/?u=${id}&focus=owner">${ic('eye')}View public profile</a><a href="${BASE}profile/?u=${id}&tab=chat&focus=owner">${ic('chat')}Test chat</a>
     <div class="live"><b><span class="k-live"></span>Learning</b><span class="muted">${S.custom[id].length} answers from you, ${Object.values(S.sources[id]).filter(Boolean).length} sources</span></div>
   </aside><section class="main" id="main"></section></div>`;
   ({ home: vHome, tune: vTune, personality: vPersona, knowledge: vKnow, memory: vMem, questions: vQ, conversations: vConv, profile: vProf, settings: vSet }[view] || vHome)($('#main'));
@@ -419,7 +419,7 @@ function vConv(m) {
   draw();
 }
 function vProf(m) {
-  m.innerHTML = `<div class="ph"><div><h1>Profile</h1><p>What founders see before they chat.</p></div><div class="acts"><a class="btn ghost sm" href="${BASE}profile/?u=${id}">${ic('eye')}View public</a></div></div>
+  m.innerHTML = `<div class="ph"><div><h1>Profile</h1><p>What founders see before they chat.</p></div><div class="acts"><a class="btn ghost sm" href="${BASE}profile/?u=${id}&focus=owner">${ic('eye')}View public</a></div></div>
   <div class="g2"><div class="panel">
     <div class="field"><label>Name</label><input class="input" data-f="n" value="${esc(p.n)}"></div>
     <div class="field"><label>What you do now</label><input class="input" data-f="role" value="${esc(p.role)}"></div>

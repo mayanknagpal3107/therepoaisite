@@ -243,7 +243,7 @@ function renderRoles() {
         <div class="body"><small>I am a</small><h2>${t}</h2><p>${YEAR}</p>
         <div class="go">Sign in <i>${ic('arrow')}</i></div></div></a>`).join('')}
     </div>
-    <div><span class="inbox"><span class="dot"></span>${packets().length} applications in the jury inbox${inb ? ` · ${inb} from the live Awards form` : ' · apply at <a href="/awards/apply/">/awards/apply/</a> to add yours'}</span></div>
+    <div><span class="inbox"><span class="dot"></span>${packets().length} applications in the jury inbox${inb ? ` · ${inb} from the live Awards form` : ''}</span></div>
     <p class="foot">Secured · Auditable · Enterprise-grade</p>
     <p class="adm"><a href="#/login/admin" class="lnk" style="color:var(--mute)">Administrator sign-in</a></p>
   </main>`;

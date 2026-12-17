@@ -30,9 +30,11 @@ const first = p.n.split(' ')[0];
 let tab = qs.get('tab') === 'chat' ? 'chat' : 'profile';
 document.title = p.n + ' \u00b7 Repo Second Brain';
 const FREE = 3;
+/* owner preview (?focus=owner from the studio): no library, no other people, links keep the focus */
+const OWNER = document.documentElement.dataset.focus === 'owner', FQ = OWNER ? '&focus=owner' : '';
 
 function shell() {
-  $('#hdr').innerHTML = header({ mid: `<nav class="tabs-top"><a href="?u=${p.id}" class="${tab === 'profile' ? 'on' : ''}" data-tab="profile">${ic('user')}Profile</a><a href="?u=${p.id}&tab=chat" class="${tab === 'chat' ? 'on' : ''}" data-tab="chat">${ic('chat')}Chat</a></nav>` });
+  $('#hdr').innerHTML = header({ mid: `<nav class="tabs-top"><a href="?u=${p.id}${FQ}" class="${tab === 'profile' ? 'on' : ''}" data-tab="profile">${ic('user')}Profile</a><a href="?u=${p.id}&tab=chat${FQ}" class="${tab === 'chat' ? 'on' : ''}" data-tab="chat">${ic('chat')}Chat</a></nav>` });
   $('#rail').innerHTML = rail('');
   $$('[data-tab]').forEach(a => a.onclick = e => { e.preventDefault(); tab = a.dataset.tab; history.replaceState(null, '', a.getAttribute('href')); render(); });
 }
@@ -83,8 +85,8 @@ function profile() {
   <div class="sec-h"><h2>How this second brain was built</h2></div>
   <div class="g2e">${[['X', p.st[1] + ' posts', 'globe'], ['LinkedIn', p.st[2] + ' followers', 'users'], ['Podcasts', p.st[3] + ' episodes', 'mic'], ['YouTube', p.st[4], 'play'], ['Own writing', p.st[0], 'book'], ['Hacker News and Reddit', (p.community || []).filter(c => c.site !== 'news').length ? 'Threads by and about them' : 'Checked, nothing notable yet', 'chat'], ['News coverage', (p.community || []).some(c => c.site === 'news') ? 'Interviews and features' : 'Interviews', 'file'], ['Repo Summit sessions', 'Coming mid-2027', 'trophy']].map(([k, v, i]) => `<div class="src"><span class="ic">${ic(i)}</span><span class="t">${k}<small>${esc(v)}</small></span></div>`).join('')}</div>
 
-  <div class="sec-h"><h2>Also in the library</h2></div>
-  <div class="carousel five" id="sim">${similar().map(x => `<div class="tw">${av(x, 64)}<h4>${esc(x.n)}</h4><p>${esc(x.role)}</p><a class="btn soft block sm" href="?u=${x.id}">View</a></div>`).join('')}</div>
+${OWNER ? '' : `  <div class="sec-h"><h2>Also in the library</h2></div>
+  <div class="carousel five" id="sim">${similar().map(x => `<div class="tw">${av(x, 64)}<h4>${esc(x.n)}</h4><p>${esc(x.role)}</p><a class="btn soft block sm" href="?u=${x.id}">View</a></div>`).join('')}</div>`}
 
   <div class="ask-bar"><form class="box" id="askf">${ic('clip')}<input name="q" placeholder="Ask ${esc(first)} anything" aria-label="Ask"><button type="button" class="icon-btn" aria-label="Voice">${ic('mic')}</button></form>
   <p class="terms">Demo second brain built from public sources. Not affiliated with or endorsed by ${esc(p.n)}.</p></div>

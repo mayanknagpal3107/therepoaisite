@@ -93,6 +93,8 @@ function header(opts = {}) {
   return window.RepoNav.html({ id: 'top', cls: opts.line ? 'rn-sc' : '', current: /\/admin\//.test(location.pathname) ? 'admin' : 'platform', modeAttrs: 'data-act="theme"', extra: `<div class="mid">${opts.mid || ''}</div>` });
 }
 function rail(on) {
+  // Second Brain owner flow (focus): one way back to the studio, nothing else from the platform
+  if (document.documentElement.dataset.focus === 'owner') { const u = new URLSearchParams(location.search).get('u'); return `<nav class="rail" aria-label="Main"><a href="${BASE}studio/${u ? '?u=' + u : ''}" class="on" aria-label="Back to your studio">${ic('user')}<span class="tip">Back to your studio</span></a></nav>`; }
   const items = [['discover', 'compass', 'Discover', BASE], ['people', 'users', 'People', BASE + '#people'], ['chats', 'chat', 'Chats', BASE + '#chats'], ['likes', 'heart', 'Saved', BASE + '#saved'], ['studio', 'user', 'My second brain', BASE + 'studio/'], ['council', 'spark', 'Wisdom Circle', '/wisdom-circle/']];
   return `<nav class="rail" aria-label="Main">${items.map(([k, i, t, h]) => `<a href="${h}" class="${on === k ? 'on' : ''}" aria-label="${t}">${ic(i)}<span class="tip">${t}</span></a>`).join('')}<a href="#" class="compose" data-act="perspective" aria-label="Add your perspective">${ic('edit')}<span class="tip">Add your perspective</span></a></nav>`;
 }
