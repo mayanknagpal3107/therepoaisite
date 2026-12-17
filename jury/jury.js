@@ -18,6 +18,8 @@ const YEAR = 'The Repo Awards 2027';
 
 /* ---------- icons ---------- */
 const IP = {
+  link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
   award: '<circle cx="12" cy="9" r="5"/><path d="m8.5 13.2-1.5 7.8 5-3 5 3-1.5-7.8"/>',
   doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
   trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 21h8M9 17h6v4H9z"/>',
@@ -73,7 +75,11 @@ function criteriaFor(a) {
 const USERS0 = window.JURY_USERS || [];
 const inbox = () => { try { return JSON.parse(localStorage.getItem(INBOX)) || []; } catch { return []; } };
 let S = load();
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2) return s; } catch {} return seed(); }
+function load() { let s; try { s = JSON.parse(localStorage.getItem(KEY)); } catch {} if (!s || s.v !== 2) s = seed(); if (!s.nominators) { s.nominators = NOMINATORS0(); localStorage.setItem(KEY, JSON.stringify(s)); } return s; }
+function NOMINATORS0() { return [
+  { id: 'nm-ravi', name: 'Ravi Menon', org: 'Founder, Tessel Labs (fictional)', email: 'ravi@example.in', awards: [], limit: 5, active: true, createdAt: '2026-12-10T06:30:00.000Z', invitedBy: 'u-priya', note: 'Repo Circle founder' },
+  { id: 'nm-shalini', name: 'Shalini Gupta', org: 'Partner, Monsoon Capital (fictional)', email: 'shalini@example.in', awards: ['first-angel-cheque', 'ten-people-or-fewer', 'the-unpopular-decision'], limit: 3, active: true, createdAt: '2026-12-12T08:00:00.000Z', invitedBy: 'u-priya', note: 'Angels and Outliers only' }
+]; }
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
 let ME = (() => { try { return JSON.parse(localStorage.getItem(SKEY)); } catch { return null; } })();
 const user = id => S.users.find(u => u.id === id) || { id, name: id, role: 'jury' };
@@ -179,6 +185,11 @@ function nominees() {
     const o = S.nom[c.id] || {};
     out.push({ ...c, packet: c.fromPacket || null, title: c.title || (p ? roleOnly(p.applicant.title, p.company.name) : ''), company: c.company || (p ? p.company.name : ''), city: c.city || (p ? p.applicant.city : ''), born: p ? p.applicant.born : c.born, bio: c.bio || (p ? p.company.oneLiner : (c.dossier && c.dossier.about ? c.dossier.about[0] : '')), status: o.status || c.status, verified: o.verified != null ? o.verified : c.verified });
   });
+  (window.RepoNominators ? RepoNominators.inbox() : []).forEach(x => {
+    const o = S.nom[x.id] || {};
+    out.push({ ...x, source: 'nominator', packet: null, bio: x.why || '', status: o.status || 'pending', verified: !!o.verified,
+      dossier: { about: [`${x.title}${x.company ? ', ' + x.company : ''}.`, x.city ? `Based in ${x.city}.` : '', x.link ? `Profile: ${x.link}` : 'No profile link given.'].filter(Boolean), rationale: [x.why, x.evidence ? 'Evidence: ' + x.evidence : ''].filter(Boolean), activity: [] } });
+  });
   return out.filter(n => n.status !== 'removed' && award(n.award));
 }
 const roleOnly = (title, co) => String(title || '').replace(new RegExp(',?\\s*' + String(co || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), '') || title;
@@ -207,9 +218,9 @@ addEventListener('hashchange', () => { closeModal(); render(); scrollTo({ top: 0
 addEventListener('storage', e => { if (e.key === INBOX || e.key === KEY) { if (e.key === KEY) S = load(); render(); } });
 
 const NAV = {
-  jury: [['awards', 'Award Categories', 'award'], ['nominees', 'Nominees', 'doc'], ['ranking', 'Jury Ranking', 'trophy'], ['results', 'Results', 'chart']],
-  head_jury: [['awards', 'Awards', 'award'], ['nominees', 'Nominees', 'users'], ['comments', 'Jury Comments', 'chat'], ['progress', 'Voting Progress', 'chart'], ['vote', 'Your Vote', 'vote'], ['results', 'Results', 'medal']],
-  admin: [['awards', 'Awards', 'award'], ['nominees', 'View Nominees', 'users'], ['vote-control', 'Vote Control', 'gear'], ['comments', 'Jury Comments', 'chat'], ['vote-status', 'Jury Vote Status', 'chart'], ['publish', 'Publish Awards', 'trophy'], ['audit', 'Audit Trail', 'audit'], ['users', 'Manage Users', 'useradd']]
+  jury: [['awards', 'Award Categories', 'award'], ['nominees', 'Nominees', 'doc'], ['nominate', 'Nominate', 'plus'], ['ranking', 'Jury Ranking', 'trophy'], ['results', 'Results', 'chart']],
+  head_jury: [['awards', 'Awards', 'award'], ['nominees', 'Nominees', 'users'], ['nominate', 'Nominate', 'plus'], ['comments', 'Jury Comments', 'chat'], ['progress', 'Voting Progress', 'chart'], ['vote', 'Your Vote', 'vote'], ['results', 'Results', 'medal']],
+  admin: [['awards', 'Awards', 'award'], ['nominees', 'View Nominees', 'users'], ['vote-control', 'Vote Control', 'gear'], ['comments', 'Jury Comments', 'chat'], ['vote-status', 'Jury Vote Status', 'chart'], ['publish', 'Publish Awards', 'trophy'], ['nominators', 'Nominators', 'link'], ['audit', 'Audit Trail', 'audit'], ['users', 'Manage Users', 'useradd']]
 };
 const PORTAL = { jury: 'Jury Portal', head_jury: 'Head Jury Portal', admin: 'Administration Console' };
 
@@ -301,7 +312,7 @@ function renderLogin(role, q) {
 /* =====================================================================
    SHELL
    ===================================================================== */
-const CRUMB = { awards: 'Awards', nominees: 'Nominees', ranking: 'Jury Ranking', results: 'Results', comments: 'Jury Comments', progress: 'Voting Progress', vote: 'Your Vote', 'vote-control': 'Vote Control', 'vote-status': 'Jury Vote Status', publish: 'Publish Awards', audit: 'Audit Trail', users: 'Manage Users' };
+const CRUMB = { nominate: 'Nominate', nominators: 'Nominators', awards: 'Awards', nominees: 'Nominees', ranking: 'Jury Ranking', results: 'Results', comments: 'Jury Comments', progress: 'Voting Progress', vote: 'Your Vote', 'vote-control': 'Vote Control', 'vote-status': 'Jury Vote Status', publish: 'Publish Awards', audit: 'Audit Trail', users: 'Manage Users' };
 function shell(role, page, body) {
   const pend = nominees().filter(n => n.status === 'pending').length;
   const flags = S.comments.filter(c => c.kind === 'flag' && !c.resolved).length;
@@ -379,7 +390,7 @@ PAGES['*/nominees'] = q => {
 };
 function nomCard(n, role) {
   const flags = S.comments.filter(c => c.nominee === n.id && c.kind === 'flag' && !c.resolved).length;
-  const src = { applied: ['Applied', 'blue'], 'applied-demo': ['Applied', 'blue'], suggested: ['Suggested by jury', ''], added: ['Added by admin', ''], ai: ['Found by AI search', ''], shortlist: ['From category shortlist', ''] }[n.source] || ['', ''];
+  const src = { applied: ['Applied', 'blue'], 'applied-demo': ['Applied', 'blue'], suggested: ['Nominated by ' + user(n.addedBy).name, ''], nominator: ['Nominated by ' + ((n.nominatedBy || {}).name || 'a nominator'), 'blue'], added: ['Added by admin', ''], ai: ['Found by AI search', ''], shortlist: ['From category shortlist', ''] }[n.source] || ['', ''];
   let ops = '';
   if (role === 'head_jury') ops = n.status === 'pending' ? `<div class="ops"><button class="b sm blue" data-act="approve-pending" data-id="${n.id}">${ic('check')}Approve</button><button class="b sm danger" data-act="reject" data-id="${n.id}">Reject</button></div>` : `<div class="ops"><button class="b sm" data-act="remove" data-id="${n.id}">${ic('trash')}Remove</button></div>`;
   if (role === 'admin') ops = `<div class="ops">${n.status === 'pending' ? `<button class="b sm blue" data-act="approve-pending" data-id="${n.id}">${ic('check')}Approve</button>` : `<button class="b sm${n.verified ? ' gold' : ''}" data-act="verify" data-id="${n.id}">${ic('shield')}${n.verified ? 'Approved' : 'Approve'}</button>`}<button class="b sm ic" data-act="flag" data-id="${n.id}" aria-label="Flag">${ic('flag')}</button><button class="b sm ic danger" data-act="remove" data-id="${n.id}" aria-label="Delete">${ic('trash')}</button></div>`;
@@ -411,6 +422,8 @@ function rankingPage(q, title, sub) {
   const flow = `<div class="flow"><span class="${step >= 1 ? 'on' : ''}"><i>1</i>Tap your 1st choice</span><s>→</s><span class="${step >= 2 ? 'on' : ''}"><i>2</i>Tap your 2nd choice</span><s>→</s><span class="c">Confirm</span></div>`;
   return head(title, sub) + awardPicker(slug, base) + top + flow +
     `<div class="grid">${list.map(n => {
+      const rec = S.custom[n.id] && S.custom[n.id].coi && S.custom[n.id].addedBy === ME.id;
+      if (rec) return `<article class="nc rc off">${avatar(n.name)}<h3>${esc(n.name)}</h3><div class="ttl">${esc(n.company || '')}</div><div class="sel">Recused: you declared a connection</div></article>`;
       const c = P.first === n.id ? 1 : P.second === n.id ? 2 : 0, off = !c && step === 3;
       return `<article class="nc rc${c ? ' c' + c : ''}${off ? ' off' : ''}" data-rank="${n.id}" data-award="${slug}" tabindex="0">
         ${c ? `<span class="badge">${c} ${c === 1 ? '1st' : '2nd'} Choice</span>` : ''}
@@ -519,9 +532,10 @@ PAGES['admin/publish'] = () => {
 let AU = { q: '', role: '', action: '' };
 function auditRows() {
   const apps = packets().filter(p => p.live).map(p => ({ at: p.submittedAt, by: 'applicant:' + p.applicant.name, role: 'applicant', action: 'submit application', details: { ref: p.id, awards: (p.categories || []).map(c => c.slug), answered_with: p.answeredWith } }));
-  return S.audit.concat(apps).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const nm = (window.RepoNominators ? RepoNominators.inbox() : []).map(x => ({ at: x.at, by: 'nominator:' + x.nominatedBy.name, role: 'nominator', action: 'submit nomination', details: { name: x.name, award_id: x.award, link_id: x.nominatedBy.id, organisation: x.nominatedBy.org } }));
+  return S.audit.concat(apps, nm).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
-const whoName = by => String(by).startsWith('applicant:') ? by.slice(10) : by === 'system' ? 'System' : user(by).name;
+const whoName = by => String(by).startsWith('applicant:') ? by.slice(10) : String(by).startsWith('nominator:') ? by.slice(10) : by === 'system' ? 'System' : user(by).name;
 function auditTable(rows) {
   return `<div class="tw"><table class="tbl"><thead><tr><th>User</th><th>Role</th><th>Action</th><th>Details</th><th>When</th></tr></thead><tbody>${rows.map(e => { const n = whoName(e.by); return `<tr><td><span class="who"><span class="av" style="background:${hue(n)}">${esc(initials(n))}</span>${esc(n)}</span></td><td><span class="rl ${e.role}">${esc(e.role)}</span></td><td><span class="ax">${esc(e.action)}</span></td><td class="js">${esc(JSON.stringify(e.details || {}))}</td><td><span class="ts">${ic('clock')}${fmt(e.at)}</span></td></tr>`; }).join('')}</tbody></table></div>`;
 }
@@ -531,10 +545,65 @@ PAGES['admin/audit'] = () => {
   const acts = [...new Set(all.map(e => e.action))].sort();
   return head('Audit Trail', 'Every action on the platform: who did it, what changed and when. Entries cannot be edited or deleted.', `<button class="b" data-act="export-audit">${ic('down')}Export CSV</button>`) +
     `<div class="filters"><input class="in" type="search" placeholder="Search user, action or detail" value="${esc(AU.q)}" data-au="q" aria-label="Search audit trail">
-      <select class="sel" data-au="role" aria-label="Role"><option value="">All roles</option>${['admin', 'head_jury', 'jury', 'applicant'].map(r => `<option${AU.role === r ? ' selected' : ''}>${r}</option>`).join('')}</select>
+      <select class="sel" data-au="role" aria-label="Role"><option value="">All roles</option>${['admin', 'head_jury', 'jury', 'nominator', 'applicant'].map(r => `<option${AU.role === r ? ' selected' : ''}>${r}</option>`).join('')}</select>
       <select class="sel" data-au="action" aria-label="Action"><option value="">All actions</option>${acts.map(a => `<option${AU.action === a ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
     <p style="color:var(--mute);font-size:13px;margin:0 0 10px">${rows.length} of ${all.length} entries</p>` + auditTable(rows);
 };
+
+/* ---------- nominate anyone (jury + head jury) ---------- */
+PAGES['*/nominate'] = q => {
+  if (ME.role === 'admin') return go('admin/nominators');
+  const mine = nominees().filter(n => n.source === 'suggested' && n.addedBy === ME.id).concat(Object.values(S.custom).filter(c => c.addedBy === ME.id && (S.nom[c.id] || {}).status === 'removed').map(c => ({ ...c, status: 'removed' })));
+  const slug = q.award && award(q.award) ? q.award : '';
+  return head('Nominate', 'Nominate anyone you think should be in front of the jury, for any award, at any time') +
+    `<div class="nomwrap"><form class="box nomf" id="nomf">
+      <label class="fld"><span>Award</span><select class="sel" name="award" required><option value="">Choose an award</option>${FAMS.map(f => `<optgroup label="${esc(f.name)}">${awards().filter(a => a.family === f.id).map(a => `<option value="${a.slug}"${a.slug === slug ? ' selected' : ''}>${esc(a.name)}${ctl(a.slug).nominations ? '' : ' · nominations closed'}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <div class="two"><label class="fld"><span>Full name</span><input class="in" name="name" required></label><label class="fld"><span>Role</span><input class="in" name="title" required placeholder="Co-founder & CEO"></label></div>
+      <div class="two"><label class="fld"><span>Company or organisation</span><input class="in" name="org"></label><label class="fld"><span>City (optional)</span><input class="in" name="city"></label></div>
+      <label class="fld"><span>LinkedIn, website or email (optional)</span><input class="in" name="link" placeholder="linkedin.com/in/…"></label>
+      <label class="fld"><span>Why them?</span><textarea class="ta" name="why" required rows="4" placeholder="What did they do this year, and why does it fit this award?"></textarea></label>
+      <label class="fld" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="coi" style="margin-top:3px"><span style="text-transform:none;letter-spacing:0;font:inherit;font-size:14px;color:var(--ink2)">I have a personal or financial connection to this person. (You can still nominate; you will be recused from voting on them.)</span></label>
+      <p class="demo" style="margin:0 0 14px">${ME.role === 'head_jury' ? 'Your nominations go straight onto the list.' : 'The Head Jury approves every nomination before voting opens. If nominations for the award are closed, the Head Jury can still accept it.'} We build a profile from public data and invite the person to apply, so the jury gets their own answers too.</p>
+      <button class="b blue">${ic('plus')}Nominate</button></form>
+      <div><p class="grp" style="margin-top:0">Your nominations (${mine.length})</p>${mine.length ? mine.map(n => `<div class="cm"><div class="hd"><span class="who"><span class="av" style="background:${hue(n.name)}">${esc(initials(n.name))}</span>${esc(n.name)}</span><span class="tag ${n.status === 'active' ? 'ok' : n.status === 'removed' ? 'bad' : 'warn'}" style="margin-left:auto">${n.status === 'active' ? 'On the list' : n.status === 'removed' ? 'Not accepted' : 'Waiting for Head Jury'}</span></div><p style="color:var(--mute);font-size:14px">${esc(n.title || '')}${n.company ? ' · ' + esc(n.company) : ''} · ${esc((award(n.award) || {}).name || n.award)}</p>${n.status !== 'removed' ? `<button class="lnk" data-open="${n.id}">Open dossier</button>` : ''}</div>`).join('') : `<div class="empty" style="padding:30px 16px">${ic('users')}<p>Nobody yet. Anyone you nominate shows up here with where it stands.</p></div>`}</div></div>`;
+};
+AFTER['*/nominate'] = () => {
+  const f = $('#nomf'); if (!f) return;
+  f.onsubmit = e => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(f)); const a = award(d.award);
+    const id = 'sg-' + Date.now().toString(36), headj = ME.role === 'head_jury';
+    S.custom[id] = { id, award: d.award, name: d.name.trim(), title: d.title.trim(), company: d.org.trim(), city: d.city.trim(), source: 'suggested', status: headj ? 'active' : 'pending', verified: false, addedBy: ME.id, at: now(), coi: !!d.coi,
+      dossier: { about: [`${d.title.trim()}${d.org ? ', ' + d.org.trim() : ''}.`, d.city ? `Based in ${d.city.trim()}.` : '', d.link ? `Profile: ${d.link.trim()}` : 'Public profile matched by name; confirm it is the right person.', 'Profile built from public data: check before relying on it.'].filter(Boolean), rationale: [d.why.trim()], activity: [] } };
+    log('nominate', { name: d.name.trim(), award_id: d.award, nominated_by: ME.name, conflict_declared: !!d.coi, nominations_open: ctl(d.award).nominations });
+    toast(headj ? `${d.name} added to ${a.name}` : `${d.name} nominated for ${a.name}. The Head Jury will review it.`); render();
+  };
+};
+
+/* ---------- nominator links (admin) ---------- */
+PAGES['admin/nominators'] = () => {
+  const inb = window.RepoNominators ? RepoNominators.inbox() : [];
+  return head('Nominators', 'Industry leaders who are not on the jury, each with a private link to nominate people', `<button class="b blue" data-act="new-nominator">${ic('plus')}New nominator link</button>`) +
+    `<div class="kpis"><div class="kpi"><b>${S.nominators.filter(n => n.active).length}</b><small>Active links</small></div><div class="kpi"><b>${inb.length}</b><small>Nominations received</small></div><div class="kpi"><b>${inb.filter(x => (S.nom[x.id] || {}).status === 'active').length}</b><small>Accepted by Head Jury</small></div></div>
+    <div class="tw"><table class="tbl"><thead><tr><th>Nominator</th><th>Awards</th><th>Used</th><th>Created</th><th>Status</th><th></th></tr></thead><tbody>${S.nominators.map(n => { const used = inb.filter(x => x.nominatedBy.id === n.id).length; return `<tr><td><span class="who"><span class="av" style="background:${hue(n.name)}">${esc(initials(n.name))}</span><span>${esc(n.name)}<br><small style="color:var(--mute);font-weight:400">${esc(n.org || '')}</small></span></span></td><td style="font-size:13px;color:var(--mute);max-width:240px">${n.awards.length ? n.awards.map(sl => esc((award(sl) || { name: sl }).name)).join(', ') : 'Any award'}</td><td>${used}${n.limit ? ' of ' + n.limit : ''}</td><td style="font-size:13px;color:var(--mute)">${fmtD(n.createdAt)}</td><td>${n.active ? '<span class="tag ok">Active</span>' : '<span class="tag bad">Revoked</span>'}</td><td style="text-align:right;white-space:nowrap">${n.active ? `<button class="b sm" data-act="copy-link" data-id="${n.id}">${ic('copy')}Copy link</button> <a class="b sm" href="${esc(RepoNominators.url(n))}" target="_blank" rel="noopener">Open</a> ` : ''}<button class="b sm${n.active ? ' danger' : ''}" data-act="toggle-nominator" data-id="${n.id}">${n.active ? 'Revoke' : 'Restore'}</button></td></tr>`; }).join('')}</tbody></table></div>
+    <p class="grp">Nominations from these links (${inb.length})</p>${inb.length ? `<div class="grid">${inb.slice().reverse().map(x => { const n = nomById(x.id); return n ? nomCard(n, 'admin') : ''; }).join('')}</div>` : `<div class="empty" style="padding:30px 16px"><p>Nothing yet. Each nomination waits for the Head Jury before voting.</p></div>`}
+    <p class="demo">Each link is private to one person: it shows only the nominate form, with no Repo platform around it, and you can revoke it at any time. Prototype: nominations made on another device are not shared yet, because everything is saved in the browser.</p>`;
+};
+function nominatorModal() {
+  const w = modal(mh('New nominator link', 'For an industry leader who is not on the jury') + `<form id="nmf"><div class="mb">
+    <label class="fld"><span>Full name</span><input class="in" name="name" required></label>
+    <label class="fld"><span>Role and organisation</span><input class="in" name="org" placeholder="Founder, Acme"></label>
+    <label class="fld"><span>Email (optional)</span><input class="in" name="email" type="email"></label>
+    <label class="fld"><span>Awards they can nominate for</span><select class="sel" name="awards" multiple size="6">${awards().map(a => `<option value="${a.slug}">${esc(a.name)}</option>`).join('')}</select><small style="color:var(--mute)">Leave empty for any award. Ctrl/Cmd-click to pick several.</small></label>
+    <label class="fld"><span>Most nominations</span><select class="sel" name="limit"><option value="3">3</option><option value="5" selected>5</option><option value="10">10</option><option value="0">No limit</option></select></label></div>
+    <div class="mf"><button class="b blue grow">${ic('link')}Create link</button><button type="button" class="b" data-act="close">Cancel</button></div></form>`);
+  $('#nmf', w).onsubmit = e => {
+    e.preventDefault(); const f = e.target; const n = { id: 'nm-' + Date.now().toString(36), name: f.elements.name.value.trim(), org: f.org.value.trim(), email: f.email.value.trim(), awards: [...f.awards.selectedOptions].map(o => o.value), limit: +f.limit.value, active: true, createdAt: now(), invitedBy: ME.id };
+    S.nominators.push(n); log('create nominator link', { name: n.name, organisation: n.org, awards: n.awards.length ? n.awards : 'any', limit: n.limit || 'none' });
+    const url = RepoNominators.url(n);
+    $('.md', w).innerHTML = mh('Link ready', esc(n.name)) + `<div class="mb"><p style="margin-top:0">Send this private link to ${esc(n.name.split(' ')[0])}. It opens a simple nominate form, nothing else.</p><input class="in" readonly value="${esc(url)}" onclick="this.select()"></div><div class="mf"><button class="b blue grow" data-act="copy-link" data-id="${n.id}">${ic('copy')}Copy link</button><button class="b" data-act="close">Done</button></div>`;
+    render();
+  };
+}
 
 /* ---------- manage users (admin) ---------- */
 PAGES['admin/users'] = () => head('Manage Users', 'Who can sign in, in which role, and whether they count towards the voting panel', `<button class="b blue" data-act="add-user">${ic('plus')}Add user</button>`) +
@@ -546,7 +615,7 @@ PAGES['admin/users'] = () => head('Manage Users', 'Who can sign in, in which rol
    ===================================================================== */
 function dossierData(n) {
   const p = n.packet && PK[n.packet] ? PK[n.packet] : null;
-  const d = (S.custom[n.id] && S.custom[n.id].dossier) || (p && p.dossier) || {};
+  const d = (S.custom[n.id] && S.custom[n.id].dossier) || n.dossier || (p && p.dossier) || {};
   const ap = p ? p.applicant : {}, co = p ? p.company : {};
   const about = d.about || (p ? [
     `${ap.title || n.title}${co.name ? '' : ''}.`,
@@ -576,7 +645,7 @@ function dossierHTML(n, forPrint) {
   const ev = { file: 'doc', video: 'play', link: 'link', person: 'user', table: 'chart', yesno: 'check' };
   return `<div class="ds">
     <div class="dh"><p class="eb">${esc(a.name)}</p>${avatar(n.name)}<div><h2>${esc(n.name)}</h2><div class="co">${esc(n.company || '')}<br>${esc(n.title || '')}</div>
-      <div class="tags">${D.p ? `<span class="tag blue">Applied · ${esc(D.p.id)}${D.p.answeredWith ? ' · ' + esc(D.p.answeredWith) : ''}</span>` : `<span class="tag">${n.source === 'ai' ? 'Found by AI search' : n.source === 'suggested' ? 'Suggested by ' + esc(user(n.addedBy).name) : 'Added by admin'}</span>`}${n.status === 'pending' ? '<span class="tag warn">Pending Head Jury approval</span>' : ''}${n.verified ? '<span class="tag ok">Eligibility checked</span>' : ''}${D.ap.city ? `<span class="tag">${esc(D.ap.city)}</span>` : ''}${D.p && D.p.live ? '<span class="tag ok">Live from the Awards form</span>' : ''}</div></div>
+      <div class="tags">${D.p ? `<span class="tag blue">Applied · ${esc(D.p.id)}${D.p.answeredWith ? ' · ' + esc(D.p.answeredWith) : ''}</span>` : `<span class="tag">${n.source === 'ai' ? 'Found by AI search' : n.source === 'suggested' ? 'Nominated by ' + esc(user(n.addedBy).name) + ' (' + esc(ROLE_LBL[user(n.addedBy).role] || 'jury') + ')' : n.source === 'nominator' ? 'Nominated by ' + esc(n.nominatedBy.name) + (n.nominatedBy.org ? ', ' + esc(n.nominatedBy.org) : '') + ' · private nominator link' : 'Added by admin'}</span>`}${n.status === 'pending' ? '<span class="tag warn">Pending Head Jury approval</span>' : ''}${n.verified ? '<span class="tag ok">Eligibility checked</span>' : ''}${D.ap.city ? `<span class="tag">${esc(D.ap.city)}</span>` : ''}${D.p && D.p.live ? '<span class="tag ok">Live from the Awards form</span>' : ''}</div></div>
       ${forPrint ? '' : `<div class="tools"><button class="b sm ic" data-act="dossier-one" data-id="${n.id}" aria-label="Download dossier">${ic('down')}</button><button class="b sm ic" data-act="close" aria-label="Close">${ic('x')}</button></div>`}</div>
     <div class="db">
       <h4>About the nominee:</h4><ul>${D.about.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -780,6 +849,9 @@ document.addEventListener('click', e => {
     case 'publish': { const aw = award(slug), w = tally(slug)[0]; confirmModal(`Publish ${esc(aw.name)}?`, `${esc(nomById(w.id).name)} wins with ${w.votes} vote${w.votes > 1 ? 's' : ''}. Every juror will see the result.`, 'Publish', () => { Object.assign(ctl(slug), { published: true, publishedAt: now(), voting: false, nominations: false }); log('publish results', { award_id: slug, winner: nomById(w.id).name, votes: w.votes }); }); break; }
     case 'unpublish': confirmModal('Unpublish this result?', 'Jurors will see "Results Not Published Yet" again.', 'Unpublish', () => { ctl(slug).published = false; log('unpublish results', { award_id: slug }); }, true); break;
     case 'del-award': { const aw = award(slug); confirmModal(`Delete ${esc(aw.name)}?`, 'The award and its nominees disappear from every jury view. Applications stay on file and this can be restored from the audit trail record.', 'Delete award', () => { ctl(slug).deleted = true; log('delete award', { award_id: slug, award_name: aw.name }); }, true); break; }
+    case 'new-nominator': nominatorModal(); break;
+    case 'copy-link': { const n = S.nominators.find(x => x.id === id); const u = RepoNominators.url(n); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link copied'), () => prompt('Copy this link', u)); log('copy nominator link', { name: n.name }); break; }
+    case 'toggle-nominator': { const n = S.nominators.find(x => x.id === id); if (n.active) confirmModal('Revoke this link?', `${esc(n.name)}'s link stops working. Nominations already sent stay in the pipeline.`, 'Revoke', () => { n.active = false; log('revoke nominator link', { name: n.name }); }, true); else { n.active = true; log('restore nominator link', { name: n.name }); render(); } break; }
     case 'new-award': newAwardModal(); break;
     case 'add-user': addUserModal(); break;
     case 'toggle-user': { const u = user(id); u.active = !u.active; log(u.active ? 'reactivate user' : 'deactivate user', { name: u.name }); render(); break; }

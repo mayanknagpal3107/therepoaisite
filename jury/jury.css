@@ -446,3 +446,8 @@ body.jy { background: var(--bg); color: var(--ink); font-family: var(--font); -w
 .md > .ds { display: flex; flex-direction: column; min-height: 0; max-height: 100%; overflow: hidden; }
 .ds .dh, .ds .df { flex: none; }
 .ds .db { flex: 1; min-height: 0; }
+.nomwrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.nomf { padding: 22px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rl.nominator { background: var(--violet-bg, rgba(155,114,203,.14)); color: #8b5cc4; }
+@media (max-width: 860px) { .nomwrap, .two { grid-template-columns: 1fr; } }
