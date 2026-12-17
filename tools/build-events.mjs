@@ -71,15 +71,9 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
       <div class="split">
         <p class="eyebrow"><b>01</b> · Why these awards</p>
         <div>
-          <p class="lede">Every year, The Repo Awards name the young founders and operators India will build with next. Many are in their twenties, building inside scaled companies or on something of their own.</p>
-          <p class="lede">Independent juries judge the work itself, so the people behind it are recognised early.</p>
+          <p class="lede">Every year, The Repo Awards name the young founders and operators India will build with next, most of them in their twenties, building inside scaled companies or on something of their own. Independent juries judge the work itself, what was built, decided or made possible, so the people behind it are recognised while only a small circle knows how good they are. The shortlist joins The Repo, and the winners spend the next year with mentors and with each other.</p>
         </div>
       </div>
-      <ol class="beliefs">
-        <li><span class="n">01</span><b>The work itself.</b><span>What you built, decided or made possible, judged on evidence.</span></li>
-        <li><span class="n">02</span><b>Early belief.</b><span>We look for people before it’s obvious, while only a small circle knows how good they are.</span></li>
-        <li><span class="n">03</span><b>A way in.</b><span>The shortlist joins The Repo. The winners spend the next year with mentors and with each other.</span></li>
-      </ol>
       <p class="after"><a class="more" href="#awards">Explore the awards ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
     </div>
   </section>
