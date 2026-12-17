@@ -56,7 +56,7 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
       <p class="label"><img src="/kit/logo/awards.svg" alt="">The Repo Awards 2027</p>
       <h1 id="t" data-rise>For India’s outliers, <span data-a>found early.</span></h1>
       <p class="sub">Awards for young founders and operators building in India, judged on their work by independent juries. The shortlist joins The Repo.</p>
-      <ul class="strip"><li>Free to enter</li><li>Entries close&nbsp;${DATE}</li><li>Winners announced at The Repo Summit, 17 March 2027, Bengaluru</li></ul>
+      <ul class="strip"><li>Free to enter</li><li>Entries close&nbsp;${DATE}</li><li>Winners announced at The Repo Summit, April–May 2027, Bengaluru</li></ul>
       <div class="btns"><button class="go pri" type="button" data-apply>Apply ${GO}</button><button class="go alt" type="button" data-nominate>Nominate someone</button><a class="more" href="#awards">Explore the awards ${GO.replace('<svg', '<svg width="15" height="15"')}</a></div>
     </div>
     <div class="hero-art"><div class="art" data-mosaic><div class="em"><img src="/kit/logo/awards.svg" alt=""></div></div></div>
@@ -112,7 +112,7 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
           <div class="tier">
             <h3>The shortlist <small>About 125</small></h3>
             <ul class="tick">
-              <li>A place at The Repo Summit and Awards, 17 March 2027, Bengaluru</li>
+              <li>A place at The Repo Summit and Awards, April–May 2027, Bengaluru</li>
               <li>A listing on The Repo</li>
               <li>A write-up of your work, made with you</li>
               <li>A place in The Repo community, with someone on our team making introductions</li>
@@ -187,7 +187,7 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
         <li><p class="eyebrow">${DATE}</p><b>Entries open</b><span>Apply, or nominate someone.</span></li>
         <li><p class="eyebrow">${DATE}</p><b>Entries close</b><span>The last day to apply or nominate.</span></li>
         <li><p class="eyebrow">${DATE}</p><b>Shortlist announced</b><span>About 125, made public.</span></li>
-        <li><p class="eyebrow">17 March 2027</p><b>Winners announced</b><span>At The Repo Summit in Bengaluru.</span></li>
+        <li><p class="eyebrow">April–May 2027</p><b>Winners announced</b><span>At The Repo Summit in Bengaluru.</span></li>
       </ol>
       <div class="btns after"><button class="go pri" type="button" data-apply>Apply ${GO}</button></div>
     </div>
@@ -300,7 +300,7 @@ AWARDS.forEach((a, i) => {
         </div>
         <div class="col">
           <h3>What it leads to</h3>
-          <p>The shortlist joins The Repo, with a place at the Summit on 17 March 2027 in Bengaluru. Winners spend the next year as The Repo’s cohort.</p>
+          <p>The shortlist joins The Repo, with a place at the Summit in April or May 2027 in Bengaluru. Winners spend the next year as The Repo’s cohort.</p>
           <p><a class="more" href="/awards/#leads">What it leads to ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
         </div>
       </div>
@@ -330,7 +330,7 @@ const summitFaq = [
   ['Can I host a room?', `If you’ve built a company before and would like to host, write to us at ${TBC('email to come')}.`]
 ];
 const viz = (n, h) => `<div class="viz" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < h ? 'h' : ''}" style="--k:${k}"></i>`).join('')}</div>`;
-write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day with founders who’ve done it', desc: 'One working day in Bengaluru, 17 March 2027, with founders and operators who have done it, on what you are building now.', ev: 'summit' })
+write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day with founders who’ve done it', desc: 'One working day in Bengaluru, in April or May 2027, with founders and operators who have done it, on what you are building now.', ev: 'summit' })
 + nav('summit') + `
 <main>
   <!-- Fold 1 · Hero -->
@@ -339,7 +339,7 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
       <p class="label"><img src="/kit/logo/summit.svg" alt="">The Repo Summit 2027</p>
       <h1 id="t" data-rise>A working day with founders <span data-a>who’ve done it.</span></h1>
       <p class="sub">For founders building now.</p>
-      <ul class="strip"><li>17 March 2027, Bengaluru</li><li>Applications close&nbsp;${DATE}</li></ul>
+      <ul class="strip"><li>April–May 2027, Bengaluru</li><li>Exact date&nbsp;<span class="tbc">to be confirmed</span></li><li>Applications close&nbsp;${DATE}</li></ul>
       <div class="btns"><button class="go pri" type="button" data-apply>Apply ${GO}</button><a class="go alt" href="#day">See the day</a></div>
     </div>
     <div class="hero-art"><div class="art" data-mosaic><div class="em"><img src="/kit/logo/summit.svg" alt=""></div></div></div>
@@ -427,7 +427,7 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
       <ol class="dates" style="--n:3">
         <li><p class="eyebrow">Now</p><b>Applications open</b><span>Tell us what you’re building.</span></li>
         <li><p class="eyebrow">${DATE}</p><b>Applications close</b><span>Accepted founders hear by ${DATE}.</span></li>
-        <li><p class="eyebrow">17 March 2027</p><b>The Summit</b><span>One working day in Bengaluru.</span></li>
+        <li><p class="eyebrow">April–May 2027</p><b>The Summit</b><span>One working day in Bengaluru.</span></li>
       </ol>
     </div>
   </section>
