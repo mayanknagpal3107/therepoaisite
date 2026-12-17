@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Repo thesis · From India's best to the world's best</title>
+<meta name="description" content="Why the Repo exists, where it comes from, why it is open, what it does in year one and year two, and where it goes.">
+<link rel="icon" href="/kit/logo/repo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/kit/kit.css">
+<script>(()=>{const s=localStorage.getItem('repo-theme');document.documentElement.dataset.theme=s&&s!=='system'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+<script src="/kit/account.js"></script>
+<style>
+/* =====================================================================
+   The Repo thesis, v1. A story in fourteen steps, told against a sky.
+   Dark: deep space, white stars. Light: paper, ink stars.
+   Sound is off until you turn it on: a tanpura drone, a low pad, a bell per step.
+   ===================================================================== */
+:root {
+  --sky: #f6f5f1; --ink: #0b0b0c; --ink-2: #3f3f46; --mute: #6b6b73; --ghost: #c9c8c2; --line: #e2e1dc; --card: rgb(255 255 255 / .7);
+  --star: 11 11 12; --acc: #c1151b; --acc-2: #4285f4; --saffron: #d9822b; --nav-h: 64px;
+  --g: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --sky: #04050a; --ink: #f1f1f3; --ink-2: #c4c4cc; --mute: #8d8d98; --ghost: #2a2b33; --line: rgb(255 255 255 / .1); --card: rgb(12 13 20 / .72);
+  --star: 255 255 255; --acc: #ff5a5f; --acc-2: #8ab4f8; --saffron: #f0a24a;
+  --g: linear-gradient(90deg, #8ab4f8, #c58af9, #f28b82);
+}
+html { scroll-behavior: smooth; }
+html, body, body.k-root { margin: 0; background: var(--sky); color: var(--ink); }
+body { overflow-x: hidden; transition: background .5s var(--ease), color .5s var(--ease); }
+a { color: inherit; }
+.mark { display: block; aspect-ratio: 1; }
+:root[data-theme=dark] .mark { filter: invert(1); }
+.mono { font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--mute); }
+.gt { background: var(--g); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tbc { display: inline-block; padding: 0 .4em; border: 1px dashed currentColor; border-radius: 4px; font: 500 .8em/1.5 var(--mono); opacity: .75; }
+
+/* the sky */
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+/* top bar */
+.nav { position: fixed; inset: 0 0 auto; z-index: 40; height: var(--nav-h); display: flex; align-items: center; gap: 12px; padding: 0 max(16px, 3vw); }
+.nav .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 500 18px var(--font); letter-spacing: -.02em; }
+.nav .brand .mark { width: 30px; }
+.nav .brand small { font: 500 14px var(--font); color: var(--mute); border-left: 1px solid var(--line); padding-left: 10px; }
+.nav .sp { flex: 1; }
+.nav .step { font: 500 12px var(--mono); color: var(--mute); min-width: 56px; text-align: right; }
+.ib { height: 38px; min-width: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font: 500 14px var(--font); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ib svg { width: 17px; height: 17px; }
+.ib .sun { display: none; } :root[data-theme=dark] .ib .sun { display: block; } :root[data-theme=dark] .ib .moon { display: none; }
+#snd[aria-pressed=true] { background: var(--ink); color: var(--sky); border-color: var(--ink); }
+#snd .bars { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
+#snd .bars i { width: 2px; height: 4px; background: currentColor; border-radius: 1px; }
+#snd[aria-pressed=true] .bars i { animation: eq 1s ease-in-out infinite; } #snd .bars i:nth-child(2) { animation-delay: .2s; } #snd .bars i:nth-child(3) { animation-delay: .4s; }
+@keyframes eq { 50% { height: 14px; } }
+@media (max-width: 640px) { .nav .brand small, #snd .lbl, .nav .step { display: none; } }
+
+/* the rail: one dot per step */
+.rail { position: fixed; right: max(12px, 1.6vw); top: 50%; transform: translateY(-50%); z-index: 30; display: flex; flex-direction: column; gap: 10px; }
+.rail a { width: 8px; height: 8px; border-radius: 50%; background: var(--ghost); display: block; transition: background .3s, transform .3s; position: relative; }
+.rail a.on { background: var(--ink); transform: scale(1.4); }
+.rail a span { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); white-space: nowrap; font: 500 11.5px var(--mono); text-transform: uppercase; color: var(--mute); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.rail a:hover span { opacity: 1; }
+@media (max-width: 760px) { .rail { display: none; } }
+
+/* chapters */
+main { position: relative; z-index: 1; }
+.ch { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 80px); padding: calc(var(--nav-h) + 40px) max(22px, 6vw) 80px; box-sizing: border-box; }
+.ch.solo { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+.ch .tx { max-width: 560px; }
+.ch.solo .tx { max-width: 880px; }
+.ch .num { margin: 0 0 22px; }
+.ch h2 { margin: 0 0 22px; font: 500 clamp(36px, 5.2vw, 72px)/1.02 var(--font); letter-spacing: -.045em; text-wrap: balance; }
+.ch h2 em { font-style: normal; }
+.ch p { margin: 0 0 16px; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.6; color: var(--ink-2); }
+.ch p.small { font-size: 14.5px; color: var(--mute); }
+.ch .tx > * { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--i, 0) * 110ms); }
+.ch.on .tx > * { opacity: 1; transform: none; }
+.vis { position: relative; width: 100%; aspect-ratio: 1; max-height: 78vh; opacity: 0; transition: opacity 1s var(--ease) .2s; }
+.ch.on .vis { opacity: 1; }
+.vis svg { width: 100%; height: 100%; display: block; overflow: visible; }
+@media (max-width: 860px) {
+  .ch { grid-template-columns: 1fr; align-content: center; padding-top: calc(var(--nav-h) + 24px); }
+  .ch .vis { order: -1; max-height: 46vh; max-width: 460px; margin: 0 auto; }
+}
+
+/* 0 · opening */
+#c0 h1 { margin: 0; font: 500 clamp(52px, 10vw, 148px)/.95 var(--font); letter-spacing: -.055em; text-wrap: balance; }
+#c0 .mark { width: 72px; margin: 0 auto 34px; }
+#c0 .lede { max-width: 40ch; margin: 30px auto 0; }
+.cta { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border-radius: 999px; border: 0; background: var(--ink); color: var(--sky); font: 500 15.5px var(--font); cursor: pointer; text-decoration: none; transition: transform .2s var(--ease); }
+.cta:hover { transform: translateY(-1px); }
+.cta.alt { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 34px; }
+.scrollhint { margin-top: 56px; }
+.scrollhint i { display: block; width: 2px; height: 44px; margin: 12px auto 0; background: linear-gradient(var(--ink), transparent); animation: drop 2s var(--ease) infinite; }
+@keyframes drop { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+/* India: cities as stars */
+.city { fill: rgb(var(--star) / .35); transition: fill .6s, r .6s; }
+.city.lit { fill: var(--saffron); }
+.city.her { fill: var(--acc); }
+.ring { fill: none; stroke: var(--acc); stroke-width: .6; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ch.on .ring { animation: ping 2.4s var(--ease) infinite; }
+@keyframes ping { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(3.2); } }
+.clab { font: 500 3.1px var(--mono); fill: var(--mute); text-transform: uppercase; letter-spacing: .1px; opacity: 0; transition: opacity .6s; }
+.clab.lit { opacity: 1; }
+.clab.her { fill: var(--acc); font-size: 3.8px; }
+
+/* noise: everything she has */
+.noise { position: absolute; inset: 0; }
+.noise span { position: absolute; left: 50%; top: 50%; white-space: nowrap; font: 500 clamp(12px, 1.3vw, 16px) var(--font); color: var(--ink-2); padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+  transform: translate(calc(-50% + var(--x) * 1%), calc(-50% + var(--y) * 1%)) rotate(var(--r)); opacity: 0; transition: transform 1.4s var(--ease), opacity .8s; transition-delay: calc(var(--k) * 40ms); }
+.ch.on .noise span { opacity: 1; animation: jitter 4s ease-in-out infinite alternate; animation-delay: calc(var(--k) * -300ms); }
+@keyframes jitter { to { translate: calc(var(--k) * .3px - 6px) 8px; } }
+#c3 .noise span { transform: translate(-50%, -50%) scale(.2); opacity: 0; transition-duration: 1.2s; }
+#c3.on .noise span { animation: none; }
+#c3 .point { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); transform: scale(0); transition: transform .8s var(--ease) .9s; }
+#c3.on .point { transform: scale(1); }
+#c3 .point::after { content: ''; position: absolute; inset: -40px; border-radius: 50%; border: 1px solid var(--line); }
+.asks { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; }
+.asks li { padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); font-size: 16.5px; color: var(--ink); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+/* the few: 1000 → 100 → 30 */
+.few { display: grid; grid-template-columns: repeat(40, 1fr); gap: 3px; width: 100%; }
+.few i { aspect-ratio: 1; border-radius: 50%; background: rgb(var(--star) / .5); transition: background .6s, opacity .6s, transform .6s; }
+.few[data-s="1"] i:not(.r) { opacity: .12; }
+.few[data-s="2"] i:not(.t) { opacity: .1; }
+.few i.r { transition-delay: calc(var(--d) * 2ms); }
+.few[data-s="1"] i.r, .few[data-s="2"] i.t { background: var(--saffron); }
+.few[data-s="2"] i.t { background: var(--acc); transform: scale(1.5); }
+.stairs { display: flex; gap: 8px; margin-top: 20px; }
+.stairs button { flex: 1; padding: 12px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); cursor: pointer; text-align: left; font: 400 13.5px/1.35 var(--font); transition: border-color .2s, background .2s; }
+.stairs button b { display: block; font: 500 26px/1 var(--font); letter-spacing: -.03em; color: var(--ink); margin-bottom: 6px; }
+.stairs button[aria-pressed=true] { border-color: var(--ink); }
+
+/* history: a vertical line through time */
+.time { list-style: none; margin: 0; padding: 0 0 0 28px; position: relative; }
+.time::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+.time li { position: relative; padding: 0 0 26px; opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: calc(.3s + var(--i) * 180ms); }
+.ch.on .time li { opacity: 1; transform: none; }
+.time li::before { content: ''; position: absolute; left: -27px; top: 6px; width: 11px; height: 11px; border-radius: 50%; background: var(--sky); border: 2px solid var(--ink); box-sizing: border-box; }
+.time li.now::before { background: var(--acc); border-color: var(--acc); }
+.time b { display: block; font: 500 20px/1.25 var(--font); letter-spacing: -.02em; margin: 4px 0 4px; }
+.time span { color: var(--ink-2); font-size: 16px; line-height: 1.55; }
+
+/* three ideas, as cards */
+.trio { display: grid; gap: 12px; }
+.trio div { padding: 20px 22px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transform: translateX(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: calc(.2s + var(--i) * 150ms); }
+.ch.on .trio div { opacity: 1; transform: none; }
+.trio b { display: block; font: 500 20px/1.25 var(--font); letter-spacing: -.02em; margin-bottom: 6px; }
+.trio span { color: var(--ink-2); font-size: 15.5px; line-height: 1.55; }
+.trio .mono { display: block; margin-bottom: 10px; color: var(--acc); }
+
+/* orbit: three parts */
+.orbit .o { fill: none; stroke: var(--line); stroke-width: .5; }
+.orbit .core { fill: var(--acc); }
+.orbit .sat { transform-origin: 50px 50px; animation: spin linear infinite; }
+.orbit .sat circle { fill: var(--ink); }
+.orbit text { font: 500 3.4px var(--font); fill: var(--ink); }
+.orbit text.m { font: 500 2.4px var(--mono); fill: var(--mute); text-transform: uppercase; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ring-list { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 8px; }
+.ring-list li { display: grid; grid-template-columns: 12px 1fr; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.ring-list li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-top: 6px; grid-row: span 2; }
+.ring-list b { font-weight: 500; color: var(--ink); }
+.ring-list span { color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.rings { width: 100%; height: 100%; overflow: visible; }
+.rings circle { fill: none; stroke: var(--c); stroke-width: .5; opacity: 0; transform-origin: 50px 50px; transform: scale(.6); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--i) * 180ms); }
+.rings circle:last-of-type { fill: var(--c); fill-opacity: .18; stroke-width: .8; }
+.ch.on .rings circle { opacity: 1; transform: none; }
+.rings .m { font: 500 3px var(--mono); fill: var(--ink-2); letter-spacing: .04em; }
+.parts { display: grid; gap: 10px; margin-top: 8px; }
+.parts a { display: grid; grid-template-columns: 14px 1fr; gap: 4px 14px; padding: 14px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.parts a::before { content: ''; width: 10px; height: 10px; border-radius: 50%; margin-top: 7px; background: var(--c); grid-row: span 2; }
+.parts b { font: 500 19px/1.3 var(--font); }
+.parts span { color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
+.parts a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+
+/* year one: a calendar of moments */
+.year { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--ink); }
+.year li { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); opacity: 0; transition: opacity .6s var(--ease); transition-delay: calc(.2s + var(--i) * 120ms); }
+.ch.on .year li { opacity: 1; }
+.year .mono { padding-top: 4px; }
+.year b { display: block; font: 500 18px/1.3 var(--font); }
+.year span { color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
+.year li.big b { color: var(--acc); }
+@media (max-width: 520px) { .year li { grid-template-columns: 1fr; gap: 4px; } }
+.tag { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; border: 1px dashed var(--mute); font: 500 11px var(--mono); text-transform: uppercase; color: var(--mute); vertical-align: 3px; }
+
+/* the world comes to Bengaluru */
+.world .wd { fill: rgb(var(--star) / .45); }
+.world .arc { fill: none; stroke: var(--acc-2); stroke-width: .35; stroke-dasharray: var(--l); stroke-dashoffset: var(--l); opacity: .9; }
+.ch.on .world .arc { animation: draw 2.2s var(--ease) forwards; animation-delay: calc(.3s + var(--k) * 120ms); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.world .blr { fill: var(--acc); }
+.world .hel { fill: var(--saffron); }
+.world text { font: 500 2.6px var(--mono); fill: var(--mute); text-transform: uppercase; }
+.world text.b { fill: var(--acc); font-size: 3.2px; }
+
+/* vision: the line, set large */
+.vision h2 { font-size: clamp(40px, 6.6vw, 104px); }
+.measure { margin: 34px auto 0; max-width: 640px; padding: 22px 26px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); text-align: left; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.measure p { margin: 0; color: var(--ink); }
+
+/* now: what is live */
+.live { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.live a, .live div { display: block; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); text-decoration: none; transition: border-color .2s, transform .2s var(--ease); height: 100%; box-sizing: border-box; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.live a:hover { border-color: var(--ink); transform: translateY(-2px); }
+.live b { display: block; font: 500 17px/1.3 var(--font); margin-bottom: 4px; }
+.live span { color: var(--mute); font-size: 14px; line-height: 1.45; }
+.live .mono { display: block; margin-bottom: 8px; font-size: 10.5px; }
+.live .ok { color: #188038; } :root[data-theme=dark] .live .ok { color: #81c995; }
+.live .nx { color: var(--saffron); }
+@media (max-width: 520px) { .live { grid-template-columns: 1fr; } }
+
+.foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 40px max(22px, 6vw) 40px; border-top: 1px solid var(--line); }
+.foot .mark { width: 26px; }
+.foot a, .foot span { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--mute); text-decoration: none; }
+.foot a:hover { color: var(--ink); }
+.foot .sp { flex: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ch .tx > *, .vis, .time li, .trio div, .year li { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .noise span, .orbit .sat, .ring, .scrollhint i, .world .arc { animation: none !important; }
+  .world .arc { stroke-dashoffset: 0; }
+}
+</style>
+</head>
+<body class="k-root">
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="/"><img class="mark" src="/kit/logo/repo.svg" alt=""><span>The Repo</span><small>Thesis · v1</small></a>
+  <span class="sp"></span>
+  <span class="step" id="step">00 / 14</span>
+  <button class="ib" id="snd" type="button" aria-pressed="false" aria-label="Turn sound on"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Sound</span></button>
+  <button class="ib" id="mode" type="button" aria-label="Switch to dark mode"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <span data-repo-shell></span>
+</header>
+
+<nav class="rail" id="rail" aria-label="Steps"></nav>
+
+<main>
+  <!-- 0 · opening -->
+  <section class="ch solo" id="c0" data-t="The thesis">
+    <div class="tx">
+      <img class="mark" src="/kit/logo/repo.svg" alt="The Repo">
+      <p class="mono">The Repo · a thesis · v1, December 2026</p>
+      <h1>From India’s best to <span class="gt">the world’s best.</span></h1>
+      <p class="lede">Why the Repo exists, where it comes from, why it is open, what it does in its first two years, and where it is going. Fifteen short steps.</p>
+      <div class="ctas"><button class="cta" type="button" id="sndStart">Begin, with sound</button><a class="cta alt" href="#c1">Begin quietly</a></div>
+      <p class="mono scrollhint">Scroll<i></i></p>
+    </div>
+  </section>
+
+  <!-- 1 · a founder in a state -->
+  <section class="ch" id="c1" data-t="A founder">
+    <div class="tx">
+      <p class="mono num">01 · Somewhere in India, tonight</p>
+      <h2>Meet Ananya. She is 24, in Indore.</h2>
+      <p>Last month she left her job to build software for the small manufacturers her father has sold to for thirty years. Nobody in her family has started a company. She has savings for fourteen months.</p>
+      <p class="small">Ananya is a composite, not a real person. There are thousands like her, in Guwahati, Coimbatore, Jaipur, Kochi and Bhubaneswar, and in towns no investor has visited.</p>
+    </div>
+    <div class="vis"><svg id="india" viewBox="0 0 100 100" role="img" aria-label="Indian cities as stars, with Indore lit"></svg></div>
+  </section>
+
+  <!-- 2 · abundance -->
+  <section class="ch" id="c2" data-t="Abundance">
+    <div class="tx">
+      <p class="mono num">02 · She has more than any founder before her</p>
+      <h2>Knowledge is everywhere. <em class="gt">So is noise.</em></h2>
+      <p>Podcasts, threads, newsletters and courses. Forty WhatsApp groups. An AI assistant open all day. A meetup every week, and a founder on LinkedIn telling her what worked for them.</p>
+      <p>No founder in history has had this much advice within reach. It is not what she is short of.</p>
+    </div>
+    <div class="vis"><div class="noise" data-noise></div></div>
+  </section>
+
+  <!-- 3 · clarity -->
+  <section class="ch" id="c3" data-t="Clarity">
+    <div class="tx">
+      <p class="mono num">03 · What she doesn’t have</p>
+      <h2>Clarity is missing.</h2>
+      <p>The internet has answers. It doesn’t have judgement, order or a room. What she actually needs is small:</p>
+      <ul class="asks">
+        <li>What matters for her company, this month, in what order.</li>
+        <li>Someone who has made the call she is about to make.</li>
+        <li>A few peers serious enough to tell her she is wrong.</li>
+      </ul>
+    </div>
+    <div class="vis"><div class="noise" data-noise></div><span class="point"></span></div>
+  </section>
+
+  <!-- 4 · the few -->
+  <section class="ch" id="c4" data-t="The few">
+    <div class="tx">
+      <p class="mono num">04 · The problem the Repo solves</p>
+      <h2>Find the few who will build the companies India becomes known for.</h2>
+      <p>That is the test the Repo holds itself to. Can it find, early, the outliers who will build ten of India’s defining companies over the next ten years, and bring them into one place?</p>
+      <p>Outliers have already read most of what is on the internet. What they lack is the people they haven’t met and the problems they haven’t seen yet.</p>
+      <div class="stairs" id="stairs">
+        <button type="button" data-s="0" aria-pressed="true"><b>~1,000</b>serious founders start each year</button>
+        <button type="button" data-s="1" aria-pressed="false"><b>~100</b>become real companies</button>
+        <button type="button" data-s="2" aria-pressed="false"><b>~30</b>could be outliers</button>
+      </div>
+      <p class="small" style="margin-top:14px">Rough sizing from our first-principles work. We are checking it against ecosystem data.</p>
+    </div>
+    <div class="vis" style="aspect-ratio:auto;display:grid;align-items:center"><div class="few" id="few" data-s="0" aria-hidden="true"></div></div>
+  </section>
+
+  <!-- 5 · history -->
+  <section class="ch" id="c5" data-t="Where it comes from">
+    <div class="tx">
+      <p class="mono num">05 · Where the Repo comes from</p>
+      <h2>It started with years of founder conversations.</h2>
+      <p>The Repo didn’t start from a blank page. It starts from a library, a question and a decision.</p>
+    </div>
+    <ol class="time">
+      <li style="--i:0"><span class="mono">Before</span><b>SeedToScale</b><span>Accel’s open library of playbooks and recorded founder conversations, built over years. It moves into the Repo on day one, so the Repo starts with depth, not an empty shelf.</span></li>
+      <li style="--i:1"><span class="mono">2026</span><b>A question</b><span>How should a not-for-profit help India’s most promising young founders? Not the biggest community. The few, found early, with their odds changed.</span></li>
+      <li style="--i:2"><span class="mono">December 2026</span><b>The Repo</b><span>Set up as a not-for-profit, founded by Accel, open to founders and operators backed by any firm, or none.</span></li>
+      <li class="now" style="--i:3"><span class="mono">2027</span><b>The first year</b><span>The Awards, the Summit in Bengaluru and the platform. Step 09 has the detail.</span></li>
+    </ol>
+  </section>
+
+  <!-- 6 · why open -->
+  <section class="ch" id="c6" data-t="Why it is open">
+    <div class="tx">
+      <p class="mono num">06 · Why it is open</p>
+      <h2>Open to anyone. <em class="gt">Owned by no firm.</em></h2>
+      <p>The founders we want to find are exactly the ones outside the usual networks. A door that needs a warm intro would miss them. So the door is open, and what’s behind it is earned by work.</p>
+    </div>
+    <div class="trio">
+      <div style="--i:0"><span class="mono">Any firm, or none</span><b>Not deal flow</b><span>Independent juries decide who wins. No Accel partner sits on a jury in 2027. Founders backed by anyone are welcome.</span></div>
+      <div style="--i:1"><span class="mono">Free where copying is free</span><b>Knowledge for everyone</b><span>Playbooks, second brains and skills cost nothing to share once built, so anyone can use them. People’s time is kept for the circles.</span></div>
+      <div style="--i:2"><span class="mono">Known by all, aspirational for few</span><b>Circles you can see</b><span>Anyone can see who was shortlisted and why. Getting in is decided by the work, never by money or a public vote.</span></div>
+      <div style="--i:3"><span class="mono">No ads, nothing to farm</span><b>Serious over big</b><span>The Repo isn’t paid by attention, so it doesn’t chase it. A thousand serious founders matter more than a million casual visits.</span></div>
+    </div>
+  </section>
+
+  <!-- 7 · how it is building -->
+  <section class="ch" id="c7" data-t="How it works">
+    <div class="tx">
+      <p class="mono num">07 · How the Repo is built</p>
+      <h2>Three parts, one orbit.</h2>
+      <p>The Repo is the conduit through which the best ideas in the world find India’s outliers.</p>
+      <div class="parts">
+        <a href="/second-brain/" style="--c:var(--acc-2)"><b>The platform</b><span>Every founder’s co-pilot, from first diagnosis to a sharper idea to the first ten customers. Second brains of founders and operators who’ve done it, a skills library and market maps, used from inside her own AI assistant.</span></a>
+        <a href="/awards/" style="--c:var(--saffron)"><b>The Awards and the Summit</b><span>The conduit. Finds outliers on their work, not their pitch, and brings them into one room with the people who’ve built.</span></a>
+        <a href="/directory/" style="--c:var(--acc)"><b>The community</b><span>The core. The shortlist and the winners, in small rooms through the year. Each cohort nominates the next.</span></a>
+      </div>
+    </div>
+    <div class="vis"><svg class="orbit" viewBox="0 0 100 100" role="img" aria-label="Community at the core, the Awards and Summit around it, the platform on the outside">
+      <circle class="o" cx="50" cy="50" r="44"/><circle class="o" cx="50" cy="50" r="30"/><circle class="o" cx="50" cy="50" r="16"/>
+      <circle class="core" cx="50" cy="50" r="5"/>
+      <g class="sat" style="animation-duration:60s"><circle cx="94" cy="50" r="1.6" style="fill:var(--acc-2)"/><circle cx="6" cy="50" r="1"/><circle cx="50" cy="6" r="1"/><circle cx="50" cy="94" r="1.2"/><circle cx="81" cy="81" r=".8"/><circle cx="19" cy="19" r=".8"/></g>
+      <g class="sat" style="animation-duration:38s;animation-direction:reverse"><circle cx="80" cy="50" r="1.8" style="fill:var(--saffron)"/><circle cx="20" cy="50" r="1"/><circle cx="50" cy="20" r="1"/></g>
+      <g class="sat" style="animation-duration:22s"><circle cx="66" cy="50" r="1.4" style="fill:var(--acc)"/><circle cx="34" cy="50" r=".9"/></g>
+      <text x="50" y="62" text-anchor="middle" class="m">Community</text>
+      <text x="50" y="27" text-anchor="middle" class="m">Awards · Summit</text>
+      <text x="50" y="13" text-anchor="middle" class="m">Platform</text>
+    </svg></div>
+  </section>
+
+  <!-- 7b · circles -->
+  <section class="ch" id="c7b" data-t="Four circles">
+    <div class="tx">
+      <p class="mono num">08 · Who it is for</p>
+      <h2>Four circles, <em class="gt">from open to earned.</em></h2>
+      <p>The outer circles are open to anyone. The inner ones are earned by work, and each is smaller and closer than the last. What sits at the centre isn’t content. It is people.</p>
+      <ul class="ring-list">
+        <li style="--c:var(--ink-2)"><b>Everyone</b><span>Open content, the shortlists and browsing. An email unlocks more.</span></li>
+        <li style="--c:var(--acc-2)"><b>Builders</b><span>Founders and operators who apply, verified by real name and LinkedIn.</span></li>
+        <li style="--c:var(--saffron)"><b>The inner circle, about 125</b><span>The Awards and Summit shortlist, by nomination and work.</span></li>
+        <li style="--c:var(--acc)"><b>The Repo Circle, 20 to 25 a year</b><span>The winners. They nominate and mentor the next cohort.</span></li>
+      </ul>
+    </div>
+    <div class="vis"><svg class="rings" viewBox="0 0 100 100" role="img" aria-label="Four nested circles, from everyone outside to the Repo Circle at the centre">
+      <circle cx="50" cy="50" r="46" style="--c:var(--ink-2);--i:0"/><circle cx="50" cy="50" r="33" style="--c:var(--acc-2);--i:1"/><circle cx="50" cy="50" r="20" style="--c:var(--saffron);--i:2"/><circle cx="50" cy="50" r="8" style="--c:var(--acc);--i:3"/>
+      <text x="50" y="9" text-anchor="middle" class="m">Everyone</text><text x="50" y="22" text-anchor="middle" class="m">Builders</text><text x="50" y="35" text-anchor="middle" class="m">Inner circle</text><text x="50" y="51.4" text-anchor="middle" class="m">Repo</text>
+    </svg></div>
+  </section>
+
+  <!-- 8 · year one -->
+  <section class="ch" id="c8" data-t="Year one">
+    <div class="tx">
+      <p class="mono num">09 · Year one, 2027</p>
+      <h2>Find them, bring them together, <em class="gt">stay with them.</em></h2>
+      <p>The first year runs to one date: the Summit in Bengaluru on 17 March 2027.</p>
+      <p class="small">At month twelve we ask three questions. Did the best apply? Did the AI labs and other firms join? Is the cohort still active?</p>
+    </div>
+    <ol class="year">
+      <li style="--i:0"><span class="mono">Early 2027</span><div><b>The front door opens</b><span>The Awards and Summit sites, and open content for everyone: a documentary, a show about building on weekends, and four market maps.</span></div></li>
+      <li style="--i:1"><span class="mono">The first thirty</span><div><b>A community seeded by hand</b><span>About thirty founders, each nominating five. Small, verified, invite only, organised by city, sector and stage.</span></div></li>
+      <li style="--i:2"><span class="mono">Entries</span><div><b>17 awards, free to enter</b><span>Five families. Criteria designed with KPMG and published before entries open. Close: <span class="tbc">date to come</span></span></div></li>
+      <li style="--i:3"><span class="mono">Shortlist</span><div><b>About 125, made public</b><span>Each joins the Repo, with a write-up of their work and someone on our team making introductions.</span></div></li>
+      <li class="big" style="--i:4"><span class="mono">17 March 2027</span><div><b>The Summit, Bengaluru</b><span>About 300 founders, operators and partners for one working day. Winners named. The platform and the community unveiled on stage.</span></div></li>
+      <li style="--i:5"><span class="mono">The year after</span><div><b>The cohort of 20 to 25</b><span>Five or six hard problems with about a dozen mentors, the AI labs, and three gatherings. What they work out goes onto the Repo for every founder.</span></div></li>
+    </ol>
+  </section>
+
+  <!-- 9 · year two -->
+  <section class="ch" id="c9" data-t="Year two">
+    <div class="tx">
+      <p class="mono num">10 · Year two, 2028 <span class="tag">Direction, not decided</span></p>
+      <h2>The platform grows up. <em class="gt">The door opens wider.</em></h2>
+      <p>Year two is where the Repo stops being an event with a website and becomes a place founders use every week. This is where we want to go, to be tested with founders before anything is built.</p>
+    </div>
+    <div class="trio">
+      <div style="--i:0"><span class="mono">Platform</span><b>Fully working</b><span>Second brains from around a hundred founders and operators, the core skills every founder needs, and agents for the circles, all inside the tools founders already use.</span></div>
+      <div style="--i:1"><span class="mono">Community</span><b>Each cohort picks the next</b><span>The first winners nominate and mentor the second year’s. The circle compounds instead of resetting.</span></div>
+      <div style="--i:2"><span class="mono">Summit</span><b>Open to the world</b><span>The second Summit invites founders, investors and operators from outside India to come and see what is being built here.</span></div>
+    </div>
+  </section>
+
+  <!-- 10 · Slush -->
+  <section class="ch" id="c10" data-t="The world comes">
+    <div class="tx">
+      <p class="mono num">11 · What we can learn from Helsinki</p>
+      <h2>Every November, the world flies to Helsinki.</h2>
+      <p>Slush began in 2008 as a small gathering of founders in a dark, cold city most investors skipped. Students ran it. It grew into the week founders and investors cross the world for, and into the way Europe shows the world what it builds.</p>
+      <p>India needs its own. <b style="color:var(--ink);font-weight:500">Not a copy.</b> A place the world travels to, to see how global companies get built from India.</p>
+    </div>
+    <div class="vis" style="aspect-ratio:2/1.2"><svg class="world" id="world" viewBox="0 0 200 110" role="img" aria-label="Arcs from cities around the world to Bengaluru"></svg></div>
+  </section>
+
+  <!-- 11 · Indianness -->
+  <section class="ch" id="c11" data-t="What makes it Indian">
+    <div class="tx">
+      <p class="mono num">12 · What makes it Indian</p>
+      <h2>A mela at the edges. <em class="gt">A baithak at the core.</em></h2>
+      <p>Slush is loud, dark and electric. The Repo should feel like India at its best: open and crowded at the edges, quiet and close where the real work happens.</p>
+    </div>
+    <div class="trio">
+      <div style="--i:0"><span class="mono">The mela</span><b>Everyone can come and look</b><span>Open content, open shortlists, open browsing. Anyone can walk the grounds and see what India is building.</span></div>
+      <div style="--i:1"><span class="mono">The baithak</span><b>Ten people and one host</b><span>The real conversations happen sitting close, around a founder who has been there. No stage, no badges.</span></div>
+      <div style="--i:2"><span class="mono">Guru, and then shishya again</span><b>Pass it on</b><span>Every founder who learns here is expected to teach the next. The winners of one year mentor the next.</span></div>
+    </div>
+  </section>
+
+  <!-- 12 · vision -->
+  <section class="ch solo vision" id="c12" data-t="The vision">
+    <div class="tx">
+      <p class="mono num">13 · Where it goes</p>
+      <h2>The community India’s outliers most want to join. <span class="gt">Then the place the world comes to learn from them.</span></h2>
+      <p>Within three years, the place serious young founders in India most want to be. Over time, a reason for the world to travel to Bengaluru, the way it travels to Helsinki.</p>
+      <div class="measure"><p class="mono" style="margin-bottom:10px">How we’ll know</p><p>If about thirty people go through the Repo and two of them build outlier companies that create jobs in India and earn from abroad, the Repo has done its job.</p></div>
+    </div>
+  </section>
+
+  <!-- 13 · now -->
+  <section class="ch" id="c13" data-t="Where we are">
+    <div class="tx">
+      <p class="mono num">14 · Where we are, December 2026</p>
+      <h2>What is live, and what comes next.</h2>
+      <p>Everything below is a working prototype. Next we take it to about ten founders before building further, then lock the Awards criteria with KPMG and sign the jury.</p>
+    </div>
+    <ul class="live">
+      <li><a href="/"><span class="mono ok">Live</span><b>The Repo home</b><span>The thesis in short, and the letter.</span></a></li>
+      <li><a href="/awards/"><span class="mono ok">Live</span><b>The Awards</b><span>17 awards, judging, who can enter.</span></a></li>
+      <li><a href="/summit/"><span class="mono ok">Live</span><b>The Summit</b><span>17 March 2027, Bengaluru.</span></a></li>
+      <li><a href="/second-brain/"><span class="mono ok">Prototype</span><b>Second Brain</b><span>Ask founders’ second brains.</span></a></li>
+      <li><a href="/wisdom-circle/"><span class="mono ok">Prototype</span><b>Wisdom Circle</b><span>A council for one hard decision.</span></a></li>
+      <li><a href="/skills/"><span class="mono ok">Prototype</span><b>Skills</b><span>Founder skills and connectors.</span></a></li>
+      <li><div><span class="mono nx">Next</span><b>Ten founder reviews</b><span>Every screen tested before more is built.</span></div></li>
+      <li><div><span class="mono nx">Next</span><b>Criteria and jury</b><span>With KPMG, published before entries open.</span></div></li>
+    </ul>
+  </section>
+
+  <!-- 14 · close -->
+  <section class="ch solo" id="c14" data-t="Back to Ananya">
+    <div class="tx">
+      <p class="mono num">15 · Back to Indore</p>
+      <h2>Somewhere in India, tonight, a founder is deciding whether to keep going. <span class="gt">The Repo is for her.</span></h2>
+      <div class="ctas"><a class="cta" href="/awards/">Explore the Awards</a><a class="cta alt" href="/summit/">See the Summit</a><a class="cta alt" href="/second-brain/">Ask a second brain</a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <img class="mark" src="/kit/logo/repo.svg" alt="">
+  <a href="/">The Repo</a><a href="/awards/">Awards</a><a href="/summit/">Summit</a><a href="/directory/">All pages</a>
+  <span class="sp"></span><span>Thesis v1 · draft for review · © 2026 The Repo</span>
+</footer>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- theme ---------- */
+const modeBtn = $('#mode');
+const label = () => modeBtn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+label();
+modeBtn.onclick = () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; if (window.Repo && Repo.setTheme) Repo.setTheme(t); else localStorage.setItem('repo-theme', t); root.dataset.theme = t; label(); };
+new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ---------- the sky: stars that rush past when you scroll ---------- */
+const cv = $('#sky'), cx = cv.getContext('2d');
+let W, H, DPR, stars = [], speed = 0, lastY = scrollY;
+function size() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const n = Math.round(W * H / 2600);
+  stars = Array.from({ length: n }, () => ({ x: (Math.random() - .5) * W * 2, y: (Math.random() - .5) * H * 2, z: Math.random() * 1 + .05, t: Math.random() * 6 }));
+}
+size(); addEventListener('resize', size);
+function sky(t) {
+  const rgb = getComputedStyle(root).getPropertyValue('--star').trim().split(/\s+/).join(',');
+  cx.clearRect(0, 0, W, H);
+  const v = reduce ? 0 : Math.min(.06, speed * .0004);
+  speed *= .92;
+  for (const s of stars) {
+    const pz = s.z; s.z -= v + .00025 * (reduce ? 0 : 1);
+    if (s.z <= .05) { s.z = 1.05; s.x = (Math.random() - .5) * W * 2; s.y = (Math.random() - .5) * H * 2; continue; }
+    const sx = W / 2 + s.x / s.z * .5, sy = H / 2 + s.y / s.z * .5;
+    if (sx < -10 || sx > W + 10 || sy < -10 || sy > H + 10) continue;
+    const r = Math.max(.35, (1.1 - s.z) * 1.6), a = Math.min(1, (1.1 - s.z)) * (.55 + .45 * Math.sin(t / 900 + s.t));
+    if (v > .004) {
+      const px = W / 2 + s.x / pz * .5, py = H / 2 + s.y / pz * .5;
+      cx.strokeStyle = `rgba(${rgb},${a * .7})`; cx.lineWidth = r; cx.beginPath(); cx.moveTo(px, py); cx.lineTo(sx, sy); cx.stroke();
+    } else { cx.fillStyle = `rgba(${rgb},${a})`; cx.beginPath(); cx.arc(sx, sy, r, 0, 6.283); cx.fill(); }
+  }
+  requestAnimationFrame(sky);
+}
+requestAnimationFrame(sky);
+addEventListener('scroll', () => { speed += Math.abs(scrollY - lastY); lastY = scrollY; }, { passive: true });
+
+/* ---------- India, as a sky of cities ---------- */
+const CITIES = [['Delhi',28.6,77.2],['Mumbai',19.1,72.9],['Bengaluru',12.97,77.6],['Chennai',13.1,80.3],['Kolkata',22.6,88.4],['Hyderabad',17.4,78.5],['Indore',22.7,75.9],['Guwahati',26.1,91.7],['Coimbatore',11.0,77.0],['Jaipur',26.9,75.8],['Kochi',9.9,76.3],['Bhubaneswar',20.3,85.8],['Lucknow',26.8,80.9],['Ahmedabad',23.0,72.6],['Pune',18.5,73.9],['Patna',25.6,85.1],['Chandigarh',30.7,76.8],['Srinagar',34.1,74.8],['Nagpur',21.1,79.1],['Surat',21.2,72.8],['Visakhapatnam',17.7,83.2],['Shillong',25.6,91.9],['Dehradun',30.3,78.0],['Thiruvananthapuram',8.5,76.9],['Goa',15.5,73.8],['Raipur',21.25,81.6],['Ranchi',23.3,85.3],['Madurai',9.9,78.1],['Imphal',24.8,93.9],['Jodhpur',26.3,73.0],['Amritsar',31.6,74.9],['Mysuru',12.3,76.6],['Vijayawada',16.5,80.6],['Bhopal',23.26,77.4],['Leh',34.15,77.6],['Agartala',23.8,91.3],['Kanpur',26.45,80.3],['Varanasi',25.3,83.0],['Rajkot',22.3,70.8],['Mangaluru',12.9,74.85]];
+const LIT = ['Guwahati', 'Coimbatore', 'Jaipur', 'Kochi', 'Bhubaneswar', 'Lucknow', 'Patna', 'Visakhapatnam', 'Raipur', 'Madurai', 'Shillong', 'Rajkot'];
+const pX = lon => 8 + (lon - 68) / 26 * 84, pY = lat => 96 - (lat - 7) / 29 * 92;
+(() => {
+  let rnd = 3, r = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+  let s = '';
+  CITIES.forEach(([n, la, lo]) => { for (let k = 0; k < 6; k++) s += `<circle class="city" cx="${(pX(lo) + (r() - .5) * 7).toFixed(2)}" cy="${(pY(la) + (r() - .5) * 7).toFixed(2)}" r="${(.25 + r() * .35).toFixed(2)}"/>`; });
+  CITIES.forEach(([n, la, lo]) => {
+    const her = n === 'Indore', lit = LIT.includes(n);
+    s += `<circle class="city${her ? ' her' : ''}" data-lit="${lit ? 1 : 0}" cx="${pX(lo).toFixed(2)}" cy="${pY(la).toFixed(2)}" r="${her ? 1.6 : .9}"/>`;
+    if (her) s += `<circle class="ring" cx="${pX(lo).toFixed(2)}" cy="${pY(la).toFixed(2)}" r="2"/>`;
+    if (her || lit) s += `<text class="clab${her ? ' her lit' : ''}" data-lit="1" x="${(pX(lo) + 2.4).toFixed(2)}" y="${(pY(la) + 1).toFixed(2)}">${n}</text>`;
+  });
+  $('#india').innerHTML = s;
+})();
+
+/* ---------- noise: everything she has ---------- */
+const NOISE = ['Podcasts', '40 WhatsApp groups', 'Twitter threads', 'Newsletters', 'Demo days', 'An AI assistant, open all day', 'YouTube lectures', '10 pricing frameworks', 'Term sheet templates', 'Cohort programmes', 'LinkedIn advice', 'Meetups every week', 'Startup courses', 'Founder AMAs', 'Market reports', 'Pitch deck teardowns', 'Growth hacks', 'Hot takes'];
+$$('[data-noise]').forEach(box => {
+  let rnd = 11, r = () => (rnd = (rnd * 48271) % 2147483647) / 2147483647;
+  box.innerHTML = NOISE.map((w, k) => `<span style="--x:${((r() - .5) * 150).toFixed(1)};--y:${((r() - .5) * 170).toFixed(1)};--r:${((r() - .5) * 14).toFixed(1)}deg;--k:${k}">${w}</span>`).join('');
+});
+
+/* ---------- the few: 1000 dots ---------- */
+(() => {
+  const few = $('#few'); let rnd = 5, r = () => (rnd = (rnd * 48271) % 2147483647) / 2147483647;
+  const idx = [...Array(1000).keys()].sort(() => r() - .5), hundred = new Set(idx.slice(0, 100)), thirty = new Set(idx.slice(0, 30));
+  few.innerHTML = Array.from({ length: 1000 }, (_, i) => `<i class="${hundred.has(i) ? 'r' : ''}${thirty.has(i) ? ' t' : ''}" style="--d:${i}"></i>`).join('');
+  $$('#stairs button').forEach(b => b.onclick = () => { few.dataset.s = b.dataset.s; $$('#stairs button').forEach(x => x.setAttribute('aria-pressed', x === b)); chime(5 + +b.dataset.s); });
+})();
+
+/* ---------- the world comes to Bengaluru ---------- */
+(() => {
+  const P = ([lo, la]) => [(lo + 180) / 360 * 200, (78 - la) / 140 * 110];
+  const C = { 'San Francisco': [-122.4, 37.8], 'New York': [-74, 40.7], 'Toronto': [-79.4, 43.7], 'São Paulo': [-46.6, -23.5], 'London': [-.1, 51.5], 'Paris': [2.35, 48.85], 'Berlin': [13.4, 52.5], 'Helsinki': [24.9, 60.2], 'Lagos': [3.4, 6.5], 'Nairobi': [36.8, -1.3], 'Tel Aviv': [34.8, 32.1], 'Dubai': [55.3, 25.2], 'Singapore': [103.8, 1.35], 'Jakarta': [106.8, -6.2], 'Tokyo': [139.7, 35.7], 'Seoul': [127, 37.6], 'Sydney': [151.2, -33.9] };
+  const B = P([77.6, 12.97]);
+  let rnd = 9, r = () => (rnd = (rnd * 48271) % 2147483647) / 2147483647, s = '';
+  for (let k = 0; k < 260; k++) s += `<circle class="wd" cx="${(r() * 200).toFixed(1)}" cy="${(8 + r() * 94).toFixed(1)}" r="${(.15 + r() * .25).toFixed(2)}"/>`;
+  Object.entries(C).forEach(([n, ll], k) => {
+    const [x, y] = P(ll), mx = (x + B[0]) / 2, my = Math.min(y, B[1]) - 12 - Math.abs(x - B[0]) * .12;
+    const len = Math.hypot(x - B[0], y - B[1]) * 1.35;
+    s += `<path class="arc" style="--k:${k};--l:${len.toFixed(1)}" d="M${x.toFixed(1)},${y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${B[0].toFixed(1)},${B[1].toFixed(1)}"/>`;
+    s += `<circle class="${n === 'Helsinki' ? 'hel' : 'wd'}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${n === 'Helsinki' ? 1.1 : .7}"/>`;
+    if (['San Francisco', 'London', 'Helsinki', 'Singapore', 'Tokyo', 'Nairobi', 'São Paulo'].includes(n)) s += `<text x="${(x + 1.4).toFixed(1)}" y="${(y - 1).toFixed(1)}">${n}</text>`;
+  });
+  s += `<circle class="blr" cx="${B[0].toFixed(1)}" cy="${B[1].toFixed(1)}" r="1.6"/><text class="b" x="${(B[0] + 2).toFixed(1)}" y="${(B[1] + 4).toFixed(1)}">Bengaluru</text>`;
+  $('#world').innerHTML = s;
+})();
+
+/* ---------- steps: rail, counter, reveal ---------- */
+const chs = $$('.ch'), rail = $('#rail'), stepEl = $('#step');
+rail.innerHTML = chs.map((c, i) => `<a href="#${c.id}" aria-label="Step ${i}: ${c.dataset.t}"><span>${String(i).padStart(2, '0')} · ${c.dataset.t}</span></a>`).join('');
+chs.forEach(c => [...c.querySelectorAll('.tx > *')].forEach((el, i) => el.style.setProperty('--i', i)));
+let cur = -1;
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const i = chs.indexOf(e.target); e.target.classList.add('on');
+  if (i === cur) return; cur = i;
+  [...rail.children].forEach((a, k) => a.classList.toggle('on', k === i));
+  stepEl.textContent = `${String(i).padStart(2, '0')} / ${chs.length - 1}`;
+  if (i === 1) setTimeout(() => $$('#india [data-lit="1"]').forEach((el, k) => setTimeout(() => el.classList.add('lit'), 900 + k * 140)), 0);
+  if (i === 4) { let s = 0; const few = $('#few'); const step = () => { if (cur !== 4) return; s = Math.min(2, s + 1); few.dataset.s = s; $$('#stairs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s == s)); if (s < 2) setTimeout(step, 1800); }; few.dataset.s = 0; setTimeout(step, 1600); }
+  chime(i);
+}), { threshold: .45 });
+chs.forEach(c => io.observe(c));
+addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea')) return;
+  if (['ArrowDown', 'PageDown', 'ArrowUp', 'PageUp'].includes(e.key)) {
+    e.preventDefault(); const n = Math.max(0, Math.min(chs.length - 1, cur + (/Down/.test(e.key) ? 1 : -1)));
+    chs[n].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  }
+});
+
+/* ---------- sound: a tanpura drone, a low pad, a bell for each step ---------- */
+let AC = null, master = null, verb = null, droneTimer = null, on = false;
+const sndBtn = $('#snd');
+function makeVerb() {
+  const len = AC.sampleRate * 3.2, buf = AC.createBuffer(2, len, AC.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  const v = AC.createConvolver(); v.buffer = buf; return v;
+}
+function start() {
+  if (!AC) {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination);
+    verb = makeVerb(); const wet = AC.createGain(); wet.gain.value = .55; verb.connect(wet); wet.connect(master);
+    // the pad: Sa and Pa, very low, slowly breathing
+    [65.41, 98, 130.81].forEach((f, k) => {
+      const o = AC.createOscillator(), g = AC.createGain(), lp = AC.createBiquadFilter(), lfo = AC.createOscillator(), lg = AC.createGain();
+      o.type = k === 2 ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = (k - 1) * 4;
+      lp.type = 'lowpass'; lp.frequency.value = 420; g.gain.value = .045;
+      lfo.frequency.value = .05 + k * .03; lg.gain.value = .03; lfo.connect(lg); lg.connect(g.gain);
+      o.connect(lp); lp.connect(g); g.connect(master); g.connect(verb); o.start(); lfo.start();
+    });
+  }
+  AC.resume();
+  master.gain.cancelScheduledValues(AC.currentTime); master.gain.setTargetAtTime(.9, AC.currentTime, .8);
+  if (!droneTimer) { let k = 0; const seq = [98, 130.81, 130.81, 65.41]; const pluck = () => { tanpura(seq[k++ % 4]); }; pluck(); droneTimer = setInterval(pluck, 1150); }
+}
+function stop() { if (!AC) return; master.gain.setTargetAtTime(0, AC.currentTime, .4); clearInterval(droneTimer); droneTimer = null; }
+const TANP = (() => { let w = null; return () => { if (w) return w; const n = 24, re = new Float32Array(n), im = new Float32Array(n); for (let h = 1; h < n; h++) im[h] = (1 / h) * (h % 2 ? 1 : .7) * (1 + .35 * Math.sin(h * 1.7)); w = AC.createPeriodicWave(re, im); return w; }; })();
+function tanpura(f) {
+  const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), lp = AC.createBiquadFilter();
+  o.setPeriodicWave(TANP()); o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.setValueAtTime(2600, t); lp.frequency.exponentialRampToValueAtTime(500, t + 3.5);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .02); g.gain.exponentialRampToValueAtTime(.0005, t + 4.2);
+  o.connect(lp); lp.connect(g); g.connect(master); g.connect(verb); o.start(t); o.stop(t + 4.3);
+}
+const SCALE = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 784, 880, 1046.5]; // Sa Re Ga Pa Dha, two octaves
+function chime(i) {
+  if (!on || !AC) return;
+  const t = AC.currentTime, f = SCALE[i % SCALE.length];
+  [1, 2.76, 5.4].forEach((m, k) => {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sine'; o.frequency.value = f * m;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06 / (k + 1), t + .01); g.gain.exponentialRampToValueAtTime(.0003, t + 2.8 - k * .6);
+    o.connect(g); g.connect(master); g.connect(verb); o.start(t); o.stop(t + 3);
+  });
+}
+function setSound(v) {
+  on = v; sndBtn.setAttribute('aria-pressed', v); sndBtn.setAttribute('aria-label', v ? 'Turn sound off' : 'Turn sound on');
+  if (v) { start(); chime(Math.max(0, cur)); } else stop();
+  try { sessionStorage.setItem('repo-thesis-sound', v ? '1' : '0'); } catch {}
+}
+sndBtn.onclick = () => setSound(!on);
+$('#sndStart').onclick = () => { setSound(true); setTimeout(() => $('#c1').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }), 400); };
+document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else if (on) AC.resume(); });
+})();
+</script>
+</body>
+</html>

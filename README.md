@@ -7,6 +7,7 @@ Static site for Repo, deployed on Vercel. No build step: Vercel serves the files
 | Path | What it is |
 | --- | --- |
 | `/` | Landing page: the Repo thesis, "Built by founders", the Summit and the Awards, the platform apps, the letter. Logos live in `/kit/logo/` (repo, summit, awards SVG). |
+| `/thesis/` | The Repo thesis v1: 15 scroll steps with a starfield and optional sound. Sources: the strategy memo, first principles, the 7 Dec alignment email and the Nov 26 and Dec 9 meetings with Rishi. Self-contained page. |
 | `/summit/`, `/awards/`, `/awards/categories/` (+ one page per award) | Summit and Awards pages from Hari's doc (Awards page v2 and the Summit page are final). Generated: edit `tools/build-events.mjs` (copy) and `awards/data.js` (the 17 awards), then run `node tools/build-events.mjs`. Shared `kit/event.css`, `kit/event.js`. Apply and Nominate open the Repo login (LinkedIn, ChatGPT or email); what happens after login is still to come. |
 | `/directory/` | Every page on the site (the old homepage index). Linked from the landing footer. |
 | `/second-brain/` | Second Brain prototype (old `/digital-twin` and `/digital-brain` redirect here): discover feed, people, profile and chat, `/admin/` invites, `/studio/` owner verify-and-tune |
