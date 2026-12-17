@@ -26,9 +26,9 @@ function mk(id, applicant, company, cats, extra = {}) {
       return {
         slug, name: a.name, family: FAM(a.family),
         answers: spec.steps.map(s => ({
-          step: s.title, question: s.q, draftQuestion: !!s.draft,
+          step: s.title, question: s.q, assesses: s.assesses || '', draftQuestion: !!s.draft,
           items: s.items.map(it => ({ type: it.type, label: it.label || 'Answer', value: demoVal(it, cats, () => answers[t++], applicant, company) }))
-        }))
+        })).filter(x => !x.items.some(i => i.type === 'text') || x.items.some(i => i.type === 'text' && i.value)) /* demo answers were written before KPMG's criteria: show only the criteria they cover */
       };
     }).filter(Boolean),
     consent: { ai: true, jury: true, sensitive: true, caseStudy: true }, declaration: { a: true, b: true },

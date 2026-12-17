@@ -96,12 +96,14 @@ const setAns = (k, v) => { if (v === '' || v == null) delete S.ans[k]; else S.an
 const filled = (it, v) => {
   if (it.need === false) return true;
   if (v == null || v === '') return false;
-  if (it.type === 'table') return Array.isArray(v) && v.some(r => (r.c || '').trim());
+  if (it.type === 'table') { const f0 = tableFields(it)[0].f; return Array.isArray(v) && v.some(r => String(r[f0] || '').trim()); }
   if (it.type === 'person') return !!(v.name && v.email);
   if (it.type === 'file') return !!v.name && (v.pct ?? 100) >= 100;
   if (it.type === 'text') return String(v).trim().length > 0;
   return true;
 };
+/* a list in the form: it.fields [{ f, label, opts?, num?, url? }], or the older cols + status (company, year, status) */
+const tableFields = it => it.fields || [{ f: 'c', label: it.cols[0] }, { f: 'y', label: it.cols[1], num: true }, { f: 's', label: it.cols[2], opts: it.status }];
 const words = t => String(t || '').trim().split(/\s+/).filter(Boolean).length;
 
 /* ---------- the sections of the application ---------- */
@@ -264,6 +266,7 @@ const CONSENT = [
   { k: 'jury', t: 'Sharing with the jury', d: 'Your application goes to the jurors for the awards you choose, in the Repo Jury app. A juror with a link to you steps aside. Jurors may check your claims and contact people you name.', req: true },
   { k: 'sensitive', t: 'Sensitive information', d: 'We ask for things you would not post publicly: year of birth, company documents, customer results, investment terms. They are encrypted, seen only by the jury and the Repo team, and never published.', req: true },
   { k: 'caseStudy', t: 'A case study, if you are shortlisted', d: 'If you are shortlisted or win, The Repo may publish a case study about your work, using what is in your application. You see it before it goes live and can ask for changes.', req: true },
+  { k: 'declare', t: 'Your self-declaration', d: 'Everything in this application is true to the best of my knowledge, and I take responsibility for every claim in it. I understand the jury will check documents, call the references I name and look at public records, and that an award can be withdrawn if a claim turns out to be false.', req: true },
   { k: 'profile', t: 'Your Repo profile', d: 'Your name, company and contact details are saved to your Repo profile so the Summit, Second Brain and the Summit app start pre-filled. Your answers stay with the Awards.', req: false }
 ];
 function renderConsent() {
@@ -416,11 +419,15 @@ function itemHTML(k, it, st) {
     return `<div class="it">${head}<div class="grid three">${[['name', 'Name'], ['role', 'Role, company'], ['email', 'Email']].map(([f, l]) => `<label class="fld"><span class="lb">${l}</span><input data-k="${k}" data-f="${f}" value="${esc(p[f] || '')}" ${f === 'email' ? 'type="email"' : ''}></label>`).join('')}</div></div>`;
   }
   if (it.type === 'table') {
-    const rows = Array.isArray(v) && v.length ? v : (k.startsWith('first-angel-cheque') ? [{ c: 'Kitekart', y: '2019', s: 'Raised Series B' }, { c: 'Paperlane', y: '2020', s: 'Acquired' }, { c: 'Tiffinbox', y: '2021', s: 'Shut down' }] : [{ c: '', y: '', s: '' }]);
+    const F = tableFields(it);
+    const rows = Array.isArray(v) && v.length ? v : (k.startsWith('first-angel-cheque') ? [{ c: 'Kitekart', y: '2019', s: 'Raised Series B' }, { c: 'Paperlane', y: '2020', s: 'Acquired' }, { c: 'Tiffinbox', y: '2021', s: 'Shut down' }] : [{}]);
     if (!v) S.ans[k] = rows;
-    return `<div class="it">${head}<div class="tbl" role="table"><div class="tr th" role="row">${it.cols.map(c => `<span role="columnheader">${esc(c)}</span>`).join('')}<span></span></div>
-      ${rows.map((r, i) => `<div class="tr" role="row"><input aria-label="Company" data-k="${k}" data-row="${i}" data-f="c" value="${esc(r.c)}"><input aria-label="Year" inputmode="numeric" data-k="${k}" data-row="${i}" data-f="y" value="${esc(r.y)}"><select aria-label="Status today" data-k="${k}" data-row="${i}" data-f="s">${['', ...it.status].map(o => `<option ${o === r.s ? 'selected' : ''} value="${esc(o)}">${o || 'Choose…'}</option>`).join('')}</select><button class="sq" data-act="rowrm" data-k="${k}" data-row="${i}" aria-label="Remove row">${ic('x')}</button></div>`).join('')}
-      </div><button class="go alt sm" data-act="rowadd" data-k="${k}">${ic('plus')}Add an investment</button></div>`;
+    const cell = (f, r, i) => f.opts
+      ? `<select aria-label="${esc(f.label)}" data-k="${k}" data-row="${i}" data-f="${f.f}">${['', ...f.opts].map(o => `<option ${o === r[f.f] ? 'selected' : ''} value="${esc(o)}">${o || (it.fields ? f.label + '…' : 'Choose…')}</option>`).join('')}</select>`
+      : `<input aria-label="${esc(f.label)}" placeholder="${esc(it.fields ? f.label + (f.url ? ' (https://)' : '') : '')}" ${f.num ? 'inputmode="numeric"' : ''}${f.url ? 'type="url" inputmode="url"' : ''} data-k="${k}" data-row="${i}" data-f="${f.f}" value="${esc(r[f.f] || '')}">`;
+    return `<div class="it">${head}<div class="tbl${it.fields ? ' gen' : ''}" role="table"><div class="tr th" role="row">${F.map(f => `<span role="columnheader">${esc(f.label)}</span>`).join('')}<span></span></div>
+      ${rows.map((r, i) => `<div class="tr" role="row">${F.map(f => cell(f, r, i)).join('')}<button class="sq" data-act="rowrm" data-k="${k}" data-row="${i}" aria-label="Remove row">${ic('x')}</button></div>`).join('')}
+      </div><button class="go alt sm" data-act="rowadd" data-k="${k}">${ic('plus')}${esc(it.add || 'Add a row')}</button></div>`;
   }
   return '';
 }
@@ -487,7 +494,7 @@ function packet() {
     introVideo: val(ABOUT_VIDEO, get('about.video')), incorporation: val(CERT, get('company.cert')),
     categories: S.cats.map(sl => {
       const a = award(sl);
-      return { slug: sl, name: a.name, family: famName(a.family), answers: catSecs(sl).map(s => ({ step: s.step.title, question: s.step.q, draftQuestion: !!s.step.draft, items: s.step.items.map(it => ({ type: it.type, label: it.label || 'Answer', value: val(it, get(`${sl}.${s.step.id}.${it.id}`)) })) })) };
+      return { slug: sl, name: a.name, family: famName(a.family), answers: catSecs(sl).map(s => ({ step: s.step.title, question: s.step.q, assesses: s.step.assesses || '', draftQuestion: !!s.step.draft, items: s.step.items.map(it => ({ type: it.type, label: it.label || 'Answer', value: val(it, get(`${sl}.${s.step.id}.${it.id}`)) })) })) };
     }),
     consent: (P.consent || {}).awards || {}, declaration: S.decl || {}
   };
@@ -846,7 +853,7 @@ document.addEventListener('click', e => {
     case 'rec': recorder(b.dataset.k); break;
     case 'vlink': linkPrompt(b.dataset.k); break;
     case 'yn': setAns(b.dataset.k, b.dataset.v); if (S.mode === 'guided' && lastAsk() === b.dataset.k) { S.chat.push({ who: 'me', t: b.dataset.v, saved: labelOf(b.dataset.k), sec: S.sec }); aiSay(); } else repaint(); break;
-    case 'rowadd': { const r = S.ans[b.dataset.k] || []; r.push({ c: '', y: '', s: '' }); S.ans[b.dataset.k] = r; persist(); repaint(); break; }
+    case 'rowadd': { const r = S.ans[b.dataset.k] || []; r.push({}); S.ans[b.dataset.k] = r; persist(); repaint(); break; }
     case 'rowrm': { const r = S.ans[b.dataset.k] || []; r.splice(+b.dataset.row, 1); S.ans[b.dataset.k] = r; persist(); repaint(); break; }
     case 'q': quickAct(b.dataset.q); break;
     case 'voice': voice.on ? stopVoice(true) : startVoice(); break;

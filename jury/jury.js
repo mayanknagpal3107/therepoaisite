@@ -66,7 +66,7 @@ const FAMS = window.AWARD_FAMILIES || [];
 const famName = id => (FAMS.find(f => f.id === id) || {}).name || id || '';
 function criteriaFor(a) {
   const spec = (window.AWARD_QUESTIONS || {})[a.slug] || (window.AWARD_QUESTIONS_DEFAULT ? window.AWARD_QUESTIONS_DEFAULT(a) : { steps: [] });
-  return spec.steps.map(s => ({ title: s.title, q: s.q, draft: !!s.draft }));
+  return spec.steps.map(s => ({ title: s.title, q: s.q, assesses: s.assesses || '', draft: !!s.draft }));
 }
 
 /* =====================================================================
@@ -653,7 +653,7 @@ function dossierHTML(n, forPrint) {
       <h4>Selection rationale: <small>AI summary against the award's criteria · draft, check against the answers below</small></h4>
       <div class="aibox"><ul style="margin-top:10px">${(D.rationale.length ? D.rationale : ['No application answers yet. Ask the nominee to apply, or add notes below.']).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
       ${D.activity.length ? `<h4>Recent activity:</h4><ul>${D.activity.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-      ${D.cats.map(c => `<h4>In their own words · ${esc(c.name)} <small>${esc(c.family || '')} · ${(c.answers || []).length} criteria</small></h4>` + (c.answers || []).map(x => `<div class="qa"><b>${esc(x.step)}</b><small>${esc(x.question)}${x.draftQuestion ? ' (draft question)' : ''}</small>
+      ${D.cats.map(c => `<h4>In their own words · ${esc(c.name)} <small>${esc(c.family || '')} · ${(c.answers || []).length} criteria</small></h4>` + (c.answers || []).map(x => `<div class="qa"><b>${esc(x.step)}</b><small>${x.assesses ? `<span class="tag" style="margin-right:6px">Judged on ${esc(x.assesses)}</span>` : ''}${esc(x.question)}${x.draftQuestion ? ' (draft question)' : ''}</small>
         ${(x.items || []).map(i => i.type === 'text' ? `<div class="ans">${i.value ? esc(i.value) : '<span style="color:var(--red)">Not answered</span>'}</div>` : `<div class="ev">${ic(ev[i.type] || 'doc')}<b style="font-weight:500">${esc(i.label)}</b><span>${val(i.value) ? esc(val(i.value)) : 'Not added'}</span></div>`).join('')}</div>`).join('')).join('')}
       <h4>Eligibility & evidence checks:</h4><div class="chk">${checks.map(([ok, t, s]) => `<div class="${ok ? 'y' : 'n'}">${ic(ok ? 'checkc' : 'warn')}<span><b style="font-weight:500">${esc(t)}</b><br><small style="color:var(--mute)">${esc(s)}</small></span></div>`).join('')}</div>
       ${files.length ? `<h4>Documents on file: <small>${files.length}</small></h4><ul>${files.map(([l, v]) => `<li>${esc(l)}: ${esc(v)}</li>`).join('')}</ul>` : ''}
@@ -768,7 +768,7 @@ function newAwardModal() {
     <label class="fld"><span>Award name</span><input class="in" name="name" required></label>
     <label class="fld"><span>Family</span><select class="sel" name="family">${FAMS.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select></label>
     <label class="fld"><span>What it honours</span><textarea class="ta" name="line" required rows="3"></textarea></label>
-    <p class="demo" style="margin:0">New awards use the three default criteria (The Work, What Changed, What It Cost) until the final questions are in awards/apply/questions.js.</p></div>
+    <p class="demo" style="margin:0">Criteria and evidence come from KPMG’s evidence document, in awards/apply/questions.js. A new award uses two placeholder criteria (The Work, What Changed) until its criteria are added there.</p></div>
     <div class="mf"><button class="b blue grow">Create award</button><button type="button" class="b" data-act="close">Cancel</button></div></form>`);
   $('#na', w).onsubmit = e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); const slug = f.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now().toString(36).slice(-3);
     S.customAwards.push({ slug, name: f.name.trim(), family: f.family, line: f.line.trim(), entry: 'both', custom: true }); ctl(slug); log('create award', { award_name: f.name.trim(), family: f.family }); closeModal(); toast('Award created'); render(); };
