@@ -571,3 +571,22 @@ a.qs, a.dd, a.who-chip, a.cl-item, a.task, .pv a.head, a.opt { text-decoration: 
 .handle { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--t-line); background: var(--t-panel); color: var(--t-ink-2); font: 400 13px var(--font); cursor: pointer; }
 .handle:hover { background: var(--t-side); }
 .handle svg { width: 14px; height: 14px; }
+
+/* back button: always one way back (rail, studio side) */
+.rail .back-btn { color: var(--t-ink); border: 1px solid var(--t-line-2); }
+.rail .back-btn .lbl { display: none; }
+.rail-sep { width: 22px; height: 1px; background: var(--t-line-2); margin: 4px 0; }
+.side .back-btn { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 999px; color: var(--t-ink); text-decoration: none; font-size: 14px; margin-bottom: 8px; border: 1px solid var(--t-line-2); width: fit-content; }
+.side .back-btn .tip { display: none; }
+.side .back-btn:hover { background: var(--t-sunk); }
+@media (max-width: 760px) {
+  .rail-sep { width: 1px; height: 22px; margin: 0 2px; }
+}
+@media (max-width: 860px) {
+  .side .back-btn { margin: 0; flex: none; padding: 0 12px; }
+  .side .back-btn .lbl { display: none; }
+}
+.flow-back { margin-bottom: 14px; }
+.flow-back .back-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--t-line-2); color: var(--t-ink); text-decoration: none; font-size: 14px; }
+.flow-back .back-btn .tip { display: none; }
+.flow-back .back-btn:hover { background: var(--t-sunk); }

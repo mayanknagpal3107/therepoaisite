@@ -118,7 +118,7 @@ const QUICK = [0, 2, 4, 5, 7].map(i => [QBANK[i][2], QBANK[i][3], QBANK[i]]);
 function claim(step = 0) {
   $('#hdr').innerHTML = header({ line: true });
   const steps = ['Welcome', 'Verify', 'Your data', 'Questions', 'Tune', 'Live'];
-  const bar = `<div class="steps">${steps.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div><div class="mono">Step ${step + 1} of ${steps.length} \u00b7 ${steps[step]} \u00b7 about ${Math.max(1, 5 - step)} min left</div>`;
+  const bar = `${step === 0 ? `<div class="flow-back">${T.backBtn("Back", "/second-brain/")}</div>` : ""}<div class="steps">${steps.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div><div class="mono">Step ${step + 1} of ${steps.length} \u00b7 ${steps[step]} \u00b7 about ${Math.max(1, 5 - step)} min left</div>`;
   const wrap = h => { $('#app').innerHTML = `<div class="flow"><div class="flow-card">${bar}${h}</div></div>`; loadPhotos(); scrollTo(0, 0); };
   const inv = S.invites[id];
   if (step === 0) {
@@ -254,6 +254,7 @@ function studio(view) {
   $('#hdr').innerHTML = header({ line: true });
   const nReq = myReq().filter(r => r.status === 'pending').length, nQ = myUnans().length;
   $('#app').innerHTML = `<div class="studio"><aside class="side">
+    ${T.backBtn('Back', '/second-brain/', 'side-back')}
     <div class="me">${av(p, 38)}<div><b>${esc(p.n)}</b><small>${S.live && S.live[id] ? 'Live' : 'Private'} \u00b7 ${esc(persona.visibility || 'public')}</small></div></div>
     ${VIEWS.map(([k, i, t]) => `<a href="#${k}" class="${k === view ? 'on' : ''}">${ic(i)}${t}${k === 'requests' && nReq ? `<span class="n">${nReq}</span>` : ''}${k === 'questions' && nQ ? `<span class="n">${nQ}</span>` : ''}${k === 'stances' && nDraft() ? `<span class="n">${nDraft()}</span>` : ''}${k === 'publish' && changes().length ? `<span class="n">${changes().length}</span>` : ''}</a>`).join('')}
     <div class="lab">Your second brain</div><a href="${BASE}profile/?u=${id}&focus=owner">${ic('eye')}View public profile</a><a href="${BASE}profile/?u=${id}&tab=chat&focus=owner">${ic('chat')}Test chat</a>

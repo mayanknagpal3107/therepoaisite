@@ -96,11 +96,15 @@ async function loadPhotos() {
 function header(opts = {}) {
   return window.RepoNav.html({ id: 'top', cls: opts.line ? 'rn-sc' : '', current: /\/admin\//.test(location.pathname) ? 'admin' : 'platform', modeAttrs: 'data-act="theme"', extra: `<div class="mid">${opts.mid || ''}</div>` });
 }
+const BACK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>';
+function goBack(fallback) { let same = false; try { same = document.referrer && new URL(document.referrer).origin === location.origin && document.referrer !== location.href; } catch (e) {} if (same && history.length > 1) history.back(); else location.href = fallback || '/'; }
+function backBtn(label, fallback, cls = '') { return `<a href="${fallback || '/'}" class="back-btn ${cls}" data-act="back" data-fallback="${fallback || '/'}" aria-label="${label}">${BACK_SVG}<span class="tip">${label}</span><span class="lbl">${label}</span></a>`; }
 function rail(on) {
   // Second Brain owner flow (focus): one way back to the studio, nothing else from the platform
   if (document.documentElement.dataset.focus === 'owner') { const u = new URLSearchParams(location.search).get('u'); return `<nav class="rail" aria-label="Main"><a href="${BASE}studio/${u ? '?u=' + u : ''}" class="on" aria-label="Back to your studio">${ic('user')}<span class="tip">Back to your studio</span></a></nav>`; }
   const items = [['discover', 'compass', 'Discover', BASE], ['people', 'users', 'People', BASE + '#people'], ['chats', 'chat', 'Chats', BASE + '#chats'], ['likes', 'heart', 'Saved', BASE + '#saved'], ['studio', 'user', 'My second brain', BASE + 'studio/'], ['council', 'spark', 'Wisdom Circle', '/wisdom-circle/']];
-  return `<nav class="rail" aria-label="Main">${items.map(([k, i, t, h]) => `<a href="${h}" class="${on === k ? 'on' : ''}" aria-label="${t}">${ic(i)}<span class="tip">${t}</span></a>`).join('')}<a href="#" class="compose" data-act="perspective" aria-label="Add your perspective">${ic('edit')}<span class="tip">Add your perspective</span></a></nav>`;
+  const bk = on === 'discover' ? backBtn('Back to Repo home', '/') : backBtn('Back', BASE);
+  return `<nav class="rail" aria-label="Main">${bk}<span class="rail-sep"></span>${items.map(([k, i, t, h]) => `<a href="${h}" class="${on === k ? 'on' : ''}" aria-label="${t}">${ic(i)}<span class="tip">${t}</span></a>`).join('')}<a href="#" class="compose" data-act="perspective" aria-label="Add your perspective">${ic('edit')}<span class="tip">Add your perspective</span></a></nav>`;
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
@@ -109,6 +113,7 @@ document.addEventListener('click', e => {
   else if (act === 'signup' || act === 'login') { e.preventDefault(); signup({ mode: act }); }
   else if (act === 'perspective') { e.preventDefault(); addPerspective(); }
   else if (act === 'close') { closeModal(); }
+  else if (act === 'back') { e.preventDefault(); goBack(a.dataset.fallback); }
 });
 
 /* ---------- modal + toast ---------- */
@@ -302,5 +307,5 @@ const topicName = t => (D.TOPICS.find(x => x.id === t) || {}).name || '';
 function orbMount() { if (window.orbMood || window.__orbLoaded) return; window.__orbLoaded = true; const s = document.createElement('script'); s.src = '/kit/orb.js'; document.body.appendChild(s); }
 window.orbMount = orbMount;
 
-window.T = { handleUrl, stancesFor, stanceText, toolStack, takeToWork, memKey, forgotten, TOPIC_WORDS, D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, modal, closeModal, toast, signup, requireUser, talkToReal, shareTwin, addPerspective, answer, fmtAgo, covTag, groupName, topicName, setTheme, BASE, toks, hash, initials };
+window.T = { backBtn, goBack, handleUrl, stancesFor, stanceText, toolStack, takeToWork, memKey, forgotten, TOPIC_WORDS, D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, modal, closeModal, toast, signup, requireUser, talkToReal, shareTwin, addPerspective, answer, fmtAgo, covTag, groupName, topicName, setTheme, BASE, toks, hash, initials };
 })();
