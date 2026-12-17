@@ -27,12 +27,7 @@ const finder = mode => `
         <span class="count" id="count"></span>
       </div>
       <div id="awardList" data-mode="${mode}"></div>`;
-const suggest = `
-      <form class="suggest" id="suggest">
-        <div><h3>Not sure where your work fits?</h3><p>Describe it in a sentence and we'll suggest awards.</p></div>
-        <div><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" placeholder="e.g. I rebuilt our payments system so we could launch in three new cities" aria-label="Describe your work" style="flex:1 1 260px"><button class="go pri" type="submit">Suggest awards</button></div></div>
-        <div class="out" aria-live="polite"></div>
-      </form>`;
+const suggest = ``;
 const faq = qs => `<div class="faq">${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
 
 /* =========================== /awards/ =========================== */
