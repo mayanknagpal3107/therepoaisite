@@ -30,7 +30,7 @@ const pages = [
 
 const out = `${read('tools/ask-core.md').trim()}
 
-## All seventeen awards
+## All twenty-seven awards
 ${Object.values(fam).map(f => `${f.name}: ${f.line}`).join(' ')}
 ${awards}
 

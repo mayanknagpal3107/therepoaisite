@@ -106,7 +106,7 @@ const J = p => ({ src: '/jury/?embed=1#/admin/' + p, jury: true });
 const TABS = [
   { id: 'home', name: 'Overview', icon: 'grid' },
   { h: 'Programmes' },
-  { id: 'awards', name: 'Awards', icon: 'trophy', line: 'The Repo Awards 2027: five families, seventeen awards, every application in one place.',
+  { id: 'awards', name: 'Awards', icon: 'trophy', line: 'The Repo Awards 2027: five families, twenty-seven awards, every application in one place.',
     subs: [['overview', 'Overview'], ['applications', 'Applications'], ['categories', 'Categories']], count: () => apps().length },
   { id: 'summit', name: 'Summit', icon: 'mic', line: 'Invite only. A council reviews applications every two weeks and invites the most serious builders.',
     subs: [['applications', 'Applications'], ['invited', 'Invited'], ['council', 'Council']], count: () => summitApps().filter(a => decision(a.email) === 'new').length },
@@ -166,7 +166,7 @@ P.home = () => {
   return `<p class="eb">Admin portal</p><h1>Run <em>the Repo.</em></h1>
     <p class="lede">${U ? 'Hi ' + esc(U.name.split(' ')[0]) + '. ' : ''}Every programme and app in one place. The rest of the site is hidden while you're here; "Back to site" takes you out.</p>
     <div class="cards">
-      ${card('awards', 'trophy', 'Awards', 'Seventeen awards in five families. Applications, categories and their status.', [[A.length, 'applications'], [live, 'live'], [AW().length, 'awards']])}
+      ${card('awards', 'trophy', 'Awards', 'Twenty-seven awards in five families. Applications, categories and their status.', [[A.length, 'applications'], [live, 'live'], [AW().length, 'awards']])}
       ${card('summit', 'mic', 'Summit', 'Applications for the invite-only Summit, the council review and who is invited.', [[S.filter(a => decision(a.email) === 'new').length, 'to review'], [S.filter(a => decision(a.email) === 'invited').length, 'invited']])}
       ${card('nominations', 'pen', 'Nominations', 'Jury nominations and private nominator links for industry leaders.', [[nominators().filter(n => n.active !== false).length, 'live links'], [nomInbox().length, 'via links'], [juryNoms().length, 'by jury']])}
       ${card('jury', 'gavel', 'Jury App', 'Vote control, jury vote status, publishing and the audit trail.', [[juryUsers().filter(u => u.role !== 'admin' && u.active).length || 4, 'jurors'], [(jury() ? jury().audit.length : 0), 'audit entries']])}

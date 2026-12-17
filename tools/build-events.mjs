@@ -81,12 +81,12 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
   <section class="sec" id="awards">
     <div class="wrap">
       <p class="eyebrow"><b>02</b> · The awards</p>
-      <h2>Five families. <em>Seventeen awards.</em></h2>
+      <h2>Five families. <em>Twenty-seven awards.</em></h2>
       <p class="lede">Each recognises one kind of work, whether you’re building your own company or inside someone else’s. For individuals and very early teams.</p>
       ${finder('preview')}
       <p class="note">Every award takes applications, with two exceptions. The Grand Jury Prize has no entry: the Grand Jury chooses it from the shortlist. First Angel Cheque is by private invitation.</p>
       ${suggest}
-      <p class="after"><a class="go alt" href="/awards/categories/">See all 17 awards ${GO}</a></p>
+      <p class="after"><a class="go alt" href="/awards/categories/">See all 27 awards ${GO}</a></p>
     </div>
   </section>
 
@@ -200,13 +200,13 @@ ${foot()}  </section>
 ` + mbar(`Entries close ${DATE}`) + tail('awards', 'Awards'));
 
 /* =========================== /awards/categories/ =========================== */
-write('awards/categories/index.html', head({ title: 'The awards · The Repo Awards 2027', desc: 'Five families, seventeen awards. Each recognises one kind of work.', ev: 'awards', extra: '\n<script src="/awards/data.js"></script>' })
+write('awards/categories/index.html', head({ title: 'The awards · The Repo Awards 2027', desc: 'Five families, twenty-seven awards. Each recognises one kind of work.', ev: 'awards', extra: '\n<script src="/awards/data.js"></script>' })
 + nav('awards') + `
 <main>
   <section class="aw-hero">
     <div class="wrap">
       <p class="crumbs"><a href="/awards/">The Repo Awards 2027</a><span>/</span><span>The awards</span></p>
-      <h1 class="hero-h" data-rise style="margin:0;font:500 clamp(46px,8vw,120px)/.98 var(--font);letter-spacing:-.05em;max-width:14ch">Five families. <span data-a>Seventeen awards.</span></h1>
+      <h1 class="hero-h" data-rise style="margin:0;font:500 clamp(46px,8vw,120px)/.98 var(--font);letter-spacing:-.05em;max-width:14ch">Five families. <span data-a>Twenty-seven awards.</span></h1>
       <p class="sub" style="margin:24px 0 0;max-width:56ch;color:var(--pg-ink-2);font-size:clamp(17px,1.5vw,21px);line-height:1.55">Each recognises one kind of work, whether you’re building your own company or inside someone else’s. For individuals and very early teams. Open any award for its criteria, or apply from its card.</p>
       ${finder('all')}
       <p class="note">Every award takes applications, with two exceptions. The Grand Jury Prize has no entry: the Grand Jury chooses it from the shortlist. First Angel Cheque is by private invitation.</p>
@@ -234,7 +234,7 @@ ${foot()}  </section>
 ` + mbar(`Entries close ${DATE}`) + tail('awards', 'Awards'));
 
 /* =========================== /awards/categories/<slug>/ =========================== */
-const forWho = { grand: 'Founders and operators across the whole shortlist', craft: 'Operators, by function, inside a team', outliers: 'Founders, before it’s obvious', breakthroughs: 'Builders working with AI and hardware in India', angels: 'Angels who backed a founder early, by private invitation' };
+const forWho = { grand: 'Founders and operators across the whole shortlist', craft: 'Operators, by function, inside a team', outliers: 'Founders, before it’s obvious', breakthroughs: 'Builders working with AI and hardware in India', angels: 'Angels, and the companies that make founders: alumni networks and first customers' };
 const entryText = a => a.entry === 'none' ? 'No entry. Chosen by the Grand Jury from the shortlist.' : a.entry === 'founder' ? 'By private invitation only.' : 'Apply with your work.';
 const decidedBy = a => a.family === 'grand' ? 'The Grand Jury' : 'The award jury';
 AWARDS.forEach((a, i) => {
@@ -302,7 +302,7 @@ AWARDS.forEach((a, i) => {
     <img class="mark" src="/kit/logo/repo.svg" alt="">
     <p class="big">Show us the work, <span data-a>before it’s obvious.</span></p>
     <p class="line">Free to enter. Entries close ${DATE}.</p>
-    <div class="btns">${a.entry === 'none' ? '<a class="go pri" href="/awards/categories/">See all 17 awards</a>' : (a.entry === 'founder' ? '<a class="go pri" href="/awards/categories/">See all awards</a>' : `<button class="go pri" type="button" data-apply data-award="${esc(a.name)}">Start applying</button>`)}<a class="go alt" href="/awards/categories/">All awards</a></div>
+    <div class="btns">${a.entry === 'none' ? '<a class="go pri" href="/awards/categories/">See all 27 awards</a>' : (a.entry === 'founder' ? '<a class="go pri" href="/awards/categories/">See all awards</a>' : `<button class="go pri" type="button" data-apply data-award="${esc(a.name)}">Start applying</button>`)}<a class="go alt" href="/awards/categories/">All awards</a></div>
 ${foot()}  </section>
 </main>
 ` + mbar(`Entries close ${DATE}`) + tail('awards', 'Awards'));

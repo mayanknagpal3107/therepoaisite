@@ -11,7 +11,7 @@ These are the facts Ask Repo answers from. Everything here is already public on 
 
 ## The Repo Awards 2027 (/awards/)
 - "For India's outliers, found early." Awards for young founders and operators building in India, mostly in their twenties, building inside scaled companies or on something of their own. Judged on the work itself by independent juries.
-- Five families, seventeen awards: Grand Jury, Craft, Outliers, Breakthroughs, Angels. Every award takes applications except two: the Grand Jury Prize has no entry (the Grand Jury picks it from the shortlist), and First Angel Cheque is by private invitation.
+- Five families, twenty-seven awards: Grand Jury, Craft, Outliers, Breakthroughs, Ecosystem. KPMG's evidence document sets the criteria and evidence for each. Every award takes applications except two: the Grand Jury Prize has no entry (the Grand Jury picks it from the shortlist), and First Angel Cheque is by private invitation.
 - Free to enter. Entry opens and closes: dates to be confirmed. Shortlist announced: date to be confirmed. Winners are announced at The Repo Summit, April–May 2027, Bengaluru.
 - Who can enter: early in your career; individuals and very early teams; founders and operators (your own company or inside someone else's); backed by any firm or none; building in India.
 - No public nominations. Only the jury, and people invited with a private link, can put someone forward. Everyone else applies with their own work at /awards/apply/ (sign in, check your profile, then the application).
@@ -53,25 +53,35 @@ These are the facts Ask Repo answers from. Everything here is already public on 
 ## Things that are not decided yet (always say "to be confirmed")
 Exact Summit date and venue; Summit cost; Awards entry open and close dates; shortlist date; juror and host names; award criteria details; whether you can enter more than one award; contact email; how non-shortlisted people attend the Summit; anything about funding, budgets, sponsors or partners not listed above.
 
-## All seventeen awards
-Grand Jury: The headline honours, chosen from across the shortlist. Craft: For operators, by function: the work done inside a team. Outliers: For founders, before it's obvious. Breakthroughs: For what AI makes possible. Angels: For the people who back founders first.
+## All twenty-seven awards
+Grand Jury: The headline honours, chosen from across the shortlist. Craft: For operators, by function: the work done inside a team. Outliers: For founders, before it's obvious. Breakthroughs: For what AI makes possible. Ecosystem: For the people and companies who make founders possible.
 - Grand Jury Prize (Grand Jury; /awards/categories/grand-jury-prize/): Work that stands out across the whole shortlist, whatever its category. No entry: chosen by the Grand Jury.
 - Builder of the Year (Grand Jury; /awards/categories/builder-of-the-year/): A founder or operator whose calls this year, made under real uncertainty, changed what their team could do, including a time they changed their mind.
+- Startup of the Year (Grand Jury; /awards/categories/startup-of-the-year/): A company whose results this year would stand out anywhere in the world, and the two or three decisions that got it there.
 - Product (Craft; /awards/categories/product/): A product decision you owned that changed what users do, and what you cut to make room for it.
 - Design (Craft; /awards/categories/design/): A design choice, and the user insight behind it, that changed how people behave.
 - Engineering (Craft; /awards/categories/engineering/): Something you built or rebuilt that made new things possible under real operating conditions.
 - Growth (Craft; /awards/categories/growth/): A route to customers, or a deal, that you opened up, and the insight that made it work.
+- Go-to-Market (Craft; /awards/categories/go-to-market/): A route to customers others didn't take, that grew without paid spend and kept customers past six months.
 - Brand (Craft; /awards/categories/brand/): A change in how a company was seen that changed who chose it.
 - Talent (Craft; /awards/categories/talent/): A people decision that changed what a team could do.
 - Finance (Craft; /awards/categories/finance/): A financial call that gave a company room to act. Fundraising itself is outside this award.
+- Legal (Craft; /awards/categories/legal/): A legal or regulatory route you found through, that opened up the business and that others now use.
+- Operations (Craft; /awards/categories/operations/): An operation rebuilt at its breaking point, under load, that held at a higher volume and made things better for customers.
 - Ten People or Fewer (Outliers; /awards/categories/ten-people-or-fewer/): A team of ten or fewer doing work most companies would need many more people for.
 - The Unpopular Decision (Outliers; /awards/categories/the-unpopular-decision/): A call you made against real opposition, and the reasoning that held up.
 - The Rebuild (Outliers; /awards/categories/the-rebuild/): Leading the rebuild of something established, in your own company or someone else's: what you stopped, and what it cost.
+- Outlier Product of the Year (Outliers; /awards/categories/outlier-product-of-the-year/): A product launched in the last 12 months that nobody saw coming, and that customers use and come back to.
+- Second Act (Outliers; /awards/categories/second-act/): A founder whose first company closed, building again: what they learned, and how the new company is doing.
+- Disruptor (Outliers; /awards/categories/disruptor/): A company that changed the rules of its industry, so that the established players had to respond.
 - Agent of the Year (Breakthroughs; /awards/categories/agent-of-the-year/): An AI agent doing a real job in production in India, with a verified result, a named failure and a person accountable.
 - Maker of the Year (Breakthroughs; /awards/categories/maker-of-the-year/): A machine built in India that does its job in the field, judged on use and reliability.
 - AI for India (Breakthroughs; /awards/categories/ai-for-india/): AI that works for people in India where existing tools fell short, whether on language, documents, cost or infrastructure.
+- Global from India (Breakthroughs; /awards/categories/global-from-india/): A company built in India that wins customers abroad against global players, with verified revenue from outside India.
 - Open Source (Breakthroughs; /awards/categories/open-source/): An open-source project built from India that others depend on.
-- First Angel Cheque (Angels; /awards/categories/first-angel-cheque/): The angel who backed a founder first, and what they saw that others missed. By private invitation.
+- First Angel Cheque (Ecosystem; /awards/categories/first-angel-cheque/): The angel who backed a founder first, and what they saw that others missed. By private invitation.
+- The Cradle (Ecosystem; /awards/categories/the-cradle/): A company whose people leave to found companies of their own: the founders it made, for its size.
+- First Order (Ecosystem; /awards/categories/first-order/): A company that placed the first real order with a startup, changed how it buys to do it, and paid fast and fair.
 
 ## Skills on the shelf (outlier tier)
 - First-principles teardown (after Elon Musk, Richard Feynman): Breaks a belief down to what is physically true, then rebuilds the answer from there
@@ -100,11 +110,9 @@ The Repo is open. A place for India's founders to learn from people who've done 
 What one generation the next one
 learned the hard way, starts with.
 What one generation of founders learned the hard way, the next one starts with.
-The Repo’s
-first year.
-A Summit and
-the Awards.
-Two ways in for India's founders this year. One working day to get unstuck, and one set of awards for the craft behind great companies.
+Year one · 2027
+What we’re launching in the first year.
+Two ways in for founders this year. One working day to get unstuck, and one set of awards for the craft behind great companies.
 The Repo, all year
 Learn from people who've done it.
 Two ways in, open today. Browse freely, and sign in once to ask.
@@ -120,16 +128,18 @@ Show Off the Record
 Map India AI, mapped
 Report The Outlier Report
 Watch and read
+Or go straight to the thesis
 A letter to the founders who come next.
 Not that long ago, founding or working at a startup in India was an unusual and rare choice. But things have changed dramatically in the last two decades as the startups our entrepreneurs built came to serve hundreds of millions of people in India and overseas.
 This wouldn't have been possible without the bold and ambitious people who left safer jobs to build these companies, and the families who stood by them. We're also thankful to the investors who backed founders early and in the public markets, and to the policymakers behind the public digital rails that all of us build on.
 Most of all, we're grateful to the founders who went first. Their companies showed the rest of us what was possible, and many of today's founders learned the craft working at those firms.
 They're now bringing that experience to startups of their own, at a time when AI has given founders in India more to work with than any generation before them. We expect some of the most important companies of this era to be built here, known for world-class craft and for winning customers around the world.
-The founders building such companies take their cues from what they see us celebrate. We'd like that to be the unglamorous craft behind great companies. And we want founders anywhere in India to learn it from people who've done it before.
-We're founders, operators and investors from across the startup industry, and we're coming together to build The Repo.
+The founders building such companies take their cues from what they see us celebrate . We'd like that to be the unglamorous craft behind great companies. And we want founders anywhere in India to learn it from people who've done it before .
+We're founders, operators and investors from across the startup industry, and we're coming together to build The Repo .
 Paragraphs on the Awards and the Summit, to be finalised.
 Most of us learned how to build from people who'd done it before us. We'd like to do the same for the founders who come next, and we hope you'll join us.
 Signed,
+Where this letter goes next Read the Repo thesis
 From India's best to the world's best. Learn more about the Summit and Awards .
 Second Brain Wisdom Circle Skills Your account
 Contact
@@ -154,10 +164,10 @@ What we celebrate, we become.
 Every year, The Repo Awards name the young founders and operators India will build with next, most of them in their twenties, building inside scaled companies or on something of their own. Independent juries judge the work itself, what was built, decided or made possible, so the people behind it are recognised while only a small circle knows how good they are. The shortlist joins The Repo, and the winners spend the next year with mentors and with each other.
 Explore the awards
 02 · The awards
-Five families. Seventeen awards.
+Five families. Twenty-seven awards.
 Each recognises one kind of work, whether you’re building your own company or inside someone else’s. For individuals and very early teams.
 Every award takes applications, with two exceptions. The Grand Jury Prize has no entry: the Grand Jury chooses it from the shortlist. First Angel Cheque is by private invitation.
-See all 17 awards
+See all 27 awards
 03 · What it leads to
 The award is the way in.
 The juries choose a shortlist of about 125 and, from it, 20 to 25 winners. Both join The Repo.

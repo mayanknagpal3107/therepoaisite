@@ -27,8 +27,8 @@
      link   { type:'link', id, label, hint, note }          a URL (video links too)
      table  { type:'table', id, label, hint, fields:[{ f, label, opts?, num?, url? }], add }
      yesno  { type:'yesno', id, note }
-   Keys are the slugs in awards/data.js. Awards KPMG lists that the site does not list yet are
-   kept below (KPMG_ONLY), ready for when they are added to awards/data.js. */
+   Keys are the slugs in awards/data.js (27 awards). The 10 in KPMG_ONLY were added to the site
+   on 17 Dec 2026 (Mayank); the name is kept so it is clear where they came from. */
 (() => {
 const ans = rows => ({ type: 'text', id: 'a', rows: rows || 5 });
 const pdf = (id, label, why) => ({ type: 'file', id, label, hint: why });
@@ -287,8 +287,7 @@ const Q = {
 ] }
 };
 
-/* Awards in KPMG's document that awards/data.js does not list yet. Ready to go live the moment
-   they are added there (add the slug below to AWARDS). */
+/* The 10 awards from KPMG's document that were not in Hari's v2 list. */
 const KPMG_ONLY = {
 'startup-of-the-year': { kpmg: 'Startup of the Year', family: 'grand', steps: [
   C('yardstick', 'World-Class Yardstick', 'the global benchmark',

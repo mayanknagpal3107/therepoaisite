@@ -1,12 +1,14 @@
-/* The Repo Awards 2027: five families, seventeen awards.
-   Source: Hari's "The Repo website: Awards and Summit pages", Awards page v2 (final).
+/* The Repo Awards 2027: five families, twenty-seven awards.
+   Source: Hari's "The Repo website: Awards and Summit pages", Awards page v2 (final), plus the 10 further
+   awards in KPMG's "Evidence Collection and Participant Journey" (Nov 2026), added at Mayank's call on 17 Dec.
+   Criteria and evidence per award: awards/apply/questions.js.
    Used by /awards/, /awards/categories/ and tools/build-awards.mjs (which writes one page per award). */
 window.AWARD_FAMILIES = [
   { id: 'grand', name: 'Grand Jury', line: 'The headline honours, chosen from across the shortlist.' },
   { id: 'craft', name: 'Craft', line: 'For operators, by function: the work done inside a team.' },
   { id: 'outliers', name: 'Outliers', line: "For founders, before it's obvious." },
   { id: 'breakthroughs', name: 'Breakthroughs', line: 'For what AI makes possible.' },
-  { id: 'angels', name: 'Angels', line: 'For the people who back founders first.' }
+  { id: 'angels', name: 'Ecosystem', line: 'For the people and companies who make founders possible.' }
 ];
 window.AWARDS = [
   { slug: 'grand-jury-prize', name: 'Grand Jury Prize', family: 'grand', entry: 'none',
@@ -15,6 +17,9 @@ window.AWARDS = [
   { slug: 'builder-of-the-year', name: 'Builder of the Year', family: 'grand', entry: 'both',
     line: 'A founder or operator whose calls this year, made under real uncertainty, changed what their team could do, including a time they changed their mind.',
     tags: 'builder founder operator calls uncertainty decisions changed mind leadership' },
+  { slug: 'startup-of-the-year', name: 'Startup of the Year', family: 'grand', entry: 'both',
+    line: 'A company whose results this year would stand out anywhere in the world, and the two or three decisions that got it there.',
+    tags: 'startup company year global benchmark results impact decisions' },
   { slug: 'product', name: 'Product', family: 'craft', entry: 'both',
     line: 'A product decision you owned that changed what users do, and what you cut to make room for it.',
     tags: 'product manager pm roadmap feature users cut prioritise' },
@@ -27,6 +32,9 @@ window.AWARDS = [
   { slug: 'growth', name: 'Growth', family: 'craft', entry: 'both',
     line: 'A route to customers, or a deal, that you opened up, and the insight that made it work.',
     tags: 'growth marketing sales distribution customers deal partnership go-to-market gtm' },
+  { slug: 'go-to-market', name: 'Go-to-Market', family: 'craft', entry: 'both',
+    line: "A route to customers others didn't take, that grew without paid spend and kept customers past six months.",
+    tags: 'go-to-market gtm distribution channel organic retention customers' },
   { slug: 'brand', name: 'Brand', family: 'craft', entry: 'both',
     line: 'A change in how a company was seen that changed who chose it.',
     tags: 'brand marketing positioning story creative perception' },
@@ -36,6 +44,12 @@ window.AWARDS = [
   { slug: 'finance', name: 'Finance', family: 'craft', entry: 'both',
     line: 'A financial call that gave a company room to act. Fundraising itself is outside this award.',
     tags: 'finance cfo cash runway pricing unit economics money' },
+  { slug: 'legal', name: 'Legal', family: 'craft', entry: 'both',
+    line: 'A legal or regulatory route you found through, that opened up the business and that others now use.',
+    tags: 'legal regulatory compliance law court approval precedent' },
+  { slug: 'operations', name: 'Operations', family: 'craft', entry: 'both',
+    line: 'An operation rebuilt at its breaking point, under load, that held at a higher volume and made things better for customers.',
+    tags: 'operations ops supply chain logistics process scale delivery' },
   { slug: 'ten-people-or-fewer', name: 'Ten People or Fewer', family: 'outliers', entry: 'both',
     line: 'A team of ten or fewer doing work most companies would need many more people for.',
     tags: 'small team lean ten people fewer tiny startup efficient' },
@@ -45,6 +59,15 @@ window.AWARDS = [
   { slug: 'the-rebuild', name: 'The Rebuild', family: 'outliers', entry: 'both',
     line: "Leading the rebuild of something established, in your own company or someone else's: what you stopped, and what it cost.",
     tags: 'rebuild turnaround transformation established company stopped' },
+  { slug: 'outlier-product-of-the-year', name: 'Outlier Product of the Year', family: 'outliers', entry: 'both',
+    line: 'A product launched in the last 12 months that nobody saw coming, and that customers use and come back to.',
+    tags: 'product launch new unique bold bet usage customers' },
+  { slug: 'second-act', name: 'Second Act', family: 'outliers', entry: 'both',
+    line: 'A founder whose first company closed, building again: what they learned, and how the new company is doing.',
+    tags: 'second act failure comeback serial founder shut down lessons' },
+  { slug: 'disruptor', name: 'Disruptor', family: 'outliers', entry: 'both',
+    line: 'A company that changed the rules of its industry, so that the established players had to respond.',
+    tags: 'disruptor disruption incumbents market shift rules industry' },
   { slug: 'agent-of-the-year', name: 'Agent of the Year', family: 'breakthroughs', entry: 'both',
     line: 'An AI agent doing a real job in production in India, with a verified result, a named failure and a person accountable.',
     tags: 'ai agent llm automation production agentic' },
@@ -54,10 +77,19 @@ window.AWARDS = [
   { slug: 'ai-for-india', name: 'AI for India', family: 'breakthroughs', entry: 'both',
     line: 'AI that works for people in India where existing tools fell short, whether on language, documents, cost or infrastructure.',
     tags: 'ai india language indic documents cost infrastructure bharat' },
+  { slug: 'global-from-india', name: 'Global from India', family: 'breakthroughs', entry: 'both',
+    line: 'A company built in India that wins customers abroad against global players, with verified revenue from outside India.',
+    tags: 'global export saas international revenue abroad from india' },
   { slug: 'open-source', name: 'Open Source', family: 'breakthroughs', entry: 'both',
     line: 'An open-source project built from India that others depend on.',
     tags: 'open source oss github library developer community' },
   { slug: 'first-angel-cheque', name: 'First Angel Cheque', family: 'angels', entry: 'founder',
     line: 'The angel who backed a founder first, and what they saw that others missed.',
-    tags: 'angel investor cheque check first backer early investment' }
+    tags: 'angel investor cheque check first backer early investment' },
+  { slug: 'the-cradle', name: 'The Cradle', family: 'angels', entry: 'both',
+    line: 'A company whose people leave to found companies of their own: the founders it made, for its size.',
+    tags: 'cradle alumni founders factory culture ecosystem talent' },
+  { slug: 'first-order', name: 'First Order', family: 'angels', entry: 'both',
+    line: 'A company that placed the first real order with a startup, changed how it buys to do it, and paid fast and fair.',
+    tags: 'first order customer procurement corporate enterprise buyer contract' },
 ];
