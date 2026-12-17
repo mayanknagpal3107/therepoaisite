@@ -109,9 +109,13 @@ img { display: block; max-width: 100%; }
 /* 2 · built by founders: a wall of words sweeps past the logo, the letters turn */
 #built { height: 240vh; }
 #built .wall { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 0; pointer-events: none; }
-#built .row { white-space: nowrap; font: 500 clamp(32px, 5vw, 64px)/1.2 var(--font); letter-spacing: -.035em; color: var(--pg-ghost); will-change: transform; }
+#built .row { white-space: nowrap; font: 400 clamp(20px, 2.4vw, 30px)/1.55 var(--font); letter-spacing: -.015em; color: var(--pg-ghost); will-change: transform; }
+#built .row i { font-style: normal; margin: 0 .9em; opacity: .6; }
+#built .row .lit { color: var(--pg-mute); transition: color .6s; }
+#built.flip .row .lit { color: var(--pg-ink-2, var(--pg-mute)); }
+#built .core::before { content: ""; position: absolute; inset: -14vh -18vw; background: radial-gradient(closest-side, var(--pg) 55%, transparent); z-index: -1; pointer-events: none; }
 #built .core { position: relative; z-index: 1; display: grid; justify-items: center; gap: clamp(18px, 3vh, 28px); text-align: center; padding: 0 20px; }
-#built .ln { font: 500 clamp(36px, 6vw, 80px)/1.05 var(--font); letter-spacing: -.04em; margin: 0; position: relative; height: 1.15em; width: min(92vw, 900px); }
+#built .ln { font: 500 clamp(32px, 5.2vw, 72px)/1.05 var(--font); letter-spacing: -.04em; margin: 0; position: relative; height: 1.15em; width: min(92vw, 900px); }
 #built .ln span { position: absolute; inset: 0; transition: clip-path .55s var(--ease), transform .55s var(--ease); }
 #built .ln span.out-up { clip-path: inset(0 0 100% 0); transform: translateY(-.15em); }
 #built .ln span.out-dn { clip-path: inset(100% 0 0 0); transform: translateY(.15em); }
@@ -283,14 +287,14 @@ img { display: block; max-width: 100%; }
   </section>
 
   <!-- 2 · built by founders, for the founders who come next -->
-  <section class="stage" id="built" aria-label="Built by founders for the founders who come next.">
+  <section class="stage" id="built" aria-label="What one generation of founders learned the hard way, the next one starts with.">
     <div class="pin">
       <div class="wall" id="wall" aria-hidden="true"></div>
       <div class="core">
-        <p class="ln" aria-hidden="true"><span class="v" data-a>Built by</span><span class="out-dn" data-b>for the founders</span></p>
+        <p class="ln" aria-hidden="true"><span class="v" data-a>What one generation</span><span class="out-dn" data-b>the next one</span></p>
         <div class="mark-wrap" aria-hidden="true"><div class="tile"><b></b><b></b></div><div class="tile"><b></b><b></b></div><div class="tile"><b></b><b></b></div><div class="tile"><b></b><b></b></div></div>
-        <p class="ln" aria-hidden="true"><span class="v" data-a>founders</span><span class="out-dn" data-b>who come next.</span></p>
-        <p class="sr">Built by founders, for the founders who come next.</p>
+        <p class="ln" aria-hidden="true"><span class="v" data-a>learned the hard way,</span><span class="out-dn" data-b>starts with.</span></p>
+        <p class="sr">What one generation of founders learned the hard way, the next one starts with.</p>
       </div>
     </div>
   </section>
@@ -469,11 +473,13 @@ const words = [...h1.querySelectorAll('.w')];
 const built = $('#built'), wall = $('#wall');
 function buildWall() {
   wall.innerHTML = '';
-  const rows = Math.ceil(innerHeight / 70) + 1, phrase = ['Built', 'by', 'founders', 'for', 'the', 'founders', 'who', 'come', 'next.'];
+  // the lessons founders pass on: the texture behind the line
+  const L = ['Charge from day one', 'Talk to ten customers before you write code', 'Hire people who have done it twice', 'Kill the feature nobody uses', 'Raise when you don\u2019t need to', 'Sell it yourself until it hurts', 'Distribution beats product', 'Write the memo before the meeting', 'Stay default alive', 'Hire slow, part fast', 'Price is a feature', 'Own the customer', 'Make the hard call this week', 'Small team, high bar', 'Build for Bharat, then the world', 'Ship, then polish', 'Find your first ten customers by hand', 'Say no to good deals', 'Know your numbers cold', 'Pay for great people early'];
+  const rows = Math.ceil(innerHeight / 46) + 1;
   for (let r = 0; r < rows; r++) {
     const d = document.createElement('div'); d.className = 'row';
-    let s = ''; for (let k = 0; k < 18; k++) s += phrase[(k + r * 3) % phrase.length] + (((k * 7 + r * 5) % 5 === 0) ? '\u2003\u2003\u2003 ' : ' ');
-    d.textContent = s; d.dataset.dir = r % 2 ? -1 : 1; d.dataset.off = (r * 137) % 400; wall.append(d);
+    let h = ''; for (let k = 0; k < 9; k++) { const i = (k * 3 + r * 7) % L.length; h += `<span${(k + r) % 7 === 3 ? ' class="lit"' : ''}>${L[i]}</span><i>\u00b7</i>`; }
+    d.innerHTML = h; d.dataset.dir = r % 2 ? -1 : 1; d.dataset.off = (r * 137) % 400; wall.append(d);
   }
 }
 buildWall();
