@@ -544,3 +544,25 @@ a.qs, a.dd, a.who-chip, a.cl-item, a.task, .pv a.head, a.opt { text-decoration: 
   .rn:has(.mid .tabs-top) { margin-bottom: 52px; }
   .rn .mid:has(.tabs-top) { position: absolute; top: 60px; left: 0; right: 0; justify-content: center; padding: 6px 12px; background: var(--rn-bg); border-bottom: 1px solid var(--rn-line); }
 }
+
+/* stance cards, layers, interview, publish gate */
+.layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+@media (max-width: 700px) { .layers { grid-template-columns: 1fr; } }
+.lay { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 16px; background: var(--t-side); text-decoration: none; color: inherit; }
+.lay.on { background: var(--t-blue-bg); }
+.lay .n, .gate .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--t-panel); font: 500 13px var(--font); flex: none; }
+.lay b { font-weight: 500; display: block; font-size: 14px; } .lay small { color: var(--t-mute); font-size: 12px; }
+.stances { display: grid; gap: 10px; max-width: 760px; }
+.stance { border: 1px solid var(--t-line); border-radius: 20px; padding: 16px 18px; background: var(--t-panel); }
+.stance.draft { border-style: dashed; }
+.stance .sh { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.stance h4 { margin: 10px 0 4px; font: 500 17px/1.3 var(--font); }
+.stance .pos { margin: 0 0 8px; font-size: 15px; line-height: 1.5; }
+.stance .kv { margin: 0 0 6px; font-size: 14px; color: var(--t-ink-2); } .stance .kv b { font-weight: 500; color: var(--t-mute); font-size: 12px; display: block; }
+.stance .sa { display: flex; gap: 6px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.gate { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 20px; background: var(--t-side); flex-wrap: wrap; }
+.gate .gs { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+.gate .gs .n { grid-row: span 2; } .gate .gs b { font-weight: 500; font-size: 14px; } .gate .gs small { color: var(--t-mute); font-size: 12px; }
+.gate .gs.on .n { background: var(--t-btn); color: var(--t-btn-ink); }
+.gate .gl { flex: 1; min-width: 20px; height: 1px; background: var(--t-line); }
+@media (max-width: 600px) { .gate .gl { display: none; } .gate { flex-direction: column; align-items: flex-start; } }

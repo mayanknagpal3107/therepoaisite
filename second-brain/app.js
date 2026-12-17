@@ -243,8 +243,15 @@ const TOPIC_WORDS = {
 const toks = s => (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !STOP.has(w) && w.length > 1);
 const memKey = (kind, text) => kind + ':' + String(text).slice(0, 80);
 const forgotten = (pid, kind, text) => (((S.forgot || {})[pid]) || []).includes(memKey(kind, text));
-function corpus(p) {
+/* three layers, in priority order:
+   1. stance cards written or approved by the person (override everything)
+   2. corpus: talks, posts, essays, their own answers, retrieved with citations
+   3. voice guide: tone, bluntness, pet phrases (applied to the wording only) */
+const stancesFor = (pid, draft) => draft ? (S.stances && S.stances[pid] || []).filter(x => x.status !== 'superseded' && x.status !== 'rejected') : ((S.pub && S.pub[pid] && S.pub[pid].stances) || []);
+const stanceText = x => x.position + (x.applies ? ' This applies when ' + x.applies.replace(/\.$/, '') + '.' : '') + (x.exception ? ' The exception: ' + x.exception.replace(/\.$/, '') + '.' : '') + (x.story ? ' ' + x.story : '');
+function corpus(p, opts = {}) {
   const c = [], gone = (k, t) => forgotten(p.id, k, t);
+  stancesFor(p.id, opts.draft).forEach(x => c.push({ text: x.topic + ' ' + x.topic + ' ' + x.position + ' ' + (x.applies || ''), a: stanceText(x), src: 'Stance card \u00b7 ' + new Date(x.at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) + (x.status === 'draft' ? ' \u00b7 draft' : ''), w: 3.5, stance: true }));
   (S.custom[p.id] || []).filter(x => !gone('answer', x.q + ' ' + x.a)).forEach(x => c.push({ text: x.q + ' ' + x.a, a: x.a, src: 'Answered by ' + p.n.split(' ')[0], w: 2.2 }));
   (p.kb || []).filter(([k, a]) => !gone('note', a)).forEach(([k, a, s]) => c.push({ text: k + ' ' + a, a, src: s, w: 1.4 }));
   p.pv.filter(v => !gone('perspective', v.q)).forEach(v => c.push({ text: v.q + ' ' + (TOPIC_WORDS[v.t] || ''), a: v.q, src: (D.TOPICS.find(t => t.id === v.t) || {}).name + ' \u00b7 public talk', w: 1 }));
@@ -253,35 +260,34 @@ function corpus(p) {
   if (ach.length) c.push({ text: ach.join(' ') + ' achievements built company career story background done', a: 'A few things I have done: ' + ach.join('; ') + '.', src: 'Public profile', w: .9 });
   return c;
 }
-function answer(p, q) {
+function answer(p, q, opts = {}) {
   const t = toks(q), first = p.n.split(' ')[0];
   if (!t.length || /^(hi|hey|hello|yo|namaste)\b/i.test(q.trim())) return { a: `Hey! I\u2019m ${first}\u2019s brain. I think the way ${first} thinks, built from what ${first} has said in public. Ask me about ${p.ab.slice(0, 2).join(' or ').toLowerCase()}, or anything about building a company.`, src: [], fu: p.ab.slice(0, 3) };
   const qs = new Set(t); let best = null, bs = 0;
-  corpus(p).forEach(c => { const ct = new Set(toks(c.text)); let sc = 0; qs.forEach(w => { if (ct.has(w)) sc += 1; else if ([...ct].some(x => x.length > 4 && (x.startsWith(w) || w.startsWith(x)))) sc += .5; }); sc *= c.w; if (sc > bs) { bs = sc; best = c; } });
-  if (!best || bs < 1) return infer(p, q, t);
+  corpus(p, opts).forEach(c => { const ct = new Set(toks(c.text)); let sc = 0; qs.forEach(w => { if (ct.has(w)) sc += 1; else if ([...ct].some(x => x.length > 3 && w.length > 3 && x.slice(0, 4) === w.slice(0, 4))) sc += .75; }); if (sc < (c.stance ? 2 : Math.min(1.5, qs.size * .5))) sc = 0; sc *= c.w; if (sc > bs) { bs = sc; best = c; } });
+  if (!best || bs < 1.5) return infer(p, q, t, opts);
+  if (bs < 2.5 && !best.stance && !opts.test) logWeak(p, q);
   const tone = S.persona[p.id] || {};
   let a = best.a;
+  if (tone.phrase && (tone.blunt || 50) > 55 && !a.includes(tone.phrase)) a = a + ' ' + tone.phrase;
   if ((tone.length || 50) > 65 && best.a !== p.th) a += ' ' + p.th;
   if ((tone.warm || 50) > 65) a = 'Good question. ' + a;
   const fu = p.ab.filter(x => !q.toLowerCase().includes(x.toLowerCase())).slice(0, 2).concat(['What would you do in my shoes?']);
   return { a, src: [best.src], fu };
 }
 
-/* never hand off: reason from the closest thing this person has said, and say so */
-function infer(p, q, t) {
+/* nothing in layers 1 or 2 covers it: say the person hasn't spoken on it, never invent a view */
+function logWeak(p, q) { S.unanswered = S.unanswered || []; if (!S.unanswered.some(x => x.to === p.id && x.q === q)) S.unanswered.unshift({ id: Date.now(), to: p.id, q, from: S.user ? S.user.name : 'Anonymous visitor', at: Date.now(), weak: true }); }
+function infer(p, q, t, opts = {}) {
   const first = p.n.split(' ')[0], gone = (k, x) => forgotten(p.id, k, x);
   const qs = new Set(t); let topic = null, ts = 0;
   Object.entries(TOPIC_WORDS).forEach(([k, w]) => { const n = w.split(' ').filter(x => qs.has(x) || [...qs].some(y => y.length > 4 && (x.startsWith(y) || y.startsWith(x)))).length; if (n > ts) { ts = n; topic = k; } });
-  const pvs = p.pv.filter(v => !gone('perspective', v.q));
-  const pick = pvs.find(v => v.t === topic) || pvs[0];
-  const th = gone('thesis', p.th) ? '' : p.th;
-  const src = [], parts = [`${first} hasn\u2019t answered this exact question in public, so here\u2019s how I\u2019d reason about it the way ${first} thinks.`];
-  if (pick) { parts.push(pick.q); src.push((D.TOPICS.find(x => x.id === pick.t) || {}).name + ' \u00b7 public talk'); }
-  if (th && (!pick || th !== pick.q)) { parts.push('The principle underneath: ' + th.charAt(0).toLowerCase() + th.slice(1)); src.push('Thesis'); }
-  if (!pick && !th) parts.push('Start from what your customers will pay for, keep costs low until that is proven, and decide with numbers you can see today.');
-  parts.push('Apply that to your situation, and treat this as my inference, not a quote.');
-  (S.unanswered = S.unanswered || []).unshift({ id: Date.now(), to: p.id, q, from: S.user ? S.user.name : 'Anonymous visitor', at: Date.now(), inferred: true });
-  return { a: parts.join(' '), src: src.length ? src.concat(['Inferred']) : ['Inferred from public profile'], fu: p.ab.slice(0, 2).concat(['What would you do in my shoes?']), inferred: true };
+  const pick = ts ? p.pv.filter(v => !gone('perspective', v.q)).find(v => v.t === topic) : null;
+  const parts = [`${first} hasn\u2019t spoken on this, in public or in a stance card, so I won\u2019t make up a view for ${first}.`];
+  if (pick) parts.push(`The closest thing ${first} has said is about ${(D.TOPICS.find(x => x.id === pick.t) || {}).name.toLowerCase()}: \u201c${pick.q}\u201d`);
+  else parts.push(`Ask me about ${p.ab.slice(0, 2).join(' or ').toLowerCase()} instead, where ${first} has said a lot.`);
+  if (!opts.test) logWeak(p, q);
+  return { a: parts.join(' '), src: pick ? [(D.TOPICS.find(x => x.id === pick.t) || {}).name + ' \u00b7 public talk', 'Not covered'] : ['Not covered'], fu: p.ab.slice(0, 3), uncovered: true };
 }
 
 /* ---------- misc ---------- */
@@ -292,5 +298,5 @@ const topicName = t => (D.TOPICS.find(x => x.id === t) || {}).name || '';
 function orbMount() { if (window.orbMood || window.__orbLoaded) return; window.__orbLoaded = true; const s = document.createElement('script'); s.src = '/kit/orb.js'; document.body.appendChild(s); }
 window.orbMount = orbMount;
 
-window.T = { toolStack, takeToWork, memKey, forgotten, TOPIC_WORDS, D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, modal, closeModal, toast, signup, requireUser, talkToReal, shareTwin, addPerspective, answer, fmtAgo, covTag, groupName, topicName, setTheme, BASE, toks, hash, initials };
+window.T = { stancesFor, stanceText, toolStack, takeToWork, memKey, forgotten, TOPIC_WORDS, D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, modal, closeModal, toast, signup, requireUser, talkToReal, shareTwin, addPerspective, answer, fmtAgo, covTag, groupName, topicName, setTheme, BASE, toks, hash, initials };
 })();

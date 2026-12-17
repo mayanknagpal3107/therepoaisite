@@ -68,10 +68,10 @@ function profile() {
   <section class="real">
     <span class="mono" style="color:rgb(255 255 255 / .55)">HOW THIS BRAIN ANSWERS</span>
     <h3>${esc(first)}\u2019s brain, not ${esc(first)}</h3>
-    <p>It always gives you an answer, reasoned the way ${esc(first)} thinks, and shows where it comes from. When ${esc(first)} hasn\u2019t said it in public, it tells you it\u2019s inferring.</p>
+    <p>It answers from ${esc(first)}\u2019s own stance cards first, then from what ${esc(first)} has said in public, and shows the source every time. If ${esc(first)} hasn\u2019t spoken on something, it says so instead of making up a view.</p>
     <div class="ways">
       <a class="way" style="text-decoration:none" href="?u=${p.id}&tab=chat">${ic('chat')}<span><span class="k">Ask</span><b>Chat with ${esc(first)}\u2019s brain</b><small>Answers with sources</small></span></a>
-      <a class="way" style="text-decoration:none" href="?u=${p.id}&tab=chat&q=${encodeURIComponent('What would you do in my shoes?')}">${ic('spark')}<span><span class="k">Reason</span><b>Get ${esc(first)}\u2019s take on your problem</b><small>Inferred from how ${esc(first)} thinks</small></span></a>
+      <a class="way" style="text-decoration:none" href="?u=${p.id}&tab=chat&q=${encodeURIComponent('What would you do in my shoes?')}">${ic('spark')}<span><span class="k">Reason</span><b>Get ${esc(first)}\u2019s take on your problem</b><small>From their stance cards and public record</small></span></a>
     </div>
   </section>
 
