@@ -26,6 +26,13 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-apply], [data-nominate]'); if (!b) return;
   e.preventDefault();
   const nom = b.hasAttribute('data-nominate'), award = b.dataset.award || '';
+  // Applying for an award has its own flow: sign in, check your profile, then the application.
+  // From an award's page that award is pre-selected; from the Awards landing page nothing is.
+  if (!nom && E.short === 'Awards') {
+    const a = (window.AWARDS || []).find(x => x.name === award) || (window.AWARDS || []).find(x => location.pathname.includes('/categories/' + x.slug + '/'));
+    location.href = '/awards/apply/' + (a && a.entry !== 'none' ? '?award=' + a.slug : '');
+    return;
+  }
   const what = nom ? `nominate someone${award ? ' for ' + award : ''}` : `apply${award ? ' for ' + award : ' to ' + E.name}`;
   const ok = () => { const u = window.Repo && Repo.user(); toast(`You're signed in${u ? ', ' + u.name.split(' ')[0] : ''}. The form to ${what} opens here next.`); };
   if (window.Repo) Repo.require(ok, { reason: nom ? 'Sign in to nominate someone' : `Sign in to apply${award ? ' for ' + award : ''}`, sub: `One Repo account for the Awards, the Summit and the platform. Continue with LinkedIn, ChatGPT or your email.` });

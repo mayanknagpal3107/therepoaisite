@@ -24,6 +24,8 @@
 (() => {
 if (window.Repo) return;
 const KEY = 'repo-account';
+/* The one demo person used across the prototype. The full profile (company, links, investments) lives in /kit/profile.js. */
+const DEMO = { name: 'Aisha Naidu', email: 'aisha@bhashaos.com' };
 const root = document.documentElement;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -148,6 +150,9 @@ const css = `
 .ra-sso svg{width:18px;height:18px}
 .ra-sso .li{width:20px;height:20px;border-radius:4px;background:#0a66c2;color:#fff;font:700 12px/20px system-ui;text-align:center}
 .ra-sso .gp{width:20px;height:20px;border-radius:50%;background:#10a37f;position:relative}.ra-sso .gp::after{content:'';position:absolute;inset:5px;border:2px solid #fff;border-radius:50%}
+.ra-prov{display:flex;align-items:center;gap:10px;font-size:14px;padding-bottom:14px;border-bottom:1px solid var(--ra-line)}.ra-prov em{margin-left:auto;font:400 11.5px var(--mono,monospace);color:var(--ra-mute);font-style:normal}.ra-prov .gp{width:20px;height:20px;border-radius:50%;background:#10a37f;position:relative}.ra-prov .gp::after{content:'';position:absolute;inset:5px;border:2px solid #fff;border-radius:50%}
+.ra-who{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--ra-line);border-radius:18px}.ra-who b{display:block;font-weight:500}.ra-who small{color:var(--ra-mute);font-size:13px}
+.ra-gets{font-size:12.5px;color:var(--ra-mute);margin:16px 0 6px}.ra-get{display:flex;align-items:center;gap:10px;font-size:14px;padding:5px 0;animation:ra-in .3s calc(var(--i)*.25s) both}.ra-get svg{width:16px;height:16px;color:#188038}
 .ra-or{display:flex;align-items:center;gap:12px;color:var(--ra-mute);font-size:12.5px;margin:14px 0}
 .ra-or:before,.ra-or:after{content:"";flex:1;height:1px;background:var(--ra-line)}
 .ra-f{margin-bottom:14px}
@@ -272,25 +277,96 @@ function signIn(opt = {}) {
     <div class="ra-steps"><i class="on"></i><i></i></div>
     <p class="ra-fine">Demo prototype. Nothing is sent anywhere; your account stays in this browser.</p>`);
   sheetDone = ok => { if (!ok && opt.cancel) opt.cancel(); };
+  /* "Tell us about you": a short profile, and the questions change with who you are.
+     Early-stage founders: what you're building, co-founder, showcase. Later-stage: hiring, giving back.
+     Answers go to the account and, where /kit/profile.js is loaded, to the shared Repo profile. */
   const step2 = (name, email, via) => {
-    m.innerHTML = `<div class="ra-mark"><img class="repo-mark" src="/kit/logo/repo.svg" alt="">Repo</div><h3>Tell us about you</h3><p class="s">Two taps. Every Repo app tailors itself to your stage.</p>
-      <div class="ra-f"><label for="ra-name">Your name</label><input id="ra-name" value="${esc(name)}" autocomplete="name"></div>
-      <div class="ra-f"><label>I am a</label><div class="ra-pills" id="ra-role">${['Founder', 'Operator', 'Investor', 'Student', 'Other'].map((r, i) => `<button type="button" class="${i ? '' : 'on'}">${r}</button>`).join('')}</div></div>
-      <div class="ra-f"><label>Stage</label><div class="ra-pills" id="ra-stage">${['Idea', 'Pre-seed', 'Seed', 'Series A+', 'Profitable'].map((r, i) => `<button type="button" class="${i === 1 ? 'on' : ''}">${r}</button>`).join('')}</div></div>
-      <div class="ra-f"><label for="ra-city">City</label><input id="ra-city" placeholder="Bengaluru" autocomplete="address-level2"></div>
-      <button class="ra-go grad" id="ra-done">Enter Repo</button>
-      <div class="ra-steps"><i class="on"></i><i class="on"></i></div>`;
-    m.querySelectorAll('.ra-pills').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
-    setTimeout(() => m.querySelector('#ra-name').focus(), 60);
-    m.querySelector('#ra-done').onclick = () => {
-      const u = { name: m.querySelector('#ra-name').value.trim() || 'Founder', email, role: m.querySelector('#ra-role .on').textContent, stage: m.querySelector('#ra-stage .on').textContent, city: m.querySelector('#ra-city').value.trim() || 'Bengaluru', via, admin: false, tier: 'public', at: Date.now() };
+    const A = { role: 'Founder', stage: 'Seed', want: [], heard: '' };
+    const EARLY = ['Idea', 'Pre-seed', 'Seed'];
+    const pills = (id, list, cur, multi) => `<div class="ra-pills" data-q="${id}" ${multi ? 'data-multi' : ''}>${list.map(r => `<button type="button" class="${(multi ? (cur || []).includes(r) : cur === r) ? 'on' : ''}">${r}</button>`).join('')}</div>`;
+    const dyn = () => {
+      const r = A.role, early = EARLY.includes(A.stage);
+      if (r === 'Founder') return `<div class="ra-f"><label>Stage</label>${pills('stage', ['Idea', 'Pre-seed', 'Seed', 'Series A+', 'Profitable'], A.stage)}</div>
+        <div class="ra-f"><label for="ra-build">${early ? 'What are you building, in one line?' : 'Your company, and what it does'}</label><input id="ra-build" data-t="build" value="${esc(A.build || '')}" placeholder="${early ? 'Voice AI for people who will never type' : 'BhashaOS: voice AI in 14 Indian languages'}"></div>
+        ${early ? `<div class="ra-f"><label>Looking for a co-founder?</label>${pills('cofounder', ['Yes', 'Maybe', 'No'], A.cofounder)}</div>
+        <div class="ra-f"><label>Show what you\u2019re building to the community?</label>${pills('showcase', ['Yes, show it', 'Members only', 'Not yet'], A.showcase)}</div>`
+        : `<div class="ra-f"><label>Hiring for</label>${pills('hiring', ['Engineering', 'Product', 'Growth', 'Leadership', 'Not now'], A.hiring, true)}</div>
+        <div class="ra-f"><label>Open to helping earlier founders?</label>${pills('give', ['Mentor', 'Angel invest', 'Speak', 'Not now'], A.give, true)}</div>`}`;
+      if (r === 'Operator') return `<div class="ra-f"><label for="ra-build">Your role and company</label><input id="ra-build" data-t="build" value="${esc(A.build || '')}" placeholder="Head of Growth, Zepto"></div>
+        <div class="ra-f"><label>Thinking of starting up?</label>${pills('startup', ['Yes, soon', 'Someday', 'No'], A.startup)}</div>`;
+      if (r === 'Investor') return `<div class="ra-f"><label for="ra-build">Fund, or angel</label><input id="ra-build" data-t="build" value="${esc(A.build || '')}" placeholder="Angel, or the fund you invest with"></div>
+        <div class="ra-f"><label>Usually first cheque at</label>${pills('cheque', ['Idea', 'Pre-seed', 'Seed', 'Series A+'], A.cheque, true)}</div>`;
+      if (r === 'Student') return `<div class="ra-f"><label for="ra-build">College, and anything you\u2019re building</label><input id="ra-build" data-t="build" value="${esc(A.build || '')}" placeholder="IIT Madras, final year. Building a campus marketplace"></div>
+        <div class="ra-f"><label>Looking for a co-founder?</label>${pills('cofounder', ['Yes', 'Maybe', 'No'], A.cofounder)}</div>`;
+      return `<div class="ra-f"><label for="ra-build">What do you do?</label><input id="ra-build" data-t="build" value="${esc(A.build || '')}"></div>`;
+    };
+    const WANTS = { Founder: ['Learn from founders who\u2019ve done it', 'Ask second brains', 'Find a co-founder', 'Hire', 'Raise', 'Apply for the Awards', 'Come to the Summit'], Operator: ['Learn from founders who\u2019ve done it', 'Ask second brains', 'Meet founders to join', 'Start up', 'Come to the Summit'], Investor: ['Meet outlier founders early', 'Ask second brains', 'Nominate founders', 'Come to the Summit'], Student: ['Learn from founders who\u2019ve done it', 'Find a co-founder', 'Internships', 'Come to the Summit'], Other: ['Learn from founders who\u2019ve done it', 'Ask second brains', 'Come to the Summit'] };
+    const p1 = () => {
+      m.innerHTML = `<div class="ra-mark"><img class="repo-mark" src="/kit/logo/repo.svg" alt="">Repo</div><h3>Tell us about you</h3><p class="s">A minute, once. Every Repo app uses it, so you never type it again.</p>
+        <div class="ra-f"><label for="ra-name">Your name</label><input id="ra-name" data-t="name" value="${esc(A.name ?? name)}" autocomplete="name"></div>
+        <div class="ra-f"><label for="ra-li">LinkedIn</label><input id="ra-li" data-t="linkedin" value="${esc(A.linkedin ?? (via === 'LinkedIn' ? 'linkedin.com/in/aisha-naidu' : ''))}" placeholder="linkedin.com/in/you" inputmode="url"></div>
+        <div class="ra-f"><label>I am a</label>${pills('role', ['Founder', 'Operator', 'Investor', 'Student', 'Other'], A.role)}</div>
+        <div id="ra-dyn">${dyn()}</div>
+        <button class="ra-go" id="ra-n">Continue</button>
+        <div class="ra-steps"><i class="on"></i><i class="on"></i><i></i></div>`;
+      m.querySelector('#ra-n').onclick = p2;
+    };
+    const p2 = () => {
+      const w = WANTS[A.role] || WANTS.Other;
+      m.innerHTML = `<div class="ra-mark"><img class="repo-mark" src="/kit/logo/repo.svg" alt="">Repo</div><h3>What do you want from Repo?</h3><p class="s">Pick any. We\u2019ll show you the right things first.</p>
+        <div class="ra-f">${pills('want', w, A.want, true)}</div>
+        <div class="ra-f"><label>How did you hear about Repo?</label>${pills('heard', ['A founder friend', 'LinkedIn', 'X', 'WhatsApp group', 'Accel', 'News or a podcast', 'Other'], A.heard)}</div>
+        <div class="ra-f"><label for="ra-city">City</label><input id="ra-city" data-t="city" value="${esc(A.city || '')}" placeholder="Bengaluru" autocomplete="address-level2"></div>
+        <button class="ra-go grad" id="ra-done">Enter Repo</button>
+        <button class="ra-sso" id="ra-b" style="margin-top:10px">Back</button>
+        <div class="ra-steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>`;
+      m.querySelector('#ra-b').onclick = p1;
+      m.querySelector('#ra-done').onclick = done;
+    };
+    m.addEventListener('click', e => {
+      const b = e.target.closest('.ra-pills button'); if (!b) return;
+      const g = b.parentElement, q = g.dataset.q, v = b.textContent;
+      if (g.hasAttribute('data-multi')) { A[q] = A[q] || []; A[q] = A[q].includes(v) ? A[q].filter(x => x !== v) : [...A[q], v]; b.classList.toggle('on'); }
+      else { A[q] = v; g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }
+      if (q === 'role' || q === 'stage') m.querySelector('#ra-dyn').innerHTML = dyn();
+    });
+    m.addEventListener('input', e => { const t = e.target.dataset.t; if (t) A[t] = e.target.value; });
+    const done = () => {
+      const nm = (A.name ?? name).trim() || 'Founder';
+      const u = { name: nm, email, role: A.role, stage: A.role === 'Founder' ? A.stage : '', city: (A.city || '').trim() || 'Bengaluru', via, admin: false, tier: 'public', at: Date.now(),
+        about: { linkedin: A.linkedin ?? (via === 'LinkedIn' ? 'linkedin.com/in/aisha-naidu' : ''), building: A.build || '', cofounder: A.cofounder || '', showcase: A.showcase || '', hiring: A.hiring || [], give: A.give || [], startup: A.startup || '', cheque: A.cheque || [], wants: A.want, heardFrom: A.heard } };
       sheetDone = null; sheetScrim.remove(); sheetScrim = null;
-      write(u); toast('You\u2019re in, ' + u.name.split(' ')[0] + '. One login for all of Repo.');
+      write(u);
+      if (window.RepoProfile) { const R = window.RepoProfile; if (u.about.linkedin) R.set('person.linkedin', u.about.linkedin, 'You'); if (u.about.building) R.set(A.role === 'Founder' ? 'company.oneLiner' : 'person.title', u.about.building, 'You'); if (u.stage) R.set('company.stage', u.stage, 'You'); R.setApp('repo', u.about); }
+      toast('You\u2019re in, ' + u.name.split(' ')[0] + '. One login for all of Repo.');
       opt.then && opt.then(u);
     };
+    p1(); setTimeout(() => { const i = m.querySelector('#ra-name'); i && i.focus(); }, 60);
   };
-  m.querySelectorAll('[data-sso]').forEach(b => b.onclick = () => step2(b.dataset.sso === 'LinkedIn' ? 'Aditi Rao' : '', '', b.dataset.sso));
-  m.querySelector('#ra-e').onsubmit = e => { e.preventDefault(); const v = m.querySelector('#ra-email').value.trim(); step2(v.includes('@') ? v.split('@')[0].replace(/[._-]+/g, ' ').replace(/\d+/g, '').trim().replace(/\b\w/g, c => c.toUpperCase()) : '', v.includes('@') ? v : '', 'Email'); };
+  // quick: skip "Tell us about you". Pages with their own onboarding (Awards, Summit) ask instead, prefilled from the shared profile.
+  const finish = (name, email, via) => {
+    if (!opt.quick) return step2(name, email, via);
+    const u = { name: name || 'Founder', email, role: 'Founder', stage: '', city: '', via, admin: false, tier: 'public', at: Date.now() };
+    sheetDone = null; sheetScrim.remove(); sheetScrim = null;
+    write(u); toast('You\u2019re in, ' + u.name.split(' ')[0] + '. One login for all of Repo.');
+    opt.then && opt.then(u);
+  };
+  // the simulated provider consent, like the real LinkedIn and ChatGPT screens
+  const consent = via => {
+    const D = DEMO;
+    const gets = via === 'LinkedIn' ? ['Your name and profile photo', 'Your email address', 'Your headline and current role'] : ['Your name and email address', 'What you have told ChatGPT about your work, if you allow it'];
+    m.innerHTML = `<div class="ra-prov">${via === 'LinkedIn' ? '<span class="li" style="width:20px;height:20px;border-radius:4px;background:#0a66c2;color:#fff;font:700 12px/20px system-ui;text-align:center">in</span>' : '<span class="gp"></span>'}Sign in with ${via}<em>simulated</em></div>
+      <h3 style="text-align:left;font-size:24px;margin:16px 0 4px">Allow Repo to use your ${via === 'LinkedIn' ? 'profile' : 'account'}</h3>
+      <p class="s" style="text-align:left;margin-bottom:14px">to continue to The Repo</p>
+      <div class="ra-who">${avatar({ name: D.name }, 40)}<span><b>${esc(D.name)}</b><small>${esc(D.email)}</small></span></div>
+      <p class="ra-gets">Repo will receive</p>${gets.map((g, i) => `<div class="ra-get" style="--i:${i}">${ic('shield')}${esc(g)}</div>`).join('')}
+      <div style="display:flex;gap:10px;margin-top:18px"><button class="ra-sso" data-back style="margin:0;flex:1">Cancel</button><button class="ra-go" data-ok style="margin:0;flex:1.4">Continue as ${esc(D.name.split(' ')[0])}</button></div>`;
+    m.querySelector('[data-back]').onclick = () => { closeSheet(); signIn(opt); };
+    m.querySelector('[data-ok]').onclick = e => { e.target.textContent = 'Signing in\u2026'; setTimeout(() => finish(D.name, D.email, via), 650); };
+  };
+  m.querySelectorAll('[data-sso]').forEach(b => b.onclick = () => consent(b.dataset.sso));
+  m.querySelector('#ra-e').onsubmit = e => { e.preventDefault(); const v = m.querySelector('#ra-email').value.trim(); finish(v.includes('@') ? v.split('@')[0].replace(/[._-]+/g, ' ').replace(/\d+/g, '').trim().replace(/\b\w/g, c => c.toUpperCase()) : '', v.includes('@') ? v : '', 'Email'); };
+  if (opt.via) consent(opt.via);
 }
 function signOut() { write(null); toast('Signed out of Repo'); }
 
