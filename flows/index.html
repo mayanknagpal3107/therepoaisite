@@ -13,10 +13,10 @@
 <script src="/kit/account.js"></script>
 <style>
 :root { color-scheme: light; --pg: #faf9f6; --ink: #0b0b0c; --mute: #5b5c60; --line: rgba(11,11,12,.1); --card: #fff; --sunk: #f1efea;
-  --c-founder: #1a5fd6; --c-jury: #b0631a; --c-admin: #3f3f46; --c-owner: #7b4fb5; --c-community: #137a3f; --c-nominator: #a3367a; --c-summit: #0b7f8a; --c-summitapp: #5a6b00;
+  --c-consumer: #c1151b; --c-founder: #1a5fd6; --c-jury: #b0631a; --c-admin: #3f3f46; --c-owner: #7b4fb5; --c-community: #137a3f; --c-nominator: #a3367a; --c-summit: #0b7f8a; --c-summitapp: #5a6b00;
   --grad: linear-gradient(100deg, #4285f4, #9b72cb 55%, #d96570); }
 :root[data-theme=dark] { color-scheme: dark; --pg: #0a0a0c; --ink: #f3f3f4; --mute: #a3a4a9; --line: rgba(255,255,255,.12); --card: #141417; --sunk: #1c1c20;
-  --c-founder: #8ab4f8; --c-jury: #f6b26b; --c-admin: #c4c4cc; --c-owner: #c9a6f2; --c-community: #6dd58c; --c-nominator: #f28bc8; --c-summit: #5fd4de; --c-summitapp: #c8d96a; }
+  --c-consumer: #ff8a8f; --c-founder: #8ab4f8; --c-jury: #f6b26b; --c-admin: #c4c4cc; --c-owner: #c9a6f2; --c-community: #6dd58c; --c-nominator: #f28bc8; --c-summit: #5fd4de; --c-summitapp: #c8d96a; }
 html, body { margin: 0; }
 body { background: var(--pg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
 * { box-sizing: border-box; }
@@ -142,6 +142,29 @@ section { margin-top: clamp(56px, 8vw, 96px); scroll-margin-top: 140px; }
   .g-t { font-size: 12px; }
 }
 .stage-ph { border: 1.5px dashed var(--line); border-radius: 18px; padding: 28px; text-align: center; color: var(--mute); font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+
+/* consumer journey */
+.tag-c { display: inline-flex; align-items: center; gap: 8px; font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c); margin-bottom: 10px; }
+.cj-phases { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
+.cj-phases::-webkit-scrollbar { display: none; }
+.cj-phases a { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); text-decoration: none; font-size: 14.5px; white-space: nowrap; }
+.cj-phases a:hover { border-color: var(--c); }
+.cj-phases a b { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--pg); font: 500 12.5px var(--font); }
+.cj-ar { flex: none; color: var(--mute); display: grid; }
+.cj-ar svg { width: 14px; height: 14px; }
+.cj { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 0; position: relative; }
+.cj-ph { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; padding: 18px 0; border-top: 1px solid var(--line); scroll-margin-top: 140px; }
+.cj-pn { font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c); padding-top: 6px; }
+.cj-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.cj-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: start; border: 1px solid var(--line); border-radius: 18px; background: var(--card); padding: 12px; }
+.cj-row .thumb { margin: 0; }
+.cj-row b { font-weight: 500; font-size: 16.5px; letter-spacing: -.01em; display: block; margin-bottom: 6px; }
+.cj-row p { margin: 0 0 6px; font-size: 13.5px; line-height: 1.45; color: var(--mute); }
+.cj-row p span { display: block; font: 500 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); opacity: .7; margin-bottom: 1px; }
+.cj-row code { font: 500 12px var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.cj-loop { display: flex; gap: 6px; align-items: center; color: var(--c) !important; font-weight: 500; }
+.cj-loop svg { width: 14px; height: 14px; flex: none; }
+@media (max-width: 760px) { .cj-ph { grid-template-columns: 1fr; gap: 10px; } .cj-row { grid-template-columns: 110px minmax(0, 1fr); } .cj-rows { grid-template-columns: 1fr; } }
 .foot { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14px; }
 </style>
 </head>
@@ -155,7 +178,14 @@ section { margin-top: clamp(56px, 8vw, 96px); scroll-margin-top: 140px; }
 
   <nav class="who" id="who" aria-label="Jump to a journey"></nav>
 
-  <section id="map" style="margin-top:28px">
+  <section id="consumer" style="margin-top:28px;--c:var(--c-consumer)">
+    <span class="tag-c"><span class="dot"></span>The whole system, end to end</span>
+    <h2>Consumer journey: from first hearing of Repo to giving back</h2>
+    <p class="sub">One founder's path through all of Repo. For each stage: what triggers it, and the page where it happens. The role journeys below go deeper into each part.</p>
+    <div id="consumer-body"></div>
+  </section>
+
+  <section id="map">
     <h2>How the journeys connect</h2>
     <p class="sub">Each card opens that person's flow. The lines under it are the handoffs, where one person's step starts someone else's.</p>
     <div class="map" id="nodes"></div>
@@ -200,6 +230,7 @@ const ARR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const IMG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>';
 const XI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const LOOP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>';
 const LEFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -352,7 +383,7 @@ const COLS = [['Repo menu', ''], ['Apps launcher', ''], ['Ask Repo', ''], ['Awar
 const SEES = { founder: [1, 1, 1, 1, 1, 0], jury: [0, 0, 0, 0, 0, 0], admin: [1, 1, 0, 1, 1, 1], owner: [0, 0, 0, 0, 0, 0], community: [0, 0, 0, 0, 0, 0], nominator: [0, 0, 0, 0, 0, 0], summit: [1, 1, 1, 1, 1, 0], summitapp: [0, 0, 0, 0, 0, 0] };
 const OWN = { founder: 'The whole site', jury: 'Jury app', admin: 'Admin portal, a focus app with Back to site; everything else when they go back (no Ask Repo in the portal)', owner: 'Their studio', community: 'Their circle', nominator: 'One nomination page', summit: 'Their Summit application and waitlist place', summitapp: 'The Summit app' };
 
-document.getElementById('who').innerHTML = J.map(j => `<a href="#${j.id}" style="--c:var(--c-${j.id})"><span class="dot"></span>${esc(j.name)}</a>`).join('');
+document.getElementById('who').innerHTML = `<a href="#consumer" style="--c:var(--c-consumer)"><span class="dot"></span>Consumer journey</a>` + J.map(j => `<a href="#${j.id}" style="--c:var(--c-${j.id})"><span class="dot"></span>${esc(j.name)}</a>`).join('');
 document.getElementById('nodes').innerHTML = J.map(j => `<a class="node" href="#${j.id}" style="--c:var(--c-${j.id})"><span class="shell ${j.focus ? 'focus' : ''}">${j.soon ? 'Being built' : j.focus ? 'Focus app' : j.id === 'admin' ? 'Full + admin' : 'Full Repo'}</span><b>${esc(j.name)}</b><span>${esc(j.blurb)}</span></a>`).join('');
 const name = id => `<i style="--c:var(--c-${id})"><span class="dot"></span>${esc(J.find(j => j.id === id).name)}</i>`;
 document.getElementById('hand').innerHTML = [
@@ -368,7 +399,38 @@ document.getElementById('mx').innerHTML = `<thead><tr><th>Person</th>${COLS.map(
 
 const SHOT = id => `/flows/shots/${id}.jpg`;
 let HAVE = new Set(), SHOT_AT = '';
-const jx = id => J.find(j => j.id === id);
+/* ---------- consumer journey: one founder, end to end, awareness to alumni ----------
+   Each stage reuses a step screenshot (shot: '<step id>') or has its own (consumer-*). */
+const CJ = { id: 'consumer', name: 'Consumer journey', shell: 'End to end',
+  live: [['/originals/', 'Start where people discover Repo'], ['/summit/apply/', 'Apply to the Summit']],
+  steps: [
+    { id: 'c-originals', ph: 'Discover', t: 'Sees a Repo Original', tr: 'A clip of the documentary or the show, shared on LinkedIn, YouTube or WhatsApp.', on: '/originals/', shot: 'consumer-originals' },
+    { id: 'c-shared', ph: 'Discover', t: 'Gets a shared link', tr: 'A friend shares a founder\u2019s brain (/@username) or an "I applied" or "I\u2019m going" card.', on: '/@username, share cards', shot: 'founder-handle' },
+    { id: 'c-thesis', ph: 'Discover', t: 'Reads the thesis', tr: 'The letter on the home page, press, or a founder quoting it.', on: '/thesis/, /', shot: 'consumer-thesis' },
+    { id: 'c-ask', ph: 'Consider', t: 'Asks Repo a question', tr: '"Who can enter?", "Is it free?". The Ask Repo button, the FAQ ask box or the full page.', on: 'Ask Repo, /ask/', shot: 'founder-ask' },
+    { id: 'c-look', ph: 'Consider', t: 'Looks at the Summit and the Awards', tr: '"What we\u2019re launching in the first year" on the home page.', on: '/summit/, /awards/', shot: 'founder-summit' },
+    { id: 'c-signin', ph: 'Join', t: 'Signs in and checks their profile', tr: 'Pressing Apply, or wanting more from a second brain. One Repo account, then "Is this you?".', on: 'Repo sign-in, shared profile', shot: 'summit-profile' },
+    { id: 'c-apply', ph: 'Apply', t: 'Applies to the Summit or the Awards', tr: 'The Apply button. Talk it through with AI, fill in the form, or use their own AI.', on: '/summit/apply/, /awards/apply/', shot: 'summit-mode' },
+    { id: 'c-waitlist', ph: 'Wait', t: 'Joins the waitlist', tr: 'Sending the application. They get a waitlist number and a batch.', on: '/summit/apply/ (sent)', shot: 'summit-waitlist' },
+    { id: 'c-share', ph: 'Wait', t: 'Shares to move up', tr: 'Share buttons on the waitlist. Their own link (/summit/?ref=) brings in others and moves them to an earlier batch.', on: 'Waitlist page', shot: 'summit-share', loop: 'Brings new people into Discover' },
+    { id: 'c-review', ph: 'Decision', t: 'Batch review', tr: 'Every two weeks the council reads one batch.', on: '/admin/ (Summit tab)', shot: 'admin-summit' },
+    { id: 'c-decision', ph: 'Decision', t: 'Invited, or not this time', tr: 'The council\u2019s yes. If not now, they stay in line for the next batch and keep the platform: second brains, Skills, Originals.', on: 'Waitlist page, Summit app', shot: 'summit-invited' },
+    { id: 'c-app', ph: 'Belong', t: 'Uses the Summit app', tr: 'The invite. Pass, AI guide, people to meet, agenda, updates.', on: '/summit-app/', shot: 'summitapp-today' },
+    { id: 'c-circles', ph: 'Belong', t: 'Joins a community circle', tr: 'Shortlisted or a winner: a one-person WhatsApp invite to the Outer or Inner Circle.', on: '/community/?invite=', shot: 'community-home' },
+    { id: 'c-alumni', ph: 'Give back', t: 'Becomes an alumnus or a nominator', tr: 'After the Summit or the Awards: a private nominator link, a second brain of their own, invites to send.', on: '/nominate/, second brain studio', shot: 'nominator-open', loop: 'Their nominations and invites bring the next cohort' }
+  ] };
+CJ.steps.forEach(s => { s.d = `Triggered by: ${s.tr} Happens on: ${s.on}.`; });
+const PH = [...new Set(CJ.steps.map(s => s.ph))];
+function renderConsumer() {
+  const el = document.getElementById('consumer-body'); if (!el) return;
+  el.innerHTML = `<div class="cj-phases">${PH.map((p, i) => `<a href="#cj-${i}"><b>${i + 1}</b>${esc(p)}</a>`).join(`<span class="cj-ar">${ARR}</span>`)}</div>
+    <div class="jacts">${CJ.live.map(([h, l], i) => `<a class="jb ${i ? '' : 'pri'}" href="${h}" target="_blank" rel="noopener">${l}${OUT}</a>`).join('')}<button class="jb" type="button" data-gal="consumer">${IMG}See ${CJ.steps.filter(s => HAVE.has(sid(s))).length} screenshots</button></div>
+    <ol class="cj">${PH.map((p, pi) => `<li class="cj-ph" id="cj-${pi}"><span class="cj-pn">${pi + 1} · ${esc(p)}</span><div class="cj-rows">${CJ.steps.filter(s => s.ph === p).map(s => `<div class="cj-row">
+      ${HAVE.has(sid(s)) ? `<button class="thumb" type="button" data-gal="consumer" data-at="${s.id}" aria-label="See screenshot: ${esc(s.t)}"><img src="${SHOT(sid(s))}?v=${SHOT_AT}" alt="" loading="lazy" width="640" height="400"></button>` : '<div class="thumb none">Coming</div>'}
+      <div><b>${esc(s.t)}</b><p><span>Triggered by</span>${esc(s.tr)}</p><p><span>Happens on</span><code>${esc(s.on)}</code></p>${s.loop ? `<p class="cj-loop">${LOOP}${esc(s.loop)}</p>` : ''}</div></div>`).join('')}</div></li>`).join('')}</ol>`;
+}
+const sid = s => s.shot || s.id;
+const jx = id => id === 'consumer' ? CJ : J.find(j => j.id === id);
 function renderJourneys() {
   document.getElementById('journeys').innerHTML = J.map((j, ji) => {
     const shots = j.steps.filter(s => HAVE.has(s.id));
@@ -384,25 +446,25 @@ function renderJourneys() {
   ${j.steps.some(s => s.off) ? '<p class="note">Dashed step: done by someone else before this person arrives.</p>' : ''}
 </section>`; }).join('');
 }
-renderJourneys();
+renderJourneys(); renderConsumer();
 fetch('/flows/shots/manifest.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(m => {
-  if (!m) return; HAVE = new Set(m.shots); SHOT_AT = m.at || ''; renderJourneys(); observe();
+  if (!m) return; HAVE = new Set(m.shots); SHOT_AT = m.at || ''; renderJourneys(); renderConsumer(); observe();
   const el = document.getElementById('shot-at'); if (el && m.at) el.textContent = 'Screenshots taken ' + new Date(m.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + '.';
 }).catch(() => {});
 
 /* ---------- screenshot gallery ---------- */
 let G = null;
 function openGal(jid, at) {
-  const j = jx(jid), list = j.steps.filter(s => HAVE.has(s.id)); if (!list.length) return;
+  const j = jx(jid), list = j.steps.filter(s => HAVE.has(sid(s))); if (!list.length) return;
   let i = Math.max(0, list.findIndex(s => s.id === at));
   const box = document.createElement('div'); box.className = 'gal'; box.style.setProperty('--c', `var(--c-${j.id})`);
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', j.name + ' screenshots');
   document.body.appendChild(box); document.body.style.overflow = 'hidden';
   const draw = () => {
     const st = list[i], n = j.steps.indexOf(st) + 1;
-    box.innerHTML = `<div class="g-top"><span class="g-t"><span class="dot"></span>${esc(j.name)} · step ${n} of ${j.steps.length}</span><span class="sp"></span>${j.live[0] ? `<a class="jb sm" href="${j.live[0][0]}" target="_blank" rel="noopener">Try it live${OUT}</a>` : ''}<button class="g-x" type="button" aria-label="Close">${XI}</button></div>
-      <div class="g-stage"><button class="g-nav" data-d="-1" aria-label="Previous" ${i ? '' : 'disabled'}>${LEFT}</button><figure><img src="${SHOT(st.id)}?v=${SHOT_AT}" alt="${esc(st.t)}"><figcaption><b>${esc(st.t)}</b><span>${esc(st.d)}</span></figcaption></figure><button class="g-nav" data-d="1" aria-label="Next" ${i < list.length - 1 ? '' : 'disabled'}>${ARR}</button></div>
-      <div class="g-strip">${list.map((s, k) => `<button class="${k === i ? 'on' : ''}" data-k="${k}" aria-label="${esc(s.t)}"><img src="${SHOT(s.id)}?v=${SHOT_AT}" alt="" loading="lazy"></button>`).join('')}</div>`;
+    box.innerHTML = `<div class="g-top"><span class="g-t"><span class="dot"></span>${esc(j.name)} · ${j.id === 'consumer' ? esc(st.ph) + ' · ' : ''}step ${n} of ${j.steps.length}</span><span class="sp"></span>${j.live[0] ? `<a class="jb sm" href="${j.live[0][0]}" target="_blank" rel="noopener">Try it live${OUT}</a>` : ''}<button class="g-x" type="button" aria-label="Close">${XI}</button></div>
+      <div class="g-stage"><button class="g-nav" data-d="-1" aria-label="Previous" ${i ? '' : 'disabled'}>${LEFT}</button><figure><img src="${SHOT(sid(st))}?v=${SHOT_AT}" alt="${esc(st.t)}"><figcaption><b>${esc(st.t)}</b><span>${esc(st.d)}</span></figcaption></figure><button class="g-nav" data-d="1" aria-label="Next" ${i < list.length - 1 ? '' : 'disabled'}>${ARR}</button></div>
+      <div class="g-strip">${list.map((s, k) => `<button class="${k === i ? 'on' : ''}" data-k="${k}" aria-label="${esc(s.t)}"><img src="${SHOT(sid(s))}?v=${SHOT_AT}" alt="" loading="lazy"></button>`).join('')}</div>`;
     const on = box.querySelector('.g-strip .on'); on && on.scrollIntoView({ block: 'nearest', inline: 'center' });
   };
   const close = () => { box.remove(); document.body.style.overflow = ''; removeEventListener('keydown', key); G = null; };

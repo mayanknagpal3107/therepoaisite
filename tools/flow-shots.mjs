@@ -60,6 +60,10 @@ async function juryLogin(p, role, name) {
 
 /* recipes: one per step id, run in order inside each journey's own browser context */
 const R = {
+  consumer: { account: null, steps: {
+    'consumer-originals': p => go(p, '/originals/', 1200),
+    'consumer-thesis': p => go(p, '/thesis/', 1000)
+  } },
   founder: { account: null, steps: {
     'founder-home': async p => { await go(p, '/', 400); await p.mouse.wheel(0, 1); await p.keyboard.press('Shift'); await wait(1600); await p.evaluate(() => scrollTo(0, 0)); await wait(400); },
     'founder-ask': p => go(p, '/ask/', 900),
