@@ -262,6 +262,10 @@ main { position: relative; z-index: 1; }
   .noise span, .orbit .sat, .ring, .scrollhint i, .world .arc { animation: none !important; }
   .world .arc { stroke-dashoffset: 0; }
 }
+#c0 .hint { margin-top: 28px; color: var(--mute); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+#c0 .tx { transition: opacity .6s; } body.flying #c0 .tx { opacity: .3; } body.flying { cursor: grabbing; }
+#rail, .rn .step { display: none !important; }
+#c0 { min-height: calc(100svh - 64px); }
 </style>
 <link rel="stylesheet" href="/kit/site-nav.css">
 </head>
@@ -277,96 +281,14 @@ main { position: relative; z-index: 1; }
 <nav class="rail" id="rail" aria-label="Steps"></nav>
 
 <main>
-  <section class="ch solo" id="c0" data-t="The thesis">
+  <section class="ch solo on" id="c0" data-t="The thesis">
     <div class="tx">
       <img class="mark" src="/kit/logo/repo.svg" alt="The Repo">
-      <p class="mono">The Repo · a thesis · v2, December 2026</p>
+      <p class="mono">The Repo · thesis</p>
       <h1>For the few who will build <span class="gt">India’s next great companies.</span></h1>
-      <p class="lede">Seven short steps.</p>
-      <div class="ctas"><button class="cta" type="button" id="sndStart">Begin, with sound</button><a class="cta alt" href="#c2">Begin quietly</a></div>
-      <p class="mono scrollhint">Scroll<i></i></p>
-    </div>
-  </section>
-
-  <section class="ch" id="c2" data-t="Knowledge">
-    <div class="tx">
-      <p class="mono num">01 · What has changed</p>
-      <h2>Knowledge is everywhere.</h2>
-      <p>Every playbook, podcast and framework is a search away. Any founder can now read what the best founders read.</p>
-    </div>
-    <div class="vis"><div class="noise" data-noise></div></div>
-  </section>
-
-  <section class="ch" id="c3" data-t="Access">
-    <div class="tx">
-      <p class="mono num">02 · What hasn’t</p>
-      <h2>Access isn’t. <em class="gt">Relationships still decide.</em></h2>
-      <p>The call with someone who has made the decision you are about to make. The peer who tells you you’re wrong. None of that lives on the internet, and most founders never get it.</p>
-    </div>
-    <div class="vis"><svg class="people" id="people" viewBox="0 0 100 100" role="img" aria-label="A founder at the centre, with the people who have done it around her"></svg></div>
-  </section>
-
-  <section class="ch" id="c4" data-t="Who it is for">
-    <div class="tx">
-      <p class="mono num">03 · Who it is for</p>
-      <h2>Only the most serious builders.</h2>
-      <p>People with signal. People who have shown, by what they have built, that they have what it takes to build a company.</p>
-      <div class="stairs" id="stairs">
-        <button type="button" data-s="0" aria-pressed="true"><b>Many</b>start companies</button>
-        <button type="button" data-s="1" aria-pressed="false"><b>Some</b>show real signal</button>
-        <button type="button" data-s="2" aria-pressed="false"><b>A few</b>are the Repo</button>
-      </div>
-    </div>
-    <div class="vis" style="aspect-ratio:auto;display:grid;align-items:center"><div class="few" id="few" data-s="0" aria-hidden="true"></div></div>
-  </section>
-
-  <section class="ch" id="c5" data-t="What it is not">
-    <div class="tx">
-      <p class="mono num">04 · What it is not</p>
-      <h2>Not another community. <em class="gt">Not another forum.</em></h2>
-      <p>Thousands of those exist already. The Repo is guarded on purpose. Getting in is earned by work, never by money, followers or a warm intro. That is what keeps it precious.</p>
-      <p class="strikes"><s>Another community</s><s>Another forum</s><s>Another event</s></p>
-      <p>Every member is vouched for by someone already inside, for work they can point to.</p>
-    </div>
-    <div class="vis tree-v">
-      <div class="vouch"><div class="vh"><span class="av2" style="--a:#9b72cb;--b:#4285f4">RS</span><span><b>Riya</b> nominated <b>Arjun</b></span></div><q>Shipped payments software used in forty towns before he turned 23.</q><span class="mono">Illustrative</span></div>
-      <svg class="tree" id="tree" viewBox="0 0 200 120" role="img" aria-label="One member vouches for five, and each of them for a few more"></svg>
-    </div>
-  </section>
-
-  <section class="ch solo vision" id="c6" data-t="The goal">
-    <div class="tx">
-      <p class="mono num">05 · The goal</p>
-      <h2>Not 10,000 companies. <span class="gt">The next kind of company.</span></h2>
-      <p>The Repo isn’t here to churn out startups. It is here to help a few founders build companies that create jobs at scale, win customers around the world, and grow bigger than any India has built before.</p>
-    </div>
-  </section>
-
-  <section class="ch" id="c10" data-t="The world comes here">
-    <div class="tx">
-      <p class="mono num">06 · The world comes here</p>
-      <h2>The world’s best ideas, brought to India. <em class="gt">And the world comes to see.</em></h2>
-      <p>The best founders, operators and ideas from everywhere, in one room in Bengaluru. In time, a place the world travels to, to see how global companies are built from India.</p>
-    </div>
-    <div class="vis" style="aspect-ratio:2/1.2"><svg class="world" id="world" viewBox="0 0 200 110" role="img" aria-label="Arcs from cities around the world to Bengaluru"></svg></div>
-  </section>
-
-  <section class="ch" id="c13" data-t="Where it begins">
-    <div class="tx">
-      <p class="mono num">07 · Where it begins</p>
-      <h2>It starts with the Awards and the Summit.</h2>
-      <p>Seventeen awards find the outliers on their work. About 125 are shortlisted and 20 to 25 win. In April or May 2027 they meet in Bengaluru with the founders who’ve done it.</p>
-    </div>
-    <ul class="live">
-      <li><a href="/awards/"><span class="mono ok">Awards</span><b>For India’s outliers</b><span>17 awards, free to enter.</span></a></li>
-      <li><a href="/summit/"><span class="mono ok">Summit</span><b>April–May 2027</b><span>One working day, Bengaluru.</span></a></li>
-    </ul>
-  </section>
-
-  <section class="ch solo" id="c14" data-t="Is it you?">
-    <div class="tx">
-      <h2>If you are building the next one, <span class="gt">the Repo is for you.</span></h2>
-      <div class="ctas"><a class="cta" href="/awards/">Apply for the Awards</a><a class="cta alt" href="/summit/">See the Summit</a></div>
+      <p class="lede">The Repo thesis is coming here.</p>
+      <div class="ctas"><button class="cta" type="button" id="sndStart">Turn on sound</button><a class="cta alt" href="/awards/">See the Awards</a></div>
+      <p class="mono hint">Hold anywhere to fly</p>
     </div>
   </section>
 </main>
@@ -374,7 +296,7 @@ main { position: relative; z-index: 1; }
 <footer class="foot">
   <img class="mark" src="/kit/logo/repo.svg" alt="">
   <a href="/">The Repo</a><a href="/awards/">Awards</a><a href="/summit/">Summit</a><a href="/directory/">All pages</a>
-  <span class="sp"></span><span>Thesis v2 · draft for review · © 2026 The Repo</span>
+  <span class="sp"></span><span>© 2026 The Repo</span>
 </footer>
 
 <script>
@@ -392,7 +314,10 @@ new MutationObserver(label).observe(root, { attributes: true, attributeFilter: [
 
 /* ---------- the sky: stars that rush past when you scroll ---------- */
 const cv = $('#sky'), cx = cv.getContext('2d');
-let W, H, DPR, stars = [], speed = 0, lastY = scrollY;
+let W, H, DPR, stars = [], speed = 0, lastY = scrollY, holding = false, tx = 0, ty = 0, ox = 0, oy = 0;
+addEventListener('pointermove', e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, { passive: true });
+addEventListener('pointerdown', e => { if (e.target.closest('a,button,header')) return; holding = true; document.body.classList.add('flying'); }, { passive: true });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => addEventListener(t, () => { holding = false; document.body.classList.remove('flying'); }));
 function size() {
   DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
   cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -403,16 +328,18 @@ size(); addEventListener('resize', size);
 function sky(t) {
   const rgb = getComputedStyle(root).getPropertyValue('--star').trim().split(/\s+/).join(',');
   cx.clearRect(0, 0, W, H);
+  if (holding) speed += 14;
+  ox += (tx - ox) * .05; oy += (ty - oy) * .05; const cxp = W / 2 - ox * 120, cyp = H / 2 - oy * 120;
   const v = reduce ? 0 : Math.min(.06, speed * .0004);
   speed *= .92;
   for (const s of stars) {
     const pz = s.z; s.z -= v + .00025 * (reduce ? 0 : 1);
     if (s.z <= .05) { s.z = 1.05; s.x = (Math.random() - .5) * W * 2; s.y = (Math.random() - .5) * H * 2; continue; }
-    const sx = W / 2 + s.x / s.z * .5, sy = H / 2 + s.y / s.z * .5;
+    const sx = cxp + s.x / s.z * .5, sy = cyp + s.y / s.z * .5;
     if (sx < -10 || sx > W + 10 || sy < -10 || sy > H + 10) continue;
     const r = Math.max(.35, (1.1 - s.z) * 1.6), a = Math.min(1, (1.1 - s.z)) * (.55 + .45 * Math.sin(t / 900 + s.t));
     if (v > .004) {
-      const px = W / 2 + s.x / pz * .5, py = H / 2 + s.y / pz * .5;
+      const px = cxp + s.x / pz * .5, py = cyp + s.y / pz * .5;
       cx.strokeStyle = `rgba(${rgb},${a * .7})`; cx.lineWidth = r; cx.beginPath(); cx.moveTo(px, py); cx.lineTo(sx, sy); cx.stroke();
     } else { cx.fillStyle = `rgba(${rgb},${a})`; cx.beginPath(); cx.arc(sx, sy, r, 0, 6.283); cx.fill(); }
   }
@@ -476,7 +403,7 @@ $$('[data-noise]').forEach(box => {
 
 /* ---------- the few: 1000 dots ---------- */
 (() => {
-  const few = $('#few'); let rnd = 5, r = () => (rnd = (rnd * 48271) % 2147483647) / 2147483647;
+  const few = $('#few'); if (!few) return; let rnd = 5, r = () => (rnd = (rnd * 48271) % 2147483647) / 2147483647;
   const idx = [...Array(1000).keys()].sort(() => r() - .5), hundred = new Set(idx.slice(0, 100)), thirty = new Set(idx.slice(0, 30));
   few.innerHTML = Array.from({ length: 1000 }, (_, i) => `<i class="${hundred.has(i) ? 'r' : ''}${thirty.has(i) ? ' t' : ''}" style="--d:${i}"></i>`).join('');
   $$('#stairs button').forEach(b => b.onclick = () => { few.dataset.s = b.dataset.s; $$('#stairs button').forEach(x => x.setAttribute('aria-pressed', x === b)); chime(5 + +b.dataset.s); });
@@ -497,7 +424,7 @@ $$('[data-noise]').forEach(box => {
     if (['San Francisco', 'London', 'Helsinki', 'Singapore', 'Tokyo', 'Nairobi', 'São Paulo'].includes(n)) s += `<text x="${(x + 1.4).toFixed(1)}" y="${(y - 1).toFixed(1)}">${n}</text>`;
   });
   s += `<circle class="blr" cx="${B[0].toFixed(1)}" cy="${B[1].toFixed(1)}" r="1.6"/><text class="b" x="${(B[0] + 2).toFixed(1)}" y="${(B[1] + 4).toFixed(1)}">Bengaluru</text>`;
-  $('#world').innerHTML = s;
+  { const w = $('#world'); if (w) w.innerHTML = s; }
 })();
 
 /* ---------- steps: rail, counter, reveal ---------- */
@@ -570,12 +497,12 @@ function chime(i) {
   });
 }
 function setSound(v) {
-  on = v; sndBtn.setAttribute('aria-pressed', v); sndBtn.setAttribute('aria-label', v ? 'Turn sound off' : 'Turn sound on');
+  on = v; sndStart.textContent = v ? 'Turn off sound' : 'Turn on sound'; sndBtn.setAttribute('aria-pressed', v); sndBtn.setAttribute('aria-label', v ? 'Turn sound off' : 'Turn sound on');
   if (v) { start(); chime(Math.max(0, cur)); } else stop();
   try { sessionStorage.setItem('repo-thesis-sound', v ? '1' : '0'); } catch {}
 }
 sndBtn.onclick = () => setSound(!on);
-$('#sndStart').onclick = () => { setSound(true); setTimeout(() => $('#c2').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }), 400); };
+const sndStart = $('#sndStart'); sndStart.onclick = () => setSound(!on);
 document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else if (on) AC.resume(); });
 })();
 </script>
