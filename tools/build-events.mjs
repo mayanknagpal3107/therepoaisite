@@ -1,0 +1,454 @@
+// Builds the Repo event pages from one place:
+//   /awards/  /awards/categories/  /awards/categories/<slug>/  /summit/
+// Copy is from Hari's "The Repo website: Awards and Summit pages" (Awards page v2 and the Summit page, final).
+// Run:  node tools/build-events.mjs
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { head, nav, mbar, foot, tail, esc } from './event-shell.mjs';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ctx = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'awards/data.js'), 'utf8'), ctx);
+const AWARDS = ctx.window.AWARDS, FAMS = ctx.window.AWARD_FAMILIES;
+const fam = id => FAMS.find(f => f.id === id);
+const TBC = t => `<span class="tbc">${t}</span>`;
+const DATE = TBC('date to come');
+const GO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+const write = (rel, html) => { const f = path.join(ROOT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); };
+const people = (n, cls, what) => `<div class="people${cls}">${Array.from({ length: n }, (_, i) => `<div class="person"><div class="ph" data-person="${what}"></div><b>${what === 'jury' ? 'Juror' : 'Host'} to be announced</b><span>${what === 'jury' ? 'Role · what they’ve built' : 'Role · the room they’ll host'}</span></div>`).join('')}</div>`;
+const finder = mode => `
+      <div class="finder" id="finder">
+        <label class="search">${SEARCH}<input id="q" type="search" placeholder="Search awards, e.g. design, agent, angel" aria-label="Search awards" autocomplete="off"></label>
+        <div class="chips" id="chips" role="group" aria-label="Filter by family">
+          <button type="button" data-f="all" aria-pressed="true">All</button>${FAMS.map(f => `<button type="button" data-f="${f.id}" aria-pressed="false">${esc(f.name)}</button>`).join('')}
+        </div>
+        <span class="count" id="count"></span>
+      </div>
+      <div id="awardList" data-mode="${mode}"></div>`;
+const suggest = `
+      <form class="suggest" id="suggest">
+        <div><h3>Not sure where your work fits?</h3><p>Describe it in a sentence and we'll suggest awards.</p></div>
+        <div><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" placeholder="e.g. I rebuilt our payments system so we could launch in three new cities" aria-label="Describe your work" style="flex:1 1 260px"><button class="go pri" type="submit">Suggest awards</button></div></div>
+        <div class="out" aria-live="polite"></div>
+      </form>`;
+const faq = qs => `<div class="faq">${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
+
+/* =========================== /awards/ =========================== */
+const awardsFaq = [
+  ['Who can enter?', 'Founders and operators early in their career, individuals and very early teams, building in India and backed by any firm or none. <a href="#enter">See who can enter.</a>'],
+  ['Can I nominate someone?', 'Yes. Every award except the Grand Jury Prize takes nominations, and companies can nominate their own operators.'],
+  ['Does it cost anything?', 'No. Entry is free.'],
+  ['Can I enter more than one award?', TBC('to be confirmed')],
+  ['How are winners chosen?', 'Every entry is checked against the published criteria. Category juries recommend a shortlist of about 125, and award juries choose 20 to 25 winners.'],
+  ['What do winners receive?', 'A year as The Repo’s cohort, working on hard problems with mentors who have built in India and with the AI labs. <a href="#leads">See what it leads to.</a>'],
+  ['Who runs The Repo?', 'The Repo was founded by Accel and is open to founders and operators backed by any firm, or none. Independent juries decide who wins.'],
+  ['What happens to my entry?', 'You’re told how your entry is used, and asked for your permission. Juries see only the entries they judge.'],
+  ['Can I come to the Summit without being shortlisted?', `The Summit brings together about 300 founders, operators and partners, with the shortlist among them. How others attend: ${TBC('to be confirmed with the Summit page')}. <a href="/summit/">See the Summit.</a>`]
+];
+write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s outliers, found early', desc: 'Awards for young founders and operators building in India, judged on their work by independent juries. The shortlist joins The Repo.', ev: 'awards', extra: '\n<script src="/awards/data.js"></script>' })
++ nav('awards') + `
+<main>
+  <!-- Fold 1 · Hero -->
+  <section class="hero" aria-labelledby="t">
+    <div class="wrap">
+      <p class="label"><img src="/kit/logo/awards.svg" alt="">The Repo Awards 2027</p>
+      <h1 id="t" data-rise>For India’s outliers, <span data-a>found early.</span></h1>
+      <p class="sub">Awards for young founders and operators building in India, judged on their work by independent juries. The shortlist joins The Repo.</p>
+      <ul class="strip"><li>Free to enter</li><li>Entries close&nbsp;${DATE}</li><li>Winners announced at The Repo Summit, 17 March 2027, Bengaluru</li></ul>
+      <div class="btns"><button class="go pri" type="button" data-apply>Apply ${GO}</button><button class="go alt" type="button" data-nominate>Nominate someone</button><a class="more" href="#awards">Explore the awards ${GO.replace('<svg', '<svg width="15" height="15"')}</a></div>
+    </div>
+    <div class="hero-art"><div class="art" data-mosaic><div class="em"><img src="/kit/logo/awards.svg" alt=""></div></div></div>
+  </section>
+
+  <!-- Fold 2 · Why these awards -->
+  <section class="stage" aria-label="What we celebrate, we become">
+    <div class="pin"><p class="say" id="say">What we celebrate, <span data-a>we become.</span></p></div>
+  </section>
+  <section class="sec tight" id="why">
+    <div class="wrap">
+      <div class="split">
+        <p class="eyebrow"><b>01</b> · Why these awards</p>
+        <div>
+          <p class="lede">Every year, The Repo Awards name the young founders and operators India will build with next. Many are in their twenties, building inside scaled companies or on something of their own.</p>
+          <p class="lede">Independent juries judge the work itself, so the people behind it are recognised early.</p>
+        </div>
+      </div>
+      <ol class="beliefs">
+        <li><span class="n">01</span><b>The work itself.</b><span>What you built, decided or made possible, judged on evidence.</span></li>
+        <li><span class="n">02</span><b>Early belief.</b><span>We look for people before it’s obvious, while only a small circle knows how good they are.</span></li>
+        <li><span class="n">03</span><b>A way in.</b><span>The shortlist joins The Repo. The winners spend the next year with mentors and with each other.</span></li>
+      </ol>
+      <p class="after"><a class="more" href="#awards">Explore the awards ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
+    </div>
+  </section>
+
+  <!-- Fold 3 · The awards -->
+  <section class="sec" id="awards">
+    <div class="wrap">
+      <p class="eyebrow"><b>02</b> · The awards</p>
+      <h2>Five families. <em>Seventeen awards.</em></h2>
+      <p class="lede">Each recognises one kind of work, whether you’re building your own company or inside someone else’s. For individuals and very early teams.</p>
+      ${finder('preview')}
+      <p class="note">Every award takes applications and nominations, with two exceptions. The Grand Jury Prize has no entry: the Grand Jury chooses it from the shortlist. First Angel Cheque is nominated by the founder.</p>
+      ${suggest}
+      <p class="after"><a class="go alt" href="/awards/categories/">See all 17 awards ${GO}</a></p>
+    </div>
+  </section>
+
+  <!-- Fold 4 · What it leads to -->
+  <section class="sec tight" id="leads">
+    <div class="wrap">
+      <p class="eyebrow"><b>03</b> · What it leads to</p>
+      <h2>The award is <em>the way in.</em></h2>
+      <p class="lede">The juries choose a shortlist of about 125 and, from it, 20 to 25 winners. Both join The Repo.</p>
+      <div class="funnel">
+        <div>
+          <div class="field" aria-label="About 125 shortlisted, 20 to 25 of them winners"></div>
+          <div class="field-key"><span>The shortlist, about 125</span><span class="w">The winners, 20 to 25</span></div>
+        </div>
+        <div>
+          <div class="tier">
+            <h3>The shortlist <small>About 125</small></h3>
+            <ul class="tick">
+              <li>A place at The Repo Summit and Awards, 17 March 2027, Bengaluru</li>
+              <li>A listing on The Repo</li>
+              <li>A write-up of your work, made with you</li>
+              <li>A place in The Repo community, with someone on our team making introductions</li>
+            </ul>
+          </div>
+          <div class="tier">
+            <h3>The winners <small>20 to 25</small></h3>
+            <p>Everything the shortlist gets, and a year as The Repo’s cohort:</p>
+            <ul class="tick">
+              <li><b>Five or six hard problems,</b> worked on in small groups hosted by about a dozen mentors who have built companies in India</li>
+              <li><b>The AI labs as they sign on,</b> with a named person inside each partner lab and early access</li>
+              <li><b>Three gatherings</b> over the year</li>
+              <li><b>For members building a company,</b> a day with product and engineering heads who can buy</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="coda">What the cohort works out goes onto The Repo, open to every founder.</p>
+      <p class="after"><a class="more" href="/">How The Repo works ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
+    </div>
+  </section>
+
+  <!-- Fold 5 · How it's judged -->
+  <section class="sec" id="judged">
+    <div class="wrap">
+      <p class="eyebrow"><b>04</b> · How it’s judged</p>
+      <h2>Judged by people you’d want to be <em>judged by.</em></h2>
+      <p class="lede">The Repo sets what each award rewards. The juries alone decide who wins.</p>
+      <ol class="principles">
+        <li><b>Criteria first.</b><span>Each award’s criteria are designed with KPMG and published before entries open.</span></li>
+        <li><b>Every entry checked.</b><span>Every entry is checked against the criteria before a jury sees it.</span></li>
+        <li><b>A clear bar.</b><span>If no entry clears it, no award is given.</span></li>
+        <li><b>Never bought.</b><span>No paid placement and no public vote.</span></li>
+        <li><b>Independent juries.</b><span>Juries from outside Accel decide the shortlist, the winners and the cohort. No Accel partner sits on a jury in 2027.</span></li>
+        <li><b>Conflicts declared.</b><span>A juror with a link to an entrant steps aside.</span></li>
+        <li><b>A public shortlist.</b><span>Anyone can see who was chosen, and who backs them, if anyone.</span></li>
+      </ol>
+      <div class="flow" aria-label="How the juries work">
+        <div><small>Category juries</small><b>Recommend the shortlist</b><span>About 125, from every entry that clears the bar.</span></div>
+        <div><small>Award juries</small><b>Choose the winners</b><span>20 to 25, with the reasons published.</span></div>
+        <div><small>The Grand Jury</small><b>Chooses the Grand Jury Prize</b><span>From across the whole shortlist.</span></div>
+      </div>
+      <div class="people-h">
+        <h3>Recognised for the work, by people who’ve done it.</h3>
+        <p>Founders who have built companies in India, specialists in each craft, global leaders and partners from other firms. Each juror is chosen for the time they’ll give to the work.</p>
+      </div>
+      ${people(10, '', 'jury')}
+      <div class="btns after"><a class="go alt" href="#" data-soon="The full jury is announced before entries open.">Meet the jury</a><a class="more" href="/awards/categories/">How judging works ${GO.replace('<svg', '<svg width="15" height="15"')}</a><button class="go pri" type="button" data-apply>Apply</button></div>
+    </div>
+  </section>
+
+  <!-- Fold 6 · Who can enter -->
+  <section class="sec tight" id="enter">
+    <div class="wrap">
+      <p class="eyebrow"><b>05</b> · Who can enter</p>
+      <h2>Who can <em>enter.</em></h2>
+      <div class="split" style="margin-top:40px">
+        <ul class="elig">
+          <li><span><b>Early in your career.</b> Individuals and very early teams.</span></li>
+          <li><span><b>Founders and operators.</b> Building your own company, or building inside someone else’s.</span></li>
+          <li><span><b>Backed by any firm,</b> or none.</span></li>
+          <li><span><b>Building in India.</b></span></li>
+          <li><span><b>Free to enter.</b></span></li>
+        </ul>
+        <div class="panel">
+          <h3>Nominate someone</h3>
+          <p>The people who most deserve this are often the least likely to apply. If you know one, whether a colleague, someone on your team or a founder you’ve backed, put them forward. Companies can nominate their best operators.</p>
+          <button class="go acc" type="button" data-nominate>Nominate someone ${GO}</button>
+        </div>
+      </div>
+      <ol class="dates" style="--n:4">
+        <li><p class="eyebrow">${DATE}</p><b>Entries open</b><span>Apply, or nominate someone.</span></li>
+        <li><p class="eyebrow">${DATE}</p><b>Entries close</b><span>The last day to apply or nominate.</span></li>
+        <li><p class="eyebrow">${DATE}</p><b>Shortlist announced</b><span>About 125, made public.</span></li>
+        <li><p class="eyebrow">17 March 2027</p><b>Winners announced</b><span>At The Repo Summit in Bengaluru.</span></li>
+      </ol>
+      <div class="btns after"><button class="go pri" type="button" data-apply>Apply ${GO}</button></div>
+    </div>
+  </section>
+
+  <section class="sec tight" id="questions">
+    <div class="wrap">
+      <p class="eyebrow"><b>06</b> · Top questions</p>
+      <h2>Before you <em>enter.</em></h2>
+      ${faq(awardsFaq)}
+      <p class="after"><a class="more" href="#" data-soon="The full list of questions is coming soon.">All questions ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
+    </div>
+  </section>
+
+  <!-- Fold 7 · Close -->
+  <section class="close" aria-label="Show us the work">
+    <img class="mark" src="/kit/logo/repo.svg" alt="">
+    <p class="big">Show us the work, <span data-a>before it’s obvious.</span></p>
+    <p class="line">Free to enter. Entries close ${DATE}.</p>
+    <div class="btns"><button class="go pri" type="button" data-apply>Start applying</button><button class="go alt" type="button" data-nominate>Nominate someone</button></div>
+${foot()}  </section>
+</main>
+` + mbar(`Entries close ${DATE}`) + tail('awards', 'Awards'));
+
+/* =========================== /awards/categories/ =========================== */
+write('awards/categories/index.html', head({ title: 'The awards · The Repo Awards 2027', desc: 'Five families, seventeen awards. Each recognises one kind of work.', ev: 'awards', extra: '\n<script src="/awards/data.js"></script>' })
++ nav('awards') + `
+<main>
+  <section class="aw-hero">
+    <div class="wrap">
+      <p class="crumbs"><a href="/awards/">The Repo Awards 2027</a><span>/</span><span>The awards</span></p>
+      <h1 class="hero-h" data-rise style="margin:0;font:500 clamp(46px,8vw,120px)/.98 var(--font);letter-spacing:-.05em;max-width:14ch">Five families. <span data-a>Seventeen awards.</span></h1>
+      <p class="sub" style="margin:24px 0 0;max-width:56ch;color:var(--pg-ink-2);font-size:clamp(17px,1.5vw,21px);line-height:1.55">Each recognises one kind of work, whether you’re building your own company or inside someone else’s. For individuals and very early teams. Open any award for its criteria, or apply from its card.</p>
+      ${finder('all')}
+      <p class="note">Every award takes applications and nominations, with two exceptions. The Grand Jury Prize has no entry: the Grand Jury chooses it from the shortlist. First Angel Cheque is nominated by the founder.</p>
+      ${suggest}
+    </div>
+  </section>
+  <section class="sec">
+    <div class="wrap">
+      <p class="eyebrow"><b>How judging works</b></p>
+      <div class="flow" aria-label="How the juries work" style="margin-top:0">
+        <div><small>Category juries</small><b>Recommend the shortlist</b><span>About 125, from every entry that clears the bar.</span></div>
+        <div><small>Award juries</small><b>Choose the winners</b><span>20 to 25, with the reasons published.</span></div>
+        <div><small>The Grand Jury</small><b>Chooses the Grand Jury Prize</b><span>From across the whole shortlist.</span></div>
+      </div>
+      <p class="note">Each award’s criteria are designed with KPMG and published before entries open. If no entry clears the bar, no award is given.</p>
+    </div>
+  </section>
+  <section class="close" aria-label="Show us the work">
+    <img class="mark" src="/kit/logo/repo.svg" alt="">
+    <p class="big">Show us the work, <span data-a>before it’s obvious.</span></p>
+    <p class="line">Free to enter. Entries close ${DATE}.</p>
+    <div class="btns"><button class="go pri" type="button" data-apply>Start applying</button><button class="go alt" type="button" data-nominate>Nominate someone</button></div>
+${foot()}  </section>
+</main>
+` + mbar(`Entries close ${DATE}`) + tail('awards', 'Awards'));
+
+/* =========================== /awards/categories/<slug>/ =========================== */
+const forWho = { grand: 'Founders and operators across the whole shortlist', craft: 'Operators, by function, inside a team', outliers: 'Founders, before it’s obvious', breakthroughs: 'Builders working with AI and hardware in India', angels: 'Angels, nominated by the founder they backed' };
+const entryText = a => a.entry === 'none' ? 'No entry. Chosen by the Grand Jury from the shortlist.' : a.entry === 'founder' ? 'Nominated by the founder.' : 'Apply, or be nominated.';
+const decidedBy = a => a.family === 'grand' ? 'The Grand Jury' : 'The award jury';
+AWARDS.forEach((a, i) => {
+  const f = fam(a.family), prev = AWARDS[(i - 1 + AWARDS.length) % AWARDS.length], next = AWARDS[(i + 1) % AWARDS.length];
+  const sib = AWARDS.filter(x => x.family === a.family && x.slug !== a.slug);
+  const cta = a.entry === 'none'
+    ? `<a class="go alt" href="/awards/categories/">See the awards you can enter ${GO}</a>`
+    : a.entry === 'founder'
+      ? `<button class="go pri" type="button" data-nominate data-award="${esc(a.name)}">Nominate your angel ${GO}</button>`
+      : `<button class="go pri" type="button" data-apply data-award="${esc(a.name)}">Apply for ${esc(a.name)} ${GO}</button><button class="go alt" type="button" data-nominate data-award="${esc(a.name)}">Nominate someone</button>`;
+  write(`awards/categories/${a.slug}/index.html`, head({ title: `${a.name} · The Repo Awards 2027`, desc: a.line, ev: 'awards', extra: '\n<script src="/awards/data.js"></script>' })
+  + nav('awards') + `
+<main>
+  <section class="aw-hero">
+    <div class="wrap">
+      <p class="crumbs"><a href="/awards/">The Repo Awards 2027</a><span>/</span><a href="/awards/categories/">The awards</a><span>/</span><a href="/awards/categories/?family=${f.id}">${esc(f.name)}</a></p>
+      <div class="aw-top">
+        <div>
+          <p class="eyebrow"><b>${esc(f.name)}</b> · ${esc(f.line)}</p>
+          <h1>${esc(a.name)}</h1>
+          <p class="one">${esc(a.line)}</p>
+          <div class="btns">${cta}</div>
+        </div>
+        <svg class="glyph" data-glyph="${a.slug}"></svg>
+      </div>
+      <div class="facts">
+        <div class="fact"><p class="eyebrow">Family</p><b>${esc(f.name)}</b></div>
+        <div class="fact"><p class="eyebrow">Who it’s for</p><b>${forWho[a.family]}</b></div>
+        <div class="fact"><p class="eyebrow">How to enter</p><b>${entryText(a)}</b></div>
+        <div class="fact"><p class="eyebrow">Entries close</p><b>${DATE}</b></div>
+      </div>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="wrap">
+      <div class="cols">
+        <div class="col tint">
+          <h3>What this award recognises</h3>
+          <p>${esc(a.line)}</p>
+          <p>Judged on the work itself: what was built, decided or made possible, on evidence.</p>
+        </div>
+        <div class="col">
+          <h3>The criteria and weightings</h3>
+          <p>Designed with KPMG and published here before entries open. Every entry is checked against them before a jury sees it.</p>
+          <p>${TBC('criteria to come from KPMG')}</p>
+        </div>
+        <div class="col">
+          <h3>Who decides</h3>
+          <p>${a.family === 'grand' ? 'The Grand Jury chooses from across the whole shortlist.' : 'The category jury recommends the shortlist. The award jury chooses the winner.'} A juror with a link to an entrant steps aside, and if no entry clears the bar, no award is given.</p>
+        </div>
+        <div class="col">
+          <h3>What it leads to</h3>
+          <p>The shortlist joins The Repo, with a place at the Summit on 17 March 2027 in Bengaluru. Winners spend the next year as The Repo’s cohort.</p>
+          <p><a class="more" href="/awards/#leads">What it leads to ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
+        </div>
+      </div>
+      ${sib.length ? `<div class="fam" style="margin-top:72px"><div class="fam-h"><h3>Also in ${esc(f.name)}</h3><p>${esc(f.line)}</p></div><div class="cards">${sib.map(s => `<article class="card"><div class="top"><svg class="glyph" data-glyph="${s.slug}"></svg><span class="tag">${esc(f.name)}</span></div><h4><a href="/awards/categories/${s.slug}/">${esc(s.name)}</a></h4><p>${esc(s.line)}</p></article>`).join('')}</div></div>` : ''}
+      <nav class="pager" aria-label="More awards">
+        <a href="/awards/categories/${prev.slug}/"><small>Previous award</small><b>${esc(prev.name)}</b></a>
+        <a class="nx" href="/awards/categories/${next.slug}/"><small>Next award</small><b>${esc(next.name)}</b></a>
+      </nav>
+    </div>
+  </section>
+  <section class="close" aria-label="Show us the work">
+    <img class="mark" src="/kit/logo/repo.svg" alt="">
+    <p class="big">Show us the work, <span data-a>before it’s obvious.</span></p>
+    <p class="line">Free to enter. Entries close ${DATE}.</p>
+    <div class="btns">${a.entry === 'none' ? '<a class="go pri" href="/awards/categories/">See all 17 awards</a>' : `<button class="go pri" type="button" data-${a.entry === 'founder' ? 'nominate' : 'apply'} data-award="${esc(a.name)}">${a.entry === 'founder' ? 'Nominate your angel' : 'Start applying'}</button>`}<a class="go alt" href="/awards/categories/">All awards</a></div>
+${foot()}  </section>
+</main>
+` + mbar(`Entries close ${DATE}`) + tail('awards', 'Awards'));
+});
+
+/* =========================== /summit/ =========================== */
+const summitFaq = [
+  ['Who can apply?', 'Founders building now, from seed to Series B. <a href="#for">See who it’s for.</a>'],
+  ['Does it cost anything?', TBC('to be confirmed')],
+  ['How are founders selected?', TBC('to be confirmed')],
+  ['Can I apply to the Summit and the Awards?', 'Yes. They’re separate applications, and applying to one doesn’t enter you for the other. <a href="/awards/">See the Awards.</a>'],
+  ['Can I host a room?', `If you’ve built a company before and would like to host, write to us at ${TBC('email to come')}.`]
+];
+const viz = (n, h) => `<div class="viz" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < h ? 'h' : ''}" style="--k:${k}"></i>`).join('')}</div>`;
+write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day with founders who’ve done it', desc: 'One working day in Bengaluru, 17 March 2027, with founders and operators who have done it, on what you are building now.', ev: 'summit' })
++ nav('summit') + `
+<main>
+  <!-- Fold 1 · Hero -->
+  <section class="hero" aria-labelledby="t">
+    <div class="wrap">
+      <p class="label"><img src="/kit/logo/summit.svg" alt="">The Repo Summit 2027</p>
+      <h1 id="t" data-rise>A working day with founders <span data-a>who’ve done it.</span></h1>
+      <p class="sub">For founders building now.</p>
+      <ul class="strip"><li>17 March 2027, Bengaluru</li><li>Applications close&nbsp;${DATE}</li></ul>
+      <div class="btns"><button class="go pri" type="button" data-apply>Apply ${GO}</button><a class="go alt" href="#day">See the day</a></div>
+    </div>
+    <div class="hero-art"><div class="art" data-mosaic><div class="em"><img src="/kit/logo/summit.svg" alt=""></div></div></div>
+  </section>
+
+  <!-- Fold 2 · Why the Summit -->
+  <section class="stage" aria-label="The fastest way to grow is to learn from people who've done it">
+    <div class="pin"><p class="say" id="say">The fastest way to grow is to learn from people <span data-a>who’ve done it.</span></p></div>
+  </section>
+  <section class="sec tight" id="why">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <p class="eyebrow"><b>01</b> · Why the Summit</p>
+          <p class="lede">Every stage of building asks for new judgement: the first senior hires, pricing, a second product, the next round. The quickest way to build that judgement is alongside people who have already made those calls.</p>
+          <p class="lede" style="margin-top:16px">The Repo Summit brings founders together with them for a day, in small rooms, to work on what’s in front of them now. What you learn in a day keeps compounding for years.</p>
+        </div>
+        <div>
+          <div class="room" aria-label="About ten founders and a host to a room"><div class="tb">About ten<br>to a room</div></div>
+          <div class="room-key"><span class="h">The host</span><span>Founders</span></div>
+        </div>
+      </div>
+      <ol class="beliefs">
+        <li><span class="n">01</span><b>Small rooms.</b><span>About ten founders to a room, so everyone takes part.</span></li>
+        <li><span class="n">02</span><b>Hosted by people who’ve done it.</b><span>Every room is led by a founder or operator who has been there.</span></li>
+        <li><span class="n">03</span><b>Your work at the centre.</b><span>Bring a case or a question, and leave with a clearer way forward.</span></li>
+      </ol>
+      <p class="after"><a class="more" href="#day">See the day ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
+    </div>
+  </section>
+
+  <!-- Fold 3 · The day -->
+  <section class="sec" id="day">
+    <div class="wrap">
+      <p class="eyebrow"><b>02</b> · The day</p>
+      <h2>The <em>day.</em></h2>
+      <p class="lede">A day of work, built around what you’re building.</p>
+      <ol class="day">
+        <li><h3>Working sessions</h3><div><p>About ten founders and a host, working through a real decision together.</p>${viz(11, 1)}</div></li>
+        <li><h3>Craft workshops</h3><div><p>One hour sessions on a single craft, such as hiring, pricing or go-to-market.</p>${viz(8, 1)}</div></li>
+        <li><h3>Sector rooms</h3><div><p>Rooms by sector, for questions specific to your market.</p>${viz(12, 3)}</div></li>
+        <li><h3>One-on-ones</h3><div><p>Conversations matched ahead of the day with people relevant to what you’re building.</p>${viz(2, 1)}</div></li>
+      </ol>
+      <div class="btns after"><a class="more" href="#" data-soon="The full programme is coming soon.">See the full programme ${GO.replace('<svg', '<svg width="15" height="15"')}</a><button class="go pri" type="button" data-apply>Apply</button></div>
+    </div>
+  </section>
+
+  <!-- Fold 4 · The hosts, and what the day asks of you -->
+  <section class="sec tight" id="hosts">
+    <div class="wrap">
+      <p class="eyebrow"><b>03</b> · The hosts</p>
+      <h2>Good company builds <em>great companies.</em></h2>
+      <p class="lede">The rooms are hosted by founders and operators who have built and scaled companies in India and beyond.</p>
+      ${people(8, ' p4', 'host')}
+      <div class="people-h"><h3>What the day asks of you</h3></div>
+      <ol class="asks">
+        <li><b>Bring a case or a question.</b><span>Something you’re working through now.</span></li>
+        <li><b>Come prepared.</b><span>You’ll get a short brief before the day.</span></li>
+        <li><b>Take part.</b><span>Every session is a working session.</span></li>
+        <li><b>Pass it on.</b><span>Share what you learn with the founders who come after you.</span></li>
+      </ol>
+      <div class="btns after"><a class="go alt" href="#" data-soon="The hosts are announced soon.">Meet the hosts</a><button class="go pri" type="button" data-apply>Apply</button></div>
+    </div>
+  </section>
+
+  <!-- Fold 5 · Who it's for, and how to apply -->
+  <section class="sec" id="for">
+    <div class="wrap">
+      <p class="eyebrow"><b>04</b> · Who it’s for</p>
+      <h2>Who it’s <em>for.</em></h2>
+      <div class="split" style="margin-top:40px">
+        <ul class="elig">
+          <li><span><b>Founders building now,</b> from seed to Series B.</span></li>
+          <li><span><b>From anywhere in India.</b></span></li>
+          <li><span><b>Working on something specific:</b> a decision, an idea or a next step.</span></li>
+        </ul>
+        <div class="panel">
+          <h3>How to apply</h3>
+          <p>Tell us what you’re building and the decision you’re working through. It takes about ${TBC('x')} minutes.</p>
+          <h3 style="font-size:20px;margin-top:8px">What happens next</h3>
+          <p>Every application is read. Accepted founders hear by ${DATE}, and the venue and practical details are shared with them directly.</p>
+          <button class="go acc" type="button" data-apply>Apply ${GO}</button>
+        </div>
+      </div>
+      <ol class="dates" style="--n:3">
+        <li><p class="eyebrow">Now</p><b>Applications open</b><span>Tell us what you’re building.</span></li>
+        <li><p class="eyebrow">${DATE}</p><b>Applications close</b><span>Accepted founders hear by ${DATE}.</span></li>
+        <li><p class="eyebrow">17 March 2027</p><b>The Summit</b><span>One working day in Bengaluru.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec tight" id="questions">
+    <div class="wrap">
+      <p class="eyebrow"><b>05</b> · Top questions</p>
+      <h2>Before you <em>apply.</em></h2>
+      ${faq(summitFaq)}
+      <p class="after"><a class="more" href="#" data-soon="The full list of questions is coming soon.">All questions ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
+    </div>
+  </section>
+
+  <!-- Fold 6 · Close -->
+  <section class="close" aria-label="Learn from the best">
+    <img class="mark" src="/kit/logo/repo.svg" alt="">
+    <p class="big">Learn from the best. <span data-a>Let it compound.</span></p>
+    <p class="line">Applications close ${DATE}.</p>
+    <div class="btns"><button class="go pri" type="button" data-apply>Apply</button><a class="go alt" href="#day">See the day</a></div>
+${foot()}  </section>
+</main>
+` + mbar(`Applications close ${DATE}`) + tail('summit', 'Summit'));
+
+console.log(`Built /awards/, /awards/categories/, ${AWARDS.length} award pages and /summit/.`);

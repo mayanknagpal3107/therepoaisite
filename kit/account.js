@@ -147,6 +147,7 @@ const css = `
 .ra-sso:hover{background:var(--ra-soft)}
 .ra-sso svg{width:18px;height:18px}
 .ra-sso .li{width:20px;height:20px;border-radius:4px;background:#0a66c2;color:#fff;font:700 12px/20px system-ui;text-align:center}
+.ra-sso .gp{width:20px;height:20px;border-radius:50%;background:#10a37f;position:relative}.ra-sso .gp::after{content:'';position:absolute;inset:5px;border:2px solid #fff;border-radius:50%}
 .ra-or{display:flex;align-items:center;gap:12px;color:var(--ra-mute);font-size:12.5px;margin:14px 0}
 .ra-or:before,.ra-or:after{content:"";flex:1;height:1px;background:var(--ra-line)}
 .ra-f{margin-bottom:14px}
@@ -263,9 +264,9 @@ function signIn(opt = {}) {
     <h3>${opt.reason ? esc(opt.reason) : 'One account for <span>all of Repo</span>'}</h3>
     <p class="s">${esc(opt.sub || 'Sign in once. Your chats, councils, skills and saved work follow you across every Repo app.')}</p>
     <div class="ra-chips">${chips}</div>
-    <button class="ra-sso" data-sso="Google">${ic('globe')}Continue with Google</button>
     <button class="ra-sso" data-sso="LinkedIn"><span class="li">in</span>Continue with LinkedIn</button>
-    <div class="ra-or">or</div>
+    <button class="ra-sso" data-sso="ChatGPT"><span class="gp" aria-hidden="true"></span>Continue with ChatGPT</button>
+    <div class="ra-or">or with email</div>
     <form id="ra-e"><div class="ra-f"><input id="ra-email" type="email" placeholder="Work email" autocomplete="email" aria-label="Work email"></div>
     <button class="ra-go" type="submit">Continue</button></form>
     <div class="ra-steps"><i class="on"></i><i></i></div>
