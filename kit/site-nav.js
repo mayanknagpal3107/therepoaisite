@@ -3,7 +3,7 @@
    Static page:  <header class="rn" id="nav" data-rn="awards">[page extras]</header>
                  <script src="/kit/site-nav.js"></script>   (right after it, not deferred)
    JS-built page: RepoNav.html({ current, extra, id, cls, modeAttrs })
-   Links: Awards, Summit, Thesis, Platform, Skills. Right: page extras,
+   Links: Awards, Summit, Thesis, Originals, Platform, Skills. Right: page extras,
    Admin, light/dark, and the shared sign-in (kit/account.js fills
    [data-repo-shell]). The page keeps its own #mode click handler; pass
    data-rn-theme="self" when it has none.
@@ -13,6 +13,7 @@ const LINKS = [
   ['awards', 'Awards', '/awards/'],
   ['summit', 'Summit', '/summit/'],
   ['thesis', 'Thesis', '/thesis/'],
+  ['originals', 'Originals', '/originals/'],
   ['platform', 'Platform', '/second-brain/'],
   ['skills', 'Skills', '/skills/']
 ];
@@ -25,6 +26,7 @@ function guess() {
   if (p.startsWith('/awards')) return 'awards';
   if (p.startsWith('/summit')) return 'summit';
   if (p.startsWith('/thesis')) return 'thesis';
+  if (p.startsWith('/originals')) return 'originals';
   if (p.startsWith('/second-brain') || p.startsWith('/wisdom-circle')) return 'platform';
   if (p.startsWith('/skills')) return 'skills';
   if (p.startsWith('/admin')) return 'admin';

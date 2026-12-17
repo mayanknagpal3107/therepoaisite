@@ -32,6 +32,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 /* ---------- the ecosystem: one list drives the launcher, account page and home ---------- */
 const APPS = [
   { id: 'home', name: 'Home', href: '/', sub: 'Repo, start here', icon: 'home' },
+  { id: 'originals', name: 'Originals', href: '/originals/', sub: 'The documentary, the show, the map', icon: 'file', group: 'Learn' },
   { id: 'brain', name: 'Second Brain', href: '/second-brain/', sub: 'Ask founders\u2019 second brains', icon: 'brain', group: 'Build' },
   { id: 'circle', name: 'Wisdom Circle', href: '/wisdom-circle/', sub: 'A council on one hard decision', icon: 'circle', group: 'Build' },
   { id: 'skills', name: 'Skills', href: '/skills/', sub: 'Founder skills and connectors', icon: 'skills', group: 'Build' },
