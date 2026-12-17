@@ -43,7 +43,8 @@ const APPS = [
 ];
 const ADMIN = [
   { name: 'Second Brain admin', href: '/second-brain/admin/', sub: 'Invites and owners', icon: 'shield' },
-  { name: 'Wisdom Circle admin', href: '/wisdom-circle/admin/', sub: 'Create and edit councils', icon: 'gear' }
+  { name: 'Wisdom Circle admin', href: '/wisdom-circle/admin/', sub: 'Create and edit councils', icon: 'gear' },
+  { name: 'Jury app', href: '/jury/', sub: 'Dossiers, voting and audit trail', icon: 'trophy' }
 ];
 const P = {
   home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
