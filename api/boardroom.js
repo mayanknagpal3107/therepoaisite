@@ -99,6 +99,17 @@ export async function POST(request) {
   });
 }
 
-export function GET() {
-  return Response.json({ ok: true, ready: Boolean(process.env.ANTHROPIC_API_KEY) });
+// GET /api/boardroom?check=1 makes one tiny call to confirm the key and model work.
+export async function GET(request) {
+  const ready = Boolean(process.env.ANTHROPIC_API_KEY);
+  if (!ready || !new URL(request.url).searchParams.has("check")) return Response.json({ ok: true, ready });
+  try {
+    const r = await new Anthropic().messages.create({
+      model: process.env.BOARDROOM_MODEL || "claude-opus-5-5", max_tokens: 64,
+      output_config: { effort: "low" }, messages: [{ role: "user", content: "Reply with the single word: ready" }],
+    });
+    return Response.json({ ok: true, ready, model: r.model, reply: r.content.filter((b) => b.type === "text").map((b) => b.text).join("").slice(0, 40) });
+  } catch (err) {
+    return Response.json({ ok: false, ready, status: err?.status ?? null, error: String(err?.message || err).slice(0, 200) }, { status: 502 });
+  }
 }
