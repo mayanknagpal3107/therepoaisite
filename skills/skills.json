@@ -1,0 +1,287 @@
+[
+  {
+    "id": "first-principles-teardown",
+    "title": "First-principles teardown",
+    "line": "Breaks a belief down to what is physically true, then rebuilds the answer from there",
+    "tier": "outlier",
+    "group": "think",
+    "tags": [
+      "strategy",
+      "cost",
+      "product"
+    ],
+    "file": "/skills/files/first-principles-teardown/SKILL.md"
+  },
+  {
+    "id": "inversion-premortem",
+    "title": "Inversion and pre-mortem",
+    "line": "Assumes the plan already failed and works out exactly why, before you spend the money",
+    "tier": "outlier",
+    "group": "think",
+    "tags": [
+      "decisions",
+      "risk",
+      "strategy"
+    ],
+    "file": "/skills/files/inversion-premortem/SKILL.md"
+  },
+  {
+    "id": "one-way-door-decisions",
+    "title": "One-way door decisions",
+    "line": "Sorts a decision by how reversible it is, decides at the right speed and logs it so you can learn",
+    "tier": "outlier",
+    "group": "think",
+    "tags": [
+      "decisions",
+      "operating"
+    ],
+    "file": "/skills/files/one-way-door-decisions/SKILL.md"
+  },
+  {
+    "id": "strategy-kernel",
+    "title": "Strategy kernel",
+    "line": "Turns a list of goals into an actual strategy: a diagnosis, a guiding policy and actions that fit together",
+    "tier": "outlier",
+    "group": "think",
+    "tags": [
+      "strategy",
+      "planning"
+    ],
+    "file": "/skills/files/strategy-kernel/SKILL.md"
+  },
+  {
+    "id": "seven-powers-check",
+    "title": "Seven powers check",
+    "line": "Names which durable advantage you can actually build, and when in the company's life you can build it",
+    "tier": "outlier",
+    "group": "think",
+    "tags": [
+      "strategy",
+      "moat"
+    ],
+    "file": "/skills/files/seven-powers-check/SKILL.md"
+  },
+  {
+    "id": "non-consensus-and-right",
+    "title": "Non-consensus and right",
+    "line": "Finds the belief you hold that most smart people disagree with, and checks whether you have earned it",
+    "tier": "outlier",
+    "group": "think",
+    "tags": [
+      "strategy",
+      "insight",
+      "fundraising"
+    ],
+    "file": "/skills/files/non-consensus-and-right/SKILL.md"
+  },
+  {
+    "id": "working-backwards",
+    "title": "Working backwards",
+    "line": "Writes the launch press release and the hard FAQ before a single line of code",
+    "tier": "outlier",
+    "group": "build",
+    "tags": [
+      "product",
+      "writing",
+      "planning"
+    ],
+    "file": "/skills/files/working-backwards/SKILL.md"
+  },
+  {
+    "id": "six-page-memo",
+    "title": "The six-page memo",
+    "line": "Replaces the slide deck with a narrative memo that forces clear thinking and better meetings",
+    "tier": "outlier",
+    "group": "build",
+    "tags": [
+      "writing",
+      "operating",
+      "decisions"
+    ],
+    "file": "/skills/files/six-page-memo/SKILL.md"
+  },
+  {
+    "id": "founder-mode-audit",
+    "title": "Founder mode audit",
+    "line": "Finds where you have delegated too far from the detail, and where you are in the way",
+    "tier": "outlier",
+    "group": "build",
+    "tags": [
+      "operating",
+      "leadership"
+    ],
+    "file": "/skills/files/founder-mode-audit/SKILL.md"
+  },
+  {
+    "id": "category-point-of-view",
+    "title": "Category point of view",
+    "line": "Names the problem and the category so the market sees you as the obvious answer, not one more option",
+    "tier": "outlier",
+    "group": "build",
+    "tags": [
+      "positioning",
+      "go-to-market",
+      "storytelling"
+    ],
+    "file": "/skills/files/category-point-of-view/SKILL.md"
+  },
+  {
+    "id": "global-from-india",
+    "title": "Global from day one",
+    "line": "Plans how an India-built company wins its first customers in the US or Europe, and what to build where",
+    "tier": "outlier",
+    "group": "build",
+    "tags": [
+      "go-to-market",
+      "india",
+      "sales"
+    ],
+    "file": "/skills/files/global-from-india/SKILL.md"
+  },
+  {
+    "id": "bar-raiser-hiring",
+    "title": "Bar raiser hiring",
+    "line": "Runs a hiring loop where every new hire has to be better than half the people already in the role",
+    "tier": "outlier",
+    "group": "scale",
+    "tags": [
+      "hiring",
+      "talent",
+      "team"
+    ],
+    "file": "/skills/files/bar-raiser-hiring/SKILL.md"
+  },
+  {
+    "id": "talent-density",
+    "title": "Talent density and the keeper test",
+    "line": "Asks for each person, would you fight to keep them, and turns the answer into a plan",
+    "tier": "outlier",
+    "group": "scale",
+    "tags": [
+      "team",
+      "leadership",
+      "performance"
+    ],
+    "file": "/skills/files/talent-density/SKILL.md"
+  },
+  {
+    "id": "capital-allocation",
+    "title": "Capital allocation review",
+    "line": "Treats every rupee and every hour as an investment, and shows which bets to feed and which to kill",
+    "tier": "outlier",
+    "group": "scale",
+    "tags": [
+      "finance",
+      "operating",
+      "strategy"
+    ],
+    "file": "/skills/files/capital-allocation/SKILL.md"
+  },
+  {
+    "id": "board-meeting-that-decides",
+    "title": "The board meeting that decides",
+    "line": "Turns the board meeting from a status report into the place where the three hardest calls get made",
+    "tier": "outlier",
+    "group": "scale",
+    "tags": [
+      "board",
+      "fundraising",
+      "operating"
+    ],
+    "file": "/skills/files/board-meeting-that-decides/SKILL.md"
+  },
+  {
+    "id": "pricing-power-test",
+    "title": "Pricing power test",
+    "line": "Finds out whether you could raise prices tomorrow, and the value metric to charge on",
+    "tier": "outlier",
+    "group": "scale",
+    "tags": [
+      "pricing",
+      "b2b",
+      "strategy"
+    ],
+    "file": "/skills/files/pricing-power-test/SKILL.md"
+  },
+  {
+    "id": "ai-native-org",
+    "title": "AI-native org design",
+    "line": "Redesigns each team as if agents did most of the routine work, and shows who you hire next",
+    "tier": "outlier",
+    "group": "ai",
+    "tags": [
+      "ai",
+      "operating",
+      "team"
+    ],
+    "file": "/skills/files/ai-native-org/SKILL.md"
+  },
+  {
+    "id": "agent-eval-loop",
+    "title": "Agent evaluation loop",
+    "line": "Builds the evals that tell you if your AI feature is getting better or just different",
+    "tier": "outlier",
+    "group": "ai",
+    "tags": [
+      "ai",
+      "product",
+      "quality"
+    ],
+    "file": "/skills/files/agent-eval-loop/SKILL.md"
+  },
+  {
+    "id": "investor-update",
+    "title": "Monthly investor update",
+    "line": "The update that keeps a round warm, written in twenty minutes",
+    "tier": "basic",
+    "group": "basic",
+    "tags": [
+      "fundraising"
+    ],
+    "file": "/skills/files/investor-update/SKILL.md"
+  },
+  {
+    "id": "deck-review",
+    "title": "Pitch deck review",
+    "line": "Reads your deck the way a seed investor does: fast, looking for a reason to stop",
+    "tier": "basic",
+    "group": "basic",
+    "tags": [
+      "fundraising"
+    ],
+    "file": "/skills/files/deck-review/SKILL.md"
+  },
+  {
+    "id": "cold-outreach",
+    "title": "Cold outreach",
+    "line": "A short, specific first message to a person you want to meet",
+    "tier": "basic",
+    "group": "basic",
+    "tags": [
+      "sales"
+    ],
+    "file": "/skills/files/cold-outreach/SKILL.md"
+  },
+  {
+    "id": "weekly-review",
+    "title": "Weekly operating review",
+    "line": "One focus, five priorities and an honest Friday score",
+    "tier": "basic",
+    "group": "basic",
+    "tags": [
+      "operating"
+    ],
+    "file": "/skills/files/weekly-review/SKILL.md"
+  },
+  {
+    "id": "sop-writer",
+    "title": "SOP writer",
+    "line": "Turns how a process lives in someone's head into steps anyone can follow",
+    "tier": "basic",
+    "group": "basic",
+    "tags": [
+      "operating"
+    ],
+    "file": "/skills/files/sop-writer/SKILL.md"
+  }
+]
