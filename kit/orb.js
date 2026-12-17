@@ -16,14 +16,17 @@ happy:{r:.8,sp:.22,gr:.04,br:.03,hz:1.6,c:B,hop:.09,hopHz:2.2},curious:{r:.78,sp
 concerned:{r:.66,sp:.06,gr:.02,br:.012,hz:.5,c:[215,31,38],droop:.14},excited:{r:.86,sp:.9,gr:.12,br:.04,hz:3,c:B,hop:.04,hopHz:3.2,pulse:1}};
 const K=['r','sp','gr','br','hz','hop','hopHz','tilt','droop','pulse'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,dpr=Math.min(2,devicePixelRatio||1),G=Math.PI*(3-Math.sqrt(5));
-const all=new Set();
+const all=new Set(),vis=new Set();let running=false;
+/* Only orbs on screen animate; the loop stops when none are visible (saves CPU and battery). */
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));kick()},{rootMargin:'120px'}):null;
+function kick(){if(!running&&(io?vis.size:all.size)){running=true;last=0;requestAnimationFrame(frame)}}
 function mount(cv){if(cv._orb)return;const n=+cv.dataset.n||Math.round(Math.min(900,Math.max(240,(cv.clientWidth||30)*9)));const pts=[];
  for(let i=0;i<n;i++){const y=1-i/(n-1)*2,r=Math.sqrt(Math.max(0,1-y*y)),t=G*i,k=.93+((i*2654435761>>>0)%1000)/1000*.12;pts.push([Math.cos(t)*r*k,y*k,Math.sin(t)*r*k,.6+((i*40503>>>0)%997)/997*2.3])}
- const st={c:B.slice(),rot:0,rip:[],lp:0};K.forEach(k=>st[k]=(M.idle[k]||0));cv._orb={pts,st};all.add(cv);
+ const st={c:B.slice(),rot:0,rip:[],lp:0};K.forEach(k=>st[k]=(M.idle[k]||0));cv._orb={pts,st};all.add(cv);io?io.observe(cv):kick();
  cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect();st.rip.push({x:(e.clientX-b.left)*dpr,y:(e.clientY-b.top)*dpr,t:performance.now()})})}
 let last=0;
 function frame(now){const t=now/1000,dt=last?Math.min(.1,t-last):.016;last=t;
- for(const cv of all){if(!cv.isConnected){all.delete(cv);continue}const w=cv.clientWidth;if(!w)continue;if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=w*dpr}
+ for(const cv of all){if(!cv.isConnected){all.delete(cv);vis.delete(cv);io&&io.unobserve(cv);continue}if(io&&!vis.has(cv))continue;const w=cv.clientWidth;if(!w)continue;if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=w*dpr}
   const {pts,st}=cv._orb,m=M[cv.dataset.mood]||M.idle,L=reduce?1:.055;K.forEach(k=>st[k]+=((m[k]||0)-st[k])*L);for(let c=0;c<3;c++)st.c[c]+=(m.c[c]-st.c[c])*L;
   st.rot+=st.sp*dt;const W=cv.width,H=cv.height,cx=W/2,hopY=reduce?0:Math.abs(Math.sin(t*Math.PI*st.hopHz/2))*st.hop*H,cy=H/2+st.droop*H*.18-hopY;
   if(!reduce&&st.pulse>.5&&now-st.lp>1100){st.rip.push({x:cx,y:cy,t:now});st.lp=now}
@@ -36,8 +39,7 @@ function frame(now){const t=now/1000,dt=last?Math.min(.1,t-last):.016;last=t;
    for(const rp of st.rip){const age=(now-rp.t)/900;if(age>=1)continue;const ring=age*R*1.7,dd=Math.hypot(px-rp.x,py-rp.y),wv=1-Math.min(1,Math.abs(dd-ring)/(R*.16));if(wv>0){const a=wv*(1-age)*R*.11;px+=(px-rp.x)/(dd||1)*a;py+=(py-rp.y)/(dd||1)*a;glow=Math.max(glow,wv*(1-age)*.8)}}
    ctx.globalAlpha=Math.max(.04,Math.min(1,(.16+(1-z1)/2*.74+glow*.45)*(W<200?1.1:.85)));ctx.beginPath();ctx.arc(px,py,p[3]*ps*dot*(1+glow*.6),0,6.2832);ctx.fill()}
   ctx.globalAlpha=1;st.rip=st.rip.filter(r=>now-r.t<950)}
- requestAnimationFrame(frame)}
-requestAnimationFrame(frame);
+ if(io?vis.size:all.size)requestAnimationFrame(frame);else running=false}
 const scan=()=>document.querySelectorAll('canvas[data-orb]').forEach(mount);
 new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
 addEventListener('DOMContentLoaded',scan);scan();

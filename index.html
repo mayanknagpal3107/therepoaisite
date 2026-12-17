@@ -425,25 +425,28 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-soon
 /* ---------- preloader: tiles fly in from the edges, then turn one by one into R E P O ---------- */
 const pre = $('#pre'), nav = $('#nav');
 function done() {
+  if (done.ran) return; done.ran = true;
   pre.classList.add('gone'); document.body.classList.remove('locked'); nav.classList.add('in');
-  try { sessionStorage.setItem('repo-intro', '1'); } catch {}
+  try { localStorage.setItem('repo-intro', String(Date.now())); } catch {}
 }
+/* Short intro (about 1.5s), shown at most once every 12 hours; any click, key, wheel or touch skips it. */
 function intro() {
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, done, { once: true, passive: true }));
   const tiles = $$('#pre .tl');
   const from = [[0, -1], [1, 0], [-1, 0], [0, 1]];   // R from the top, E from the right, P from the left, O from the bottom
   const far = Math.max(innerWidth, innerHeight) * .7;
   const flights = tiles.map((t, i) => t.animate(
     [{ transform: `translate(${from[i][0] * far}px, ${from[i][1] * far}px)` }, { transform: 'none' }],
-    { duration: 620, delay: [0, 80, 240, 160][i], easing: 'cubic-bezier(.55,0,.1,1)', fill: 'both' }).finished);
+    { duration: 440, delay: [0, 50, 150, 100][i], easing: 'cubic-bezier(.55,0,.1,1)', fill: 'both' }).finished);
   Promise.all(flights).then(() => {
     const turns = tiles.map((t, i) => t.animate(
       [{ transform: 'none' }, { transform: i % 2 ? 'rotateY(180deg)' : 'rotateX(180deg)' }],
-      { duration: 480, delay: 140 + i * 160, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }).finished);
+      { duration: 340, delay: 60 + i * 90, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }).finished);
     return Promise.all(turns);
-  }).then(() => setTimeout(done, 520));
+  }).then(() => setTimeout(done, 220));
 }
-let seen = false; try { seen = sessionStorage.getItem('repo-intro') === '1'; } catch {}
-if (reduce || seen || location.hash) done(); else { intro(); setTimeout(done, 4200); }
+let seen = false; try { seen = Date.now() - (+localStorage.getItem('repo-intro') || 0) < 12 * 3600e3 || sessionStorage.getItem('repo-intro') === '1'; } catch {}
+if (reduce || seen || location.hash || document.visibilityState === 'hidden') done(); else { intro(); setTimeout(done, 2000); }
 $('#skip').onclick = done;
 
 /* ---------- nav state ---------- */
