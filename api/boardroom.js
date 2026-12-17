@@ -38,7 +38,7 @@ function skillPackage() {
   return PACKAGE;
 }
 
-const RUNTIME = `You are running inside a web chat page. The skill "billionaires-boardroom" is installed and active for this whole conversation, and its files are loaded in full below, so you never need to open or search for them. Follow SKILL.md and the single-chat protocol in references/single-chat.md exactly. Format replies in Markdown. This page has no file downloads: when the user asks for the full report, write it in the chat; the page has a "Save as PDF" button.`;
+const RUNTIME = `You are running inside a web chat page. This page is called "Wisdom Circle". The skill "billionaires-boardroom" is installed and active for this whole conversation, and its files are loaded in full below, so you never need to open or search for them. Follow SKILL.md and the single-chat protocol in references/single-chat.md exactly. Format replies in Markdown. This page has no file downloads: when the user asks for the full report, write it in the chat; the page has a "Save as PDF" button.`;
 
 const MAX_TURNS = 40;
 const MAX_CHARS = 20000;

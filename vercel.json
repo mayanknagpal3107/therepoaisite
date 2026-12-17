@@ -22,7 +22,7 @@
       ]
     },
     {
-      "source": "/boardroom/(.*)",
+      "source": "/wisdom-circle/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -40,6 +40,16 @@
     {
       "source": "/digital-brain/:path*",
       "destination": "/digital-twin/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/boardroom",
+      "destination": "/wisdom-circle/",
+      "permanent": false
+    },
+    {
+      "source": "/boardroom/:path*",
+      "destination": "/wisdom-circle/:path*",
       "permanent": false
     }
   ],

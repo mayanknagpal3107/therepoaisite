@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex, nofollow">
-<title>Billionaires Boardroom (test)</title>
+<title>Wisdom Circle (test)</title>
 <link rel="stylesheet" href="/kit/tokens.css">
 <script>(()=>{const s=localStorage.getItem('repo-theme');document.documentElement.dataset.theme=s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
 <style>
-/* Test runner for the Billionaires Boardroom skill package (unchanged files in api/_lib/boardroom-skill/).
+/* Wisdom Circle: test runner for the Billionaires Boardroom skill package (unchanged files in api/_lib/boardroom-skill/).
    Light and dark: follows the system, the toggle saves "repo-theme". */
 :root { color-scheme: light;
   --b-bg:#fff; --b-panel:#fff; --b-sunk:#f1f3f4; --b-ink:#1f1f1f; --b-ink2:#444746; --b-mute:#5f6368; --b-line:#e3e3e3;
@@ -102,7 +102,7 @@ textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent
 </head>
 <body>
 <header>
-  <a class="brand" href="/boardroom/">Billionaires Boardroom <em>· test</em></a>
+  <a class="brand" href="/wisdom-circle/">Wisdom Circle <em>· test</em></a>
   <span class="tag">PRIVATE TEST</span>
   <span class="sp"></span>
   <button class="ib" id="pdf" title="Save the conversation as a PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg><span class="lbl">Save as PDF</span></button>
@@ -125,7 +125,7 @@ textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent
 
 <div class="composer">
   <form class="box" id="f">
-    <textarea id="q" rows="1" placeholder="Billionaires Boardroom: should I …" aria-label="Your decision"></textarea>
+    <textarea id="q" rows="1" placeholder="Bring your decision: should I …" aria-label="Your decision"></textarea>
     <button class="send" id="go" type="submit" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
   </form>
   <div class="fine">Quick council by default (4 seats, 2 rounds). Add “Run the full council.” for all seven.</div>
@@ -134,17 +134,17 @@ textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent
 <script>
 (() => {
 const $ = s => document.querySelector(s);
-const KEY = 'boardroom-chat';
+const KEY = 'wisdom-circle-chat';
 const SEATS = [
   ['nandan', 'Nandan', 'strategy and scale'], ['kunal', 'Kunal', 'product and demand'],
   ['deepinder', 'Deepinder', 'unit economics'], ['shantanu', 'Shantanu', 'brand'],
   ['falguni', 'Falguni', 'distribution'], ['harsh', 'Harsh', 'people and family'], ['nikhil', 'Nikhil', 'money and capital'],
 ];
 const EX = [
-  ['Quick council', 'Billionaires Boardroom: I run a protein snack brand. ₹40 lakh monthly revenue, 45% gross margin, ₹1.2 crore in the bank, ₹15 lakh monthly burn. Should I spend ₹50 lakh on a cricketer endorsement, put it into creators and performance ads, or hold the cash? I need to decide in two weeks.'],
-  ['Full council', 'Billionaires Boardroom: should I raise ₹2 crore now or stay bootstrapped? Run the full council.'],
-  ['Channel call', 'Billionaires Boardroom: should I move my D2C brand from my own website to quick commerce?'],
-  ['Ask one seat', 'Billionaires Boardroom: ask the Falguni seat, marketplaces or our own stores first?'],
+  ['Quick council', 'I run a protein snack brand. ₹40 lakh monthly revenue, 45% gross margin, ₹1.2 crore in the bank, ₹15 lakh monthly burn. Should I spend ₹50 lakh on a cricketer endorsement, put it into creators and performance ads, or hold the cash? I need to decide in two weeks.'],
+  ['Full council', 'Should I raise ₹2 crore now or stay bootstrapped? Run the full council.'],
+  ['Channel call', 'Should I move my D2C brand from my own website to quick commerce?'],
+  ['Ask one seat', 'Ask the Falguni seat: marketplaces or our own stores first?'],
 ];
 
 let msgs = []; try { msgs = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
@@ -208,7 +208,7 @@ async function send(text) {
     const r = await fetch('/api/boardroom', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs.slice(0, -1) }) });
     if (!r.ok) {
       const j = await r.json().catch(() => ({}));
-      throw new Error(j.error === 'no_key' ? 'The boardroom is not switched on yet: ANTHROPIC_API_KEY is missing in this Vercel project.' : `The server said ${r.status}.`);
+      throw new Error(j.error === 'no_key' ? 'The Wisdom Circle is not switched on yet: ANTHROPIC_API_KEY is missing in this Vercel project.' : `The server said ${r.status}.`);
     }
     const rd = r.body.getReader(), dec = new TextDecoder(); let t = 0;
     for (;;) {
@@ -226,14 +226,14 @@ async function send(text) {
 // --- UI wiring ---
 $('#seats').innerHTML = SEATS.map(([id, n, p]) => `<button class="seat" data-seat="${n}"><b>${n}</b> <span>${p}</span></button>`).join('');
 $('#ex').innerHTML = EX.map(([h, t], k) => `<button data-ex="${k}"><b>${h}</b>${esc(t.replace(/^Billionaires Boardroom:\s*/, '').replace(/^./, c => c.toUpperCase()))}</button>`).join('');
-$('#seats').onclick = e => { const b = e.target.closest('[data-seat]'); if (!b) return; $('#q').value = `Billionaires Boardroom: ask the ${b.dataset.seat} seat, `; grow(); $('#q').focus(); $('#go').disabled = false; };
+$('#seats').onclick = e => { const b = e.target.closest('[data-seat]'); if (!b) return; $('#q').value = `Ask the ${b.dataset.seat} seat: `; grow(); $('#q').focus(); $('#go').disabled = false; };
 $('#ex').onclick = e => { const b = e.target.closest('[data-ex]'); if (b) send(EX[b.dataset.ex][1]); };
 const q = $('#q');
 function grow() { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, innerHeight * .4) + 'px'; }
 q.oninput = () => { grow(); $('#go').disabled = busy || !q.value.trim(); };
 q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(q.value); } };
 $('#f').onsubmit = e => { e.preventDefault(); send(q.value); };
-$('#new').onclick = () => { if (busy) return; if (msgs.length && !confirm('Start a new council? This clears the current conversation.')) return; msgs = []; save(); render(); q.focus(); };
+$('#new').onclick = () => { if (busy) return; if (msgs.length && !confirm('Start a new circle? This clears the current conversation.')) return; msgs = []; save(); render(); q.focus(); };
 $('#pdf').onclick = () => print();
 const r = document.documentElement;
 $('#mode').onclick = () => { r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('repo-theme', r.dataset.theme); };
