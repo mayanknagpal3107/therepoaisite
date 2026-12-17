@@ -177,6 +177,35 @@ main { position: relative; z-index: 1; }
 .nots li.yes { text-decoration: none; color: var(--ink); font: 500 22px/1.3 var(--font); border-color: var(--acc); padding: 20px; }
 .nots li.yes .mono { display: block; color: var(--acc); margin-bottom: 6px; }
 .ch.on .nots li { opacity: 1; transform: none; }
+/* cosign-style people graphics */
+.people { overflow: visible; }
+.people .ring { fill: none; stroke: var(--line); stroke-width: .3; }
+.people .ln { stroke: var(--ghost); stroke-width: .25; stroke-dasharray: 60; stroke-dashoffset: 60; transition: stroke-dashoffset 1.2s var(--ease); transition-delay: calc(.3s + var(--i) * 90ms); }
+.ch.on .people .ln { stroke-dashoffset: 0; }
+.people .nd { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.3); transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: calc(.2s + var(--i) * 90ms); }
+.ch.on .people .nd { opacity: 1; transform: none; }
+.people .outer { transform-origin: 50px 50px; animation: spin 90s linear infinite; }
+.people text { font: 500 3.2px var(--mono); fill: #fff; letter-spacing: .02em; }
+.people .you text { fill: var(--sky); font-size: 3.6px; }
+.people .you circle { fill: var(--ink); }
+.people .cap { font: 500 2.8px var(--mono); fill: var(--mute); letter-spacing: .08em; text-transform: uppercase; }
+.strikes { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px; }
+.strikes s { font-size: 14px; color: var(--mute); padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; text-decoration-color: var(--acc); }
+.tree-v { aspect-ratio: auto; display: grid; gap: 14px; align-content: center; }
+.vouch { padding: 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transform: translateY(12px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.ch.on .vouch { opacity: 1; transform: none; }
+.vouch .vh { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink-2); }
+.vouch .vh b { color: var(--ink); font-weight: 500; }
+.vouch q { display: block; margin: 12px 0 8px; font-size: 17px; line-height: 1.45; color: var(--ink); quotes: none; }
+.vouch .mono { font-size: 11px; color: var(--mute); }
+.av2 { width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; font: 500 12px var(--mono); color: #fff; background: linear-gradient(135deg, var(--a), var(--b)); flex: none; }
+.tree { width: 100%; height: auto; overflow: visible; }
+.tree path { fill: none; stroke: var(--ghost); stroke-width: .5; stroke-dasharray: 200; stroke-dashoffset: 200; transition: stroke-dashoffset 1.1s var(--ease); transition-delay: calc(.5s + var(--i) * 70ms); }
+.ch.on .tree path { stroke-dashoffset: 0; }
+.tree .nd { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.3); transition: opacity .5s var(--ease), transform .5s var(--ease); transition-delay: calc(.4s + var(--i) * 70ms); }
+.ch.on .tree .nd { opacity: 1; transform: none; }
+.tree text { font: 500 3.4px var(--mono); fill: #fff; }
+.tree .root text { font-size: 5px; }
 .parts { display: grid; gap: 10px; margin-top: 8px; }
 .parts a { display: grid; grid-template-columns: 14px 1fr; gap: 4px 14px; padding: 14px 0; border-top: 1px solid var(--line); text-decoration: none; }
 .parts a::before { content: ''; width: 10px; height: 10px; border-radius: 50%; margin-top: 7px; background: var(--c); grid-row: span 2; }
@@ -274,7 +303,7 @@ main { position: relative; z-index: 1; }
       <h2>Access isn’t. <em class="gt">Relationships still decide.</em></h2>
       <p>The call with someone who has made the decision you are about to make. The peer who tells you you’re wrong. None of that lives on the internet, and most founders never get it.</p>
     </div>
-    <div class="vis"><div class="noise" data-noise></div><span class="point"></span></div>
+    <div class="vis"><svg class="people" id="people" viewBox="0 0 100 100" role="img" aria-label="A founder at the centre, with the people who have done it around her"></svg></div>
   </section>
 
   <section class="ch" id="c4" data-t="Who it is for">
@@ -296,14 +325,13 @@ main { position: relative; z-index: 1; }
       <p class="mono num">04 · What it is not</p>
       <h2>Not another community. <em class="gt">Not another forum.</em></h2>
       <p>Thousands of those exist already. The Repo is guarded on purpose. Getting in is earned by work, never by money, followers or a warm intro. That is what keeps it precious.</p>
+      <p class="strikes"><s>Another community</s><s>Another forum</s><s>Another event</s></p>
+      <p>Every member is vouched for by someone already inside, for work they can point to.</p>
     </div>
-    <ul class="nots">
-      <li style="--i:0">Another community</li>
-      <li style="--i:1">Another forum</li>
-      <li style="--i:2">Another event</li>
-      <li style="--i:3">Open to everyone</li>
-      <li class="yes" style="--i:4"><span class="mono">The Repo</span>A guarded room for India’s outliers</li>
-    </ul>
+    <div class="vis tree-v">
+      <div class="vouch"><div class="vh"><span class="av2" style="--a:#9b72cb;--b:#4285f4">RS</span><span><b>Riya</b> nominated <b>Arjun</b></span></div><q>Shipped payments software used in forty towns before he turned 23.</q><span class="mono">Illustrative</span></div>
+      <svg class="tree" id="tree" viewBox="0 0 200 120" role="img" aria-label="One member vouches for five, and each of them for a few more"></svg>
+    </div>
   </section>
 
   <section class="ch solo vision" id="c6" data-t="The goal">
@@ -416,6 +444,35 @@ $$('[data-noise]').forEach(box => {
   let rnd = 11, r = () => (rnd = (rnd * 48271) % 2147483647) / 2147483647;
   box.innerHTML = NOISE.map((w, k) => `<span style="--x:${((r() - .5) * 150).toFixed(1)};--y:${((r() - .5) * 170).toFixed(1)};--r:${((r() - .5) * 14).toFixed(1)}deg;--k:${k}">${w}</span>`).join('');
 });
+
+/* ---------- people around a founder, and a vouching tree (cosign-style) ---------- */
+(() => {
+  const PAL = [['#4285f4', '#9b72cb'], ['#9b72cb', '#d96570'], ['#d96570', '#d9822b'], ['#0f9d58', '#4285f4'], ['#d9822b', '#c1151b'], ['#5f6368', '#9b72cb']];
+  const INIT = ['AK', 'RS', 'PM', 'NV', 'SI', 'TG', 'MD', 'KB', 'VJ', 'HS', 'DP', 'YR', 'LN', 'OC', 'BA', 'FZ', 'GM', 'EU', 'QW'];
+  let gi = 0;
+  const grad = (id, k) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${PAL[k % PAL.length][0]}"/><stop offset="1" stop-color="${PAL[k % PAL.length][1]}"/></linearGradient>`;
+  const node = (x, y, r, k, i, label, cls = '') => { const id = 'g' + (gi++); return { def: grad(id, k), svg: `<g class="nd ${cls}" style="--i:${i}"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id})"/>${label ? `<text x="${x}" y="${y + 1.1}" text-anchor="middle">${label}</text>` : ''}</g>` }; };
+  const ppl = document.getElementById('people');
+  if (ppl) {
+    let defs = '', inner = '', outer = '', lines = '';
+    for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + k * Math.PI / 3, x = 50 + 24 * Math.cos(a), y = 50 + 24 * Math.sin(a); const n = node(x.toFixed(2), +y.toFixed(2), 5.4, k, k + 1, INIT[k]); defs += n.def; inner += n.svg; lines += `<line class="ln" style="--i:${k}" x1="50" y1="50" x2="${x.toFixed(2)}" y2="${y.toFixed(2)}"/>`; }
+    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6 + .26, x = 50 + 42 * Math.cos(a), y = 50 + 42 * Math.sin(a); const n = node(x.toFixed(2), +y.toFixed(2), 3.4, k + 2, k + 7, ''); defs += n.def; outer += n.svg; }
+    ppl.innerHTML = `<defs>${defs}</defs><circle class="ring" cx="50" cy="50" r="24"/><circle class="ring" cx="50" cy="50" r="42"/>${lines}<g class="outer">${outer}</g>${inner}<g class="nd you" style="--i:0"><circle cx="50" cy="50" r="8"/><text x="50" y="51.2" text-anchor="middle">You</text></g><text class="cap" x="50" y="-1" text-anchor="middle">People who’ve done it</text>`;
+  }
+  const tree = document.getElementById('tree');
+  if (tree) {
+    let defs = '', paths = '', nodes = '', i = 0;
+    const R = { x: 100, y: 12 }, kids = [20, 60, 100, 140, 180], counts = [2, 3, 2, 3, 3];
+    const rn = node(R.x, R.y, 9, 0, 0, 'RS', 'root'); defs += rn.def; nodes += rn.svg;
+    let leafX = 0; const leaves = counts.reduce((a, b) => a + b, 0), step = 188 / (leaves - 1);
+    kids.forEach((x, k) => {
+      paths += `<path style="--i:${i}" d="M${R.x} ${R.y + 9} C ${R.x} 40, ${x} 34, ${x} 54"/>`;
+      const n = node(x, 60, 6, k + 1, ++i, INIT[k + 2]); defs += n.def; nodes += n.svg;
+      for (let c = 0; c < counts[k]; c++) { const lx = 6 + step * leafX++; paths += `<path style="--i:${i}" d="M${x} 66 C ${x} 86, ${lx.toFixed(1)} 82, ${lx.toFixed(1)} 101"/>`; const m = node(lx.toFixed(1), 106, 4.6, k + c + 2, ++i, INIT[(k * 3 + c + 8) % INIT.length]); defs += m.def; nodes += m.svg; }
+    });
+    tree.innerHTML = `<defs>${defs}</defs>${paths}${nodes}`;
+  }
+})();
 
 /* ---------- the few: 1000 dots ---------- */
 (() => {
