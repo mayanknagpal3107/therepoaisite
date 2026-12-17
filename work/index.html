@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working files · Repo</title>
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/kit/kit.css">
+<link rel="stylesheet" href="/kit/repo-skin.css">
+<style>
+.hub-hero { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 40px; align-items: center; padding-block: clamp(48px, 7vw, 96px) 32px; }
+.hub-hero .k-eyebrow { display: block; margin-bottom: 14px; }
+.hub-hero .k-lead { margin-top: 16px; }
+.hub-hero .k-orb { width: 220px; }
+.grp { margin-top: 40px; }
+.grp > .k-eyebrow { display: block; margin-bottom: 14px; }
+a.k-card { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); min-height: 220px; }
+a.k-card .k-h3 { margin: 16px 0 6px; }
+a.k-card p { flex: 1; }
+a.k-card .ft { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 8px; }
+a.k-card .ft .k-meta { white-space: nowrap; }
+a.k-card .arr { width: 32px; height: 32px; border-radius: 50%; background: var(--sunk); display: grid; place-items: center; transition: background .25s, color .25s, transform .25s var(--ease); }
+a.k-card:hover .arr { background: var(--ink); color: #fff; transform: translateX(2px); }
+a.k-card .arr svg { width: 16px; height: 16px; }
+.k-glyph.g1 { background: #e8f0fe; color: #1a5fd6; } .k-glyph.g2 { background: #f3ecfb; color: #7b4fb5; } .k-glyph.g3 { background: #fdecee; color: #b33a4a; } .k-glyph.g4 { background: #000; color: #fff; }
+.foot { margin: 72px 0 48px; padding-top: 20px; border-top: 1px solid var(--line-2); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+@media (max-width: 760px) { .hub-hero { grid-template-columns: 1fr; } .hub-hero .k-orb { width: 120px; order: -1; } }
+</style>
+</head>
+<body class="k-root">
+<div class="rp-bar"><a class="k-brand" href="/work/"><b>Repo<em class="k-live"></em></b><span>Working files</span></a><span class="rp-sp"></span></div>
+<main class="k-wrap">
+  <section class="hub-hero rp-hero">
+    <div>
+      <span class="k-eyebrow">Repo platform · product work in progress · December 2026</span>
+      <h1>Everything we've built so far, in one place.</h1>
+      <p class="k-lead">Visual PRDs, the Repo world, the circles, the overview deck and the reasoning behind them. These are working files for review, not the public site.</p>
+    </div>
+    <canvas class="k-orb" data-orb data-mood="idle" data-n="900" aria-hidden="true"></canvas>
+  </section>
+
+  <section class="grp">
+    <span class="k-eyebrow">Interactive</span>
+    <div class="k-grid" style="--cols:3">
+      <a class="k-card lift" href="/work/repo-world/"><div class="k-glyph g1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></div><h3 class="k-h3">Repo world</h3><p>The latest PRD. A zoomable world with three districts, Learn, Build and Belong, plus the strategy memo, funnel, circle matrix, web and app mock-ups and every "why not".</p><div class="ft"><span class="k-tag brand"><i class="d"></i>Latest · v3</span><span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+      <a class="k-card lift" href="/work/circles/"><div class="k-glyph g4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2"/></svg></div><h3 class="k-h3">Repo circles</h3><p>Only the ecosystem. Every dot is a founder: press play to watch them move inward over six stages, switch lenses, or follow one founder.</p><div class="ft"><span class="k-tag">Full screen</span><span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+      <a class="k-card lift" href="/work/deck/"><div class="k-glyph g2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><h3 class="k-h3">Overview deck</h3><p>Fourteen slides from the idea to the decisions: golden circle, the world, the districts, the circles, the funnel, the flywheel and the phases.</p><div class="ft"><span class="k-tag">14 slides</span><span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+      <a class="k-card lift" href="/work/visual-prd-v2/"><div class="k-glyph g3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h5M8 16h8"/></svg></div><h3 class="k-h3">Visual PRD v2</h3><p>Built only from the Dec 9 call: Rishi's five layers, two ways in, ten annotated wireframes and 27 requirements, R01 to R27.</p><div class="ft"><span class="k-tag">v2</span><span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+      <a class="k-card lift" href="/work/visual-prd-v1/"><div class="k-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3 class="k-h3">Visual PRD v1</h3><p>Four circles, metered access and no waitlist. Nine first principles light up the feature roadmap, plus the January sprint and the sign-off list.</p><div class="ft"><span class="k-tag">v1</span><span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+    </div>
+  </section>
+
+  <section class="grp">
+    <span class="k-eyebrow">Documents</span>
+    <div class="k-grid" style="--cols:3">
+      <a class="k-card lift" href="/work/first-principles/"><div class="k-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg></div><h3 class="k-h3">Repo from first principles</h3><p>The problem, the bullseye founder, principles P1 to P9 and what they rule out.</p><div class="ft"><span class="k-meta">Doc · 16 Dec</span><span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+      <a class="k-card lift" href="/work/prd-plan/"><div class="k-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg></div><h3 class="k-h3">Dec 9 call summary and PRD plan</h3><p>What Rishi asked for, what is decided, what is still open, and the plan for January.</p><div class="ft"><span class="k-meta">Doc · 16 Dec</span><span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+    </div>
+  </section>
+
+  <footer class="foot"><span class="k-meta">Draft working files. Not linked from the homepage and hidden from search engines.</span><span class="k-meta">Design: shared Gemini-based kit · Google Sans</span></footer>
+</main>
+<script src="/kit/orb.js"></script>
+</body>
+</html>

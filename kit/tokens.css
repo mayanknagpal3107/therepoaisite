@@ -1,0 +1,60 @@
+/* =====================================================================
+   Design tokens for Repo. THE ONE FILE TO EDIT to re-brand.
+   Same system as the shared style guide (Gemini-based, Google Sans):
+   kit.css and orb.js read these variables and never hard-code a value.
+   Brand set to the Gemini palette: blue #4285F4 -> purple #9B72CB -> rose #D96570.
+   ===================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@property --beam { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+:root {
+  color-scheme: only light;
+
+  /* Brand: swap these first */
+  --brand: #1a5fd6;            /* primary brand colour (Gemini blue, darkened for text contrast) */
+  --brand-2: #4285f4;          /* Gemini blue */
+  --accent: #d96570;           /* Gemini rose */
+  --violet: #9b72cb;           /* Gemini purple */
+  --orb-rgb: 66 133 244;       /* colour of the AI orb, as "r g b" */
+  --brand-tint: #eef3fe;       /* very light brand, for citations and selected rows */
+
+  /* Neutrals: warm "quiet intelligence" greys */
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --sunk: #f3f2ef;             /* inputs, soft panels */
+  --side: #f7f6f3;             /* sidebars, hero wash */
+  --soft2: #e9e7e2;
+  --ink: #0a0a0a;
+  --ink-2: #3f3f46;
+  --mute: #71717a;
+  --faint: #a1a1aa;
+  --line: #dde3ea;
+  --line-2: #e9eef4;
+
+  /* Status */
+  --green: #15803d; --green-bg: #ecfdf3;
+  --amber: #b45309; --amber-bg: #fff7e6;
+  --danger: #b42318; --danger-bg: #fdecec;
+
+  /* AI signature gradients: only shown while AI is working or on display headings */
+  --aurora: conic-gradient(from var(--beam), var(--brand-2), var(--violet), var(--accent), #f59e0b, var(--brand-2));
+  --gemini: linear-gradient(74deg, var(--brand-2) 0, var(--violet) 14%, var(--accent) 28%, var(--violet) 42%, var(--brand-2) 56%, #141414 75%, #141414 100%);
+  --hl: linear-gradient(90deg, var(--brand-2), var(--violet), var(--accent));
+
+  /* Type */
+  --font: 'Google Sans', 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Shape */
+  --r-sm: 10px;   /* small buttons, inputs */
+  --r: 12px;      /* buttons */
+  --r-lg: 18px;   /* cards */
+  --r-xl: 28px;   /* big panels */
+  --shadow: 0 1px 2px rgb(10 10 10 / .04), 0 4px 16px rgb(10 10 10 / .04);
+  --shadow-lg: 0 2px 4px rgb(10 10 10 / .04), 0 16px 48px rgb(10 10 10 / .08);
+
+  /* Motion */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+}

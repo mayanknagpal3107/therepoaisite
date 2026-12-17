@@ -1,0 +1,172 @@
+/* =====================================================================
+   Repo skin: re-dresses the existing Repo pages (visual PRD v1/v2,
+   Repo world, circles) in the shared design language without touching
+   their content or behaviour. Load AFTER the page's own <style> and after
+   tokens.css + kit.css. Light, warm neutrals and ink; Gemini gradient only
+   on headlines and the AI moments; black "stages" for immersive visuals,
+   like the Gemini about page.
+   ===================================================================== */
+
+/* ---- remap the pages' own variables onto the tokens ---- */
+:root, :root[data-theme=light], :root[data-theme=dark] {
+  color-scheme: only light;
+  --card: var(--side);
+  --or: var(--brand-2);
+  --orsoft: var(--brand-tint);
+  --orink: var(--brand);
+  --r1: #eceae5; --r2: #d9d6cf; --r3: #1f1f1f; --r3ink: #ffffff;
+  --wf: #ffffff; --wf2: var(--sunk); --wf3: var(--line);
+  /* Repo districts: Learn / Build / Belong / Awards in the Gemini set */
+  --lr: #4285f4; --bd: #9b72cb; --bl: #d96570; --aw: #f4b400;
+  --stage: #050608; --stage-2: rgb(255 255 255 / .05); --stage-line: rgb(255 255 255 / .12); --stage-ink: #e8eaed; --stage-mute: #9aa0a6;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+body, button, input, select, textarea { font-family: var(--font); }
+svg text { font-family: var(--font) !important; }
+::selection { background: var(--brand-tint); }
+:focus-visible { outline-color: var(--brand-2) !important; }
+
+/* ---- top bar shared by every working page ---- */
+.rp-bar { display: flex; align-items: center; gap: 16px; padding: 14px max(16px, 4vw); border-bottom: 1px solid var(--line-2); background: rgb(255 255 255 / .9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); position: relative; z-index: 20; }
+.rp-bar .k-brand b { font-size: 19px; }
+.rp-bar .rp-crumb { font-family: var(--mono); font-size: 12px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-bar .rp-sp { flex: 1; }
+.rp-bar a.k-btn { text-decoration: none; }
+.rp-bar.dark { background: #000; border-color: rgb(255 255 255 / .1); }
+.rp-bar.dark .k-brand, .rp-bar.dark .k-brand b { color: #fff; }
+.rp-bar.dark .k-brand span { border-color: rgb(255 255 255 / .2); color: #9aa0a6; }
+.rp-bar.dark .rp-crumb { color: #9aa0a6; }
+.rp-bar.dark .k-btn.ghost { background: transparent; color: #fff; border-color: rgb(255 255 255 / .2); }
+@media (max-width: 640px) { .rp-bar .rp-crumb { display: none; } }
+
+/* ---- type ---- */
+h1 { font-weight: 500 !important; font-size: clamp(38px, 5.4vw, 64px) !important; line-height: 1.04 !important; letter-spacing: -.035em !important; }
+header h1, .rp-hero h1 { background: var(--gemini); background-size: 400% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: k-gshift 8s ease-in-out infinite alternate; padding-bottom: .06em; }
+h2 { font-weight: 500 !important; font-size: clamp(28px, 3.4vw, 42px) !important; line-height: 1.08 !important; letter-spacing: -.03em !important; }
+h3 { font-weight: 500; letter-spacing: -.01em; }
+.lead { font-size: 18px; color: var(--mute); }
+.mute { color: var(--mute); }
+b, strong { font-weight: 600; }
+
+/* ---- bands ---- */
+.band { padding-block: clamp(40px, 6vw, 88px); }
+.alt { background: var(--side) !important; border-block: 0 !important; }
+.band + .band:not(.alt):not(.dark):not(.world):not(.memo) { border-top: 1px solid var(--line-2); }
+header.band .small.mute:first-child { font-family: var(--mono); font-size: 12px; }
+
+/* ---- section nav as filter chips ---- */
+nav.scroll { gap: 8px; padding: 12px max(16px, 4vw); background: rgb(255 255 255 / .92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line-2); scrollbar-width: none; }
+nav.scroll a { height: 34px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); font-size: 14px; transition: background .2s, color .2s, border-color .2s; }
+nav.scroll a:hover, nav.scroll a:focus-visible { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* ---- figures row -> stats ---- */
+.figs { border-top: 0 !important; gap: 12px !important; }
+.figs div { background: var(--side); border-radius: var(--r-lg); padding: 18px 20px !important; }
+.figs b { font-weight: 500 !important; font-size: clamp(28px, 3.4vw, 40px) !important; letter-spacing: -.03em; line-height: 1 !important; }
+.figs span { display: block; margin-top: 8px; }
+
+/* ---- notes, panels, cards ---- */
+.note { border-left: 0 !important; background: var(--brand-tint) !important; border-radius: var(--r-lg); padding: 14px 18px !important; color: var(--ink-2); }
+.panel { background: var(--panel) !important; border: 1px solid var(--line) !important; border-radius: var(--r-xl) !important; padding: clamp(18px, 2.4vw, 28px) !important; box-shadow: var(--shadow); }
+.panel h3 { font-weight: 500; letter-spacing: -.02em; }
+
+/* ---- chips / tags ---- */
+.chip { height: 24px; display: inline-flex !important; align-items: center; padding: 0 9px !important; border-radius: 999px; border: 0 !important; background: var(--sunk); color: var(--ink-2) !important; font-size: 12px !important; font-weight: 500; }
+.chip.agreed, .chip.p0 { background: var(--ink) !important; color: #fff !important; }
+.chip.prop, .chip.p1 { background: var(--brand-tint) !important; color: var(--brand) !important; }
+.chip.open, .chip.pend { background: var(--amber-bg) !important; color: var(--amber) !important; }
+
+/* ---- tables ---- */
+table { font-size: 15px; }
+th { font-family: var(--mono); font-weight: 400 !important; font-size: 12px !important; color: var(--mute); }
+th, td { border-bottom-color: var(--line-2) !important; }
+tr.rec td { background: var(--brand-tint) !important; }
+.dots { color: var(--brand-2) !important; }
+.dots u { color: var(--soft2) !important; }
+
+/* ---- generic interactive pills used across pages ---- */
+.tabs button, .ptabs button, .chips button, .maptools button, .acts button, .cm th button {
+  border-radius: 999px !important;
+}
+.tabs button, .ptabs button { height: 36px; display: inline-flex !important; align-items: center; padding: 0 14px !important; border: 1px solid var(--line) !important; background: var(--panel) !important; color: var(--ink-2); font-size: 14px; }
+.tabs button[aria-selected=true], .ptabs button[aria-selected=true] { background: var(--ink) !important; border-color: var(--ink) !important; color: #fff !important; }
+.cm th button[aria-pressed=true] { background: var(--ink) !important; color: #fff !important; }
+.filt select, .fl input { border-radius: 999px !important; background: var(--sunk) !important; border-color: transparent !important; padding-inline: 16px !important; }
+
+/* ---- journeys, roadmaps, progress ---- */
+.journey div { border-top-width: 2px !important; border-top-color: var(--line) !important; }
+.journey div.c { border-image: var(--hl) 1; }
+.prog { height: 8px !important; border-radius: 4px !important; background: var(--sunk) !important; }
+.prog i { background: var(--hl) !important; }
+.rr[aria-expanded=true] { background: var(--side) !important; border-radius: 12px; }
+.drop div { border-radius: var(--r-lg) !important; border-color: var(--line) !important; background: var(--panel); }
+.drop b { text-decoration-color: var(--accent) !important; }
+.sign input { accent-color: var(--ink) !important; }
+.sprint .rw .rv::before { color: var(--brand) !important; }
+
+/* ---- black stages (Gemini-style immersive sections) ---- */
+.dark, .world { background: var(--stage) !important; color: var(--stage-ink) !important; position: relative; isolation: isolate; overflow: hidden; }
+.dark::before, .world::before { content: ''; position: absolute; inset: -20% -10% auto; height: 70%; background: radial-gradient(40% 60% at 25% 30%, rgb(66 133 244 / .18), transparent 70%), radial-gradient(35% 55% at 75% 25%, rgb(155 114 203 / .16), transparent 70%), radial-gradient(30% 50% at 55% 10%, rgb(217 101 112 / .12), transparent 70%); z-index: -1; pointer-events: none; }
+.dark h2, .world h2 { color: #fff; }
+.dark .mute, .dark .lead, .world .mute { color: var(--stage-mute) !important; }
+.dark .pc, .dec div { background: var(--stage-2) !important; border: 1px solid var(--stage-line) !important; border-radius: var(--r-lg) !important; transition: border-color .25s, background .25s, transform .25s var(--ease); }
+.dark .pc:hover { background: rgb(255 255 255 / .08) !important; transform: translateY(-2px); }
+.dark .pc[aria-pressed=true] { border-color: transparent !important; box-shadow: none !important; background: linear-gradient(var(--stage), var(--stage)) padding-box, var(--hl) border-box !important; border: 1px solid transparent !important; }
+.dark .pc .k { font-family: var(--mono); font-weight: 400 !important; color: #8ab4f8 !important; }
+.dark .pc b { font-weight: 500 !important; letter-spacing: -.01em; }
+.dark .chain span { border-color: var(--stage-line) !important; border-radius: 999px !important; background: var(--stage-2); }
+.dark .chain span.g { border: 0 !important; background: var(--hl) !important; color: #fff; }
+.dark .chain s { color: #8ab4f8 !important; }
+.dark .prog { background: rgb(255 255 255 / .1) !important; }
+.dark .sign label { border-color: var(--stage-line) !important; }
+.dark .sign input { accent-color: #8ab4f8 !important; }
+.dec .r::before { color: #8ab4f8 !important; }
+
+/* Repo world stage */
+.world .mapbox { border-color: var(--stage-line) !important; border-radius: var(--r-xl) !important; background: radial-gradient(ellipse at 50% 52%, #10131c 0, #050608 70%) !important; }
+.world .story { background: var(--stage-2) !important; border-color: var(--stage-line) !important; border-radius: var(--r-xl) !important; }
+.world .maptools button, .world .crumb { background: rgb(0 0 0 / .6) !important; border-color: var(--stage-line) !important; backdrop-filter: blur(10px); }
+.world .acts button { border-color: var(--stage-line) !important; }
+.world .acts button.pri { background: var(--hl) !important; border-color: transparent !important; }
+.world .box { background: rgb(255 255 255 / .04) !important; border-color: var(--stage-line) !important; border-radius: var(--r-lg) !important; }
+.world .nb { border-radius: 999px !important; border-color: var(--stage-line) !important; }
+.world .nb.go { background: #fff !important; color: #000 !important; }
+.world .stepper .dots button[aria-current=true] i { background: var(--hl) !important; }
+.world .ladder li::after { border-color: #8ab4f8 !important; background: var(--stage) !important; }
+.world .ladder b { color: #8ab4f8 !important; }
+
+/* memo (Farnam Street style) stays editorial and light */
+.memo { background: var(--panel) !important; }
+.memo .kick { font-family: var(--mono); letter-spacing: 0 !important; text-transform: none !important; font-weight: 400 !important; color: var(--brand) !important; font-size: 12px; }
+.memo .lab { font-family: var(--mono); letter-spacing: 0 !important; text-transform: none !important; font-weight: 400 !important; }
+.memo .num { font-family: var(--mono); font-weight: 400 !important; color: var(--brand) !important; }
+.memo .mh { font-weight: 500 !important; letter-spacing: -.02em; }
+.bluf { border-radius: var(--r-lg); border-left: 0 !important; border-image: none !important; background: var(--brand-tint) !important; }
+.memo details, .fails div, .doors > div, .wq { border-radius: var(--r-lg) !important; background: var(--panel) !important; border-color: var(--line) !important; transition: box-shadow .25s; }
+.memo details:hover, .wq:hover { box-shadow: var(--shadow); }
+.otbl tr.pick td { background: #f3eefb !important; }
+.otbl th { border-bottom-color: var(--ink) !important; }
+
+/* device frames */
+.browser, .frame { border-radius: var(--r-xl) !important; border-color: var(--line) !important; box-shadow: var(--shadow-lg) !important; }
+.bar, .chrome { background: var(--side) !important; border-color: var(--line-2) !important; }
+.bar span, .chrome span { border-radius: 999px !important; font-family: var(--mono); font-size: 11px !important; }
+.phone { border-color: #0a0a0a !important; border-radius: 46px !important; box-shadow: 0 40px 80px -30px rgb(10 18 36 / .5) !important; }
+.fbox { border-radius: var(--r-xl) !important; background: var(--panel) !important; }
+.ctl input[type=range] { accent-color: var(--brand-2) !important; }
+
+/* annotation pins */
+.pin, .ann .n { background: var(--ink) !important; font-family: var(--font) !important; }
+.pin.on { background: var(--brand-2) !important; }
+.ann button { border-radius: var(--r-lg) !important; background: var(--panel) !important; }
+.ann button.on { border-color: var(--brand-2) !important; box-shadow: inset 0 0 0 1px var(--brand-2) !important; background: var(--brand-tint) !important; }
+
+footer.band { font-family: var(--mono); font-size: 12px !important; color: var(--mute); border-top: 1px solid var(--line-2); }
+
+@media (prefers-reduced-motion: reduce) { header h1, .rp-hero h1 { animation: none; } }
+
+/* headlines that sit on a black stage get the light Gemini gradient */
+.world h1, .dark h1 { background: linear-gradient(74deg, #8ab4f8 0, #c58af9 16%, #f28b82 32%, #c58af9 46%, #8ab4f8 58%, #ffffff 76%, #ffffff 100%); background-size: 400% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: k-gshift 8s ease-in-out infinite alternate; padding-bottom: .06em; }
+body { margin: 0; }

@@ -1,0 +1,44 @@
+/* Repo circles: a full-screen black stage, like the Gemini about page.
+   tokens.css sets light neutrals; this page restores its dark values in the same system. */
+:root { color-scheme: only dark; --bg: #000; --ink: #e8eaed; --mute: #9aa0a6; --line: rgb(255 255 255 / .12); --card: rgb(255 255 255 / .05); }
+body { background: #000; font-family: var(--font); }
+.app { height: calc(100vh - 61px); }
+@media (max-width: 900px) { .app { height: auto; } }
+.rp-bar { display: flex; align-items: center; gap: 16px; padding: 14px max(16px, 2vw); background: #000; border-bottom: 1px solid var(--line); }
+.rp-bar .k-brand, .rp-bar .k-brand b { color: #fff; font-size: 19px; }
+.rp-bar .k-brand span { color: var(--mute); border-color: var(--line); }
+.rp-bar .rp-crumb { font-family: var(--mono); font-size: 12px; color: var(--mute); }
+.rp-bar .rp-sp { flex: 1; }
+.rp-bar .k-btn.ghost { background: transparent; color: #fff; border-color: var(--line); }
+@media (max-width: 640px) { .rp-bar .rp-crumb { display: none; } }
+
+header { background: #000; }
+.brand { font-weight: 500; letter-spacing: -.02em; }
+.tag { font-family: var(--mono); font-size: 12px; }
+.lens { background: rgb(255 255 255 / .06); border-color: var(--line); }
+.lens button[aria-pressed=true] { background: #fff; color: #000; }
+.legend { background: rgb(0 0 0 / .6); backdrop-filter: blur(10px); border-radius: 16px; }
+.tip { background: rgb(20 22 28 / .92); border-color: var(--line); border-radius: 14px; backdrop-filter: blur(10px); }
+.btn { border-radius: 999px; border-color: var(--line); background: rgb(0 0 0 / .55); backdrop-filter: blur(10px); }
+.btn.pri { background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570); }
+aside { background: #08090c; border-color: var(--line); }
+.k { font-family: var(--mono); letter-spacing: 0 !important; text-transform: none !important; font-weight: 400 !important; }
+aside h2 { font-weight: 500 !important; letter-spacing: -.03em !important; font-size: 30px !important;
+  background: linear-gradient(74deg, #8ab4f8 0, #c58af9 22%, #f28b82 40%, #ffffff 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+aside p { color: #c4c7c5; }
+.big { font-weight: 500; letter-spacing: -.03em; }
+.chip { border-color: var(--line); }
+.chip.full { background: rgb(138 180 248 / .14); border-color: rgb(138 180 248 / .35); }
+.rv { border-color: var(--line); }
+.rv button { color: #8ab4f8; }
+.rl button { border-radius: 16px; background: rgb(255 255 255 / .04); }
+.rl button[aria-pressed=true] { border-color: transparent; background: linear-gradient(#0d0e12, #0d0e12) padding-box, linear-gradient(90deg, #4285f4, #9b72cb, #d96570) border-box; border: 1px solid transparent; }
+footer { background: #000; }
+.stg button.s { border-radius: 16px; background: rgb(255 255 255 / .04); }
+.stg button.s[aria-current=true] { background: linear-gradient(#0d0e12, #0d0e12) padding-box, linear-gradient(90deg, #4285f4, #9b72cb, #d96570) border-box; }
+.counts div { border-radius: 14px; background: rgb(255 255 255 / .04); }
+.counts b { font-weight: 500; letter-spacing: -.02em; }
+.note { font-family: var(--mono); font-size: 11.5px; }
+.story { background: linear-gradient(135deg, rgb(66 133 244 / .14), rgb(155 114 203 / .12), rgb(217 101 112 / .1)); border-color: var(--line); border-radius: 18px; }
+.story p { color: #e8eaed; }
+.brand span { background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; }

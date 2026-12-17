@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repo visual PRD v2</title>
+<meta name="claude:search" content="A detailed, interactive product requirements page for a founder community platform with low-fidelity wireframes. Browse ten annotated screens, click numbered pins to read each requirement, filter the requirements by release phase and access layer, and compare open versus gated access models. Greyscale wireframes with orange annotation pins on an aluminium-grey page.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#ececee);--mute:light-dark(#5d6067,#9a9ca3);--line:light-dark(#c9cbd0,#2c2e33);--card:light-dark(#f6f6f7,#1c1d21);--or:#ff4f00;--orsoft:light-dark(#ffe2d4,#3a1d0f);--orink:light-dark(#9a2f00,#ffb08a);--wf:light-dark(#ffffff,#202227);--wf2:light-dark(#e4e5e8,#2f3138);--wf3:light-dark(#cfd1d5,#41444c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Google Sans',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:600;margin:0 0 14px;letter-spacing:-.02em;max-width:22ch}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.1;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:72ch}
+a{color:inherit}
+.lead{font-size:18px;color:var(--mute);max-width:64ch}
+.mute{color:var(--mute)}.small{font-size:14px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:99px;border:1px solid var(--line)}
+nav a:hover,nav a:focus-visible{border-color:var(--or);outline:none}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid var(--ink);margin-top:22px}
+.figs div{padding:12px 14px 0 0}.figs b{display:block;font-size:30px;font-weight:600;line-height:1.1}.figs span{font-size:14px;color:var(--mute)}
+.note{margin-top:16px;font-size:14px;padding:10px 14px;border-left:3px solid var(--or);background:var(--card);max-width:84ch}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap;line-height:1.5}
+.chip.p0{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.p1{background:var(--orsoft);color:var(--orink);border-color:transparent}
+.chip.pend{border-style:dashed;color:var(--orink);border-color:var(--or)}
+.alt{background:var(--card);border-block:1px solid var(--line)}
+.dark{background:light-dark(#111214,#0b0c0e);color:#ececee}.dark .mute,.dark .lead{color:#9a9ca3}
+/* layers */
+.lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:12px}
+@media(max-width:820px){.lay{grid-template-columns:minmax(0,1fr)}}
+svg.rings{width:100%;max-width:540px;display:block;margin:0 auto}
+svg .ring{cursor:pointer}svg .ring:focus{outline:none}svg .ring:focus-visible circle{stroke:var(--or);stroke-width:3}
+svg text{font-family:'Google Sans',system-ui,sans-serif;pointer-events:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:6px 12px;margin:12px 0;font-size:15px}
+.panel dt{color:var(--mute)}.panel dd{margin:0}
+.panel q{display:block;font-size:14px;color:var(--mute);border-left:2px solid var(--line);padding-left:10px;margin-top:10px;quotes:none}
+/* flow */
+.flow{display:grid;gap:14px;margin-top:18px}
+.lane{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;align-items:center}
+.lane>b{font-size:13px;color:var(--mute);font-weight:500}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.steps span{padding:9px 12px;border-radius:8px;background:var(--wf);border:1px solid var(--line);font-size:14px}
+.steps span.k{border-color:var(--or);background:var(--orsoft)}
+.steps s{text-decoration:none;color:var(--or);font-weight:600}
+.merge{font-size:14px;color:var(--mute);padding-left:9.3em}
+@media(max-width:600px){.lane{grid-template-columns:minmax(0,1fr)}.merge{padding-left:0}}
+/* wireframes */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x mandatory}
+.tabs button{all:unset;flex:none;cursor:pointer;scroll-snap-align:start;font-size:14px;padding:9px 13px;border-radius:8px;border:1px solid var(--line);min-height:24px;background:var(--bg)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--or)}
+.wfwrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:900px){.wfwrap{grid-template-columns:minmax(0,1fr)}}
+.frame{border:1px solid var(--wf3);border-radius:12px;overflow:hidden;background:var(--wf);box-shadow:0 10px 30px -18px rgba(0,0,0,.45)}
+.chrome{display:flex;gap:6px;align-items:center;padding:9px 12px;background:var(--wf2);border-bottom:1px solid var(--wf3)}
+.chrome i{width:9px;height:9px;border-radius:50%;background:var(--wf3)}
+.chrome span{margin-left:10px;flex:1;font-size:12px;color:var(--mute);background:var(--wf);border-radius:6px;padding:3px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.scr{padding:16px;font-size:13px;line-height:1.4;color:light-dark(#3c3f45,#c9cbd0);position:relative}
+.scr .a{position:relative}
+.scr .nav{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--wf2);margin-bottom:14px}
+.scr .logo{font-weight:600;color:var(--ink);font-size:14px}
+.scr .lnk{display:flex;gap:10px;font-size:12px}
+.scr .hh{font-size:clamp(17px,2.4vw,22px);font-weight:600;color:var(--ink);line-height:1.15;margin:4px 0 6px}
+.scr .h3{font-weight:600;color:var(--ink);font-size:13px;margin:0 0 6px}
+.scr .ln{height:7px;border-radius:4px;background:var(--wf2);margin:6px 0}
+.scr .btn{display:inline-block;padding:6px 11px;border-radius:6px;border:1.5px solid var(--ink);color:var(--ink);font-weight:500;font-size:12px}
+.scr .btn.f{background:var(--ink);color:var(--wf)}
+.scr .bx{border:1.5px solid var(--wf3);border-radius:8px;padding:10px}
+.scr .img{background:repeating-linear-gradient(45deg,var(--wf2) 0 6px,transparent 6px 12px);border:1px solid var(--wf3);border-radius:6px;min-height:46px;display:grid;place-items:center;font-size:11px;color:var(--mute)}
+.scr .in{border:1.5px solid var(--wf3);border-radius:6px;padding:7px 9px;color:var(--mute);font-size:12px;background:var(--wf)}
+.scr .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scr .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.scr .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.scr .g3,.scr .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.scr .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.scr .av{width:30px;height:30px;border-radius:50%;background:var(--wf2);border:1px solid var(--wf3);flex:none}
+.scr .tag{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--wf3)}
+.scr .ver{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--ink);color:var(--wf)}
+.scr .lock{font-size:11px;color:var(--mute)}
+.scr .sp{height:12px}
+.scr .modal{position:absolute;inset:0;background:rgba(17,18,20,.45);display:grid;place-items:center;padding:16px}
+.scr .modal>div{background:var(--wf);border-radius:10px;padding:16px;width:min(340px,100%);border:1px solid var(--wf3)}
+.pin{position:absolute;top:-9px;left:-9px;z-index:2;all:unset;position:absolute;top:-9px;left:-9px;width:20px;height:20px;border-radius:50%;background:var(--or);color:#fff;font:600 11px/20px 'Google Sans',sans-serif;text-align:center;cursor:pointer;box-shadow:0 0 0 2px var(--wf)}
+.pin:focus-visible{outline:2px solid var(--ink)}
+.pin.on{transform:scale(1.25)}
+.ann{display:grid;gap:8px}
+.ann button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.ann button:focus-visible{outline:2px solid var(--or)}
+.ann button.on{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
+.ann .n{width:22px;height:22px;border-radius:50%;background:var(--or);color:#fff;font:600 12px/22px 'Google Sans',sans-serif;text-align:center}
+.ann b{font-size:15px;font-weight:600;display:block}
+.ann span{font-size:14px;color:var(--mute);display:block}
+.ann small{font-size:12px}
+.sm{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+/* req table */
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.filt select{font:inherit;font-size:16px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.filt select:focus-visible{outline:2px solid var(--or)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td.id{font-weight:600;white-space:nowrap}
+td .ac{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+td a.go{font-size:13px;color:var(--orink)}
+tr.rec td{background:var(--orsoft)}
+.dots{letter-spacing:2px;color:var(--or);white-space:nowrap}.dots u{text-decoration:none;color:var(--line)}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:18px;border-top:2px solid var(--ink)}
+@media(max-width:820px){.road{grid-template-columns:minmax(0,1fr)}}
+.road>div{padding:14px 16px 0 0;position:relative}
+.road>div::before{content:"";position:absolute;top:-8px;left:0;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.road>div.k::before{background:var(--or);border-color:var(--or)}
+.road b{display:block;font-size:17px}
+.road ul{padding-left:18px;margin:8px 0 0;font-size:14px}
+.dec{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:16px}
+.dec div{padding:14px 16px;border-radius:12px;border:1px solid #2c2e33;background:#18191d}
+.dec b{display:block;margin-bottom:6px;font-size:16px}
+.dec p{font-size:14px;color:#b5b7bd;margin:0 0 6px}
+.dec .r{color:#ececee}.dec .r::before{content:"Recommend: ";color:var(--or);font-weight:600}
+footer{font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/kit/kit.css">
+<link rel="stylesheet" href="/kit/repo-skin.css">
+<link rel="stylesheet" href="/work/visual-prd-v2/page.css">
+</head>
+<body>
+<div class="rp-bar"><a class="k-brand" href="/work/"><b>Repo<em class="k-live"></em></b><span>Working files</span></a><span class="rp-crumb">Visual PRD v2</span><span class="rp-sp"></span><a class="k-btn sm ghost" href="/work/">All work</a></div>
+
+<header class="band" style="padding-bottom:0">
+<div class="in">
+<p class="small mute" style="margin-bottom:10px">Repo platform · visual PRD v2 · built from the Dec 9 call with Rishi · draft, 16 Dec 2026</p>
+<h1>Visible to everyone, valuable to the serious few.</h1>
+<p class="lead">Repo opens with the awards applications: anyone can see what it is and try it. Value grows as you move inward through five layers, from open content to a 30-person Repo Circle unveiled on awards day. This page shows the layers, the screens, and every requirement with its reason.</p>
+<div class="figs">
+<div><b>23–24</b><span>award categories</span></div>
+<div><b>7–10k</b><span>applications Rishi hopes for</span></div>
+<div><b>120–150</b><span>shortlisted community</span></div>
+<div><b>~30</b><span>Repo Circle: winners plus jury picks</span></div>
+</div>
+<p class="note">The reasoning behind every choice is in the companion doc, <a href="https://claude.ai/artifact/7KHm4snvZsRGnhTxRyE9CY">Repo from first principles</a>. Requirement tags such as P2 refer to its principles. Numbers on this page come from the call. Rishi called them rough, so we will check them.</p>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#layers">Layers</a><a href="#flow">User flow</a><a href="#screens">Wireframes</a><a href="#reqs">Requirements</a><a href="#gating">Open vs gated</a><a href="#phases">Phases</a><a href="#decisions">Decisions</a>
+</nav>
+
+<section class="band" id="layers">
+<div class="in">
+<h2>Five layers, from the outside in</h2>
+<p class="mute">This is the structure Rishi proposed. Click a layer to see who is in it, how they get in, and what they get.</p>
+<div class="lay">
+<svg class="rings" id="rings" viewBox="0 0 400 400" role="group" aria-label="Access layers"></svg>
+<div class="panel" id="lp" aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="flow">
+<div class="in">
+<h2>Two ways in, one community</h2>
+<p class="mute">Founders reach Repo through the product or through the awards. Both lead to the community, and only selection leads to the Circle.</p>
+<div class="flow">
+<div class="lane"><b>Product</b><div class="steps"><span>Sees a snippet on Instagram or Twitter</span><s>→</s><span>Lands on the site</span><s>→</s><span>Tries demo mode</span><s>→</s><span>Meter hits after 3–4 min</span><s>→</s><span class="k">Free profile</span><s>→</s><span>Applies as a builder</span><s>→</s><span class="k">Builder layer</span></div></div>
+<div class="lane"><b>Awards</b><div class="steps"><span>Applies or is nominated</span><s>→</s><span>Jury review</span><s>→</s><span class="k">Shortlisted: Community</span><s>→</s><span>Wins or is a jury pick</span><s>→</s><span class="k">Repo Circle</span></div></div>
+<div class="lane"><b>Second brains</b><div class="steps"><span>Picked using search and social signals</span><s>→</s><span>Email invite</span><s>→</s><span>Reviews and edits</span><s>→</s><span class="k">Approves: goes public</span><s>→</s><span>Reminders to keep it updated</span></div></div>
+<p class="merge">Builders can be invited into the Community by nomination. Everyone who applies to the awards gets a free profile.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="screens">
+<div class="in">
+<h2>Wireframes</h2>
+<p class="mute">Low-fidelity reference screens. Click a numbered pin, or a note on the right, to see the requirement behind it.</p>
+<div class="tabs" id="tabs" role="tablist" aria-label="Screens"></div>
+<div class="wfwrap">
+<div class="frame"><div class="chrome"><i></i><i></i><i></i><span id="url"></span></div><div class="scr" id="scr"></div></div>
+<div><div class="sm" id="smeta"></div><h3 id="stitle"></h3><p class="mute small" id="sdesc"></p><div class="ann" id="ann"></div></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="reqs">
+<div class="in">
+<h2>Requirements</h2>
+<p class="mute">Every requirement has a phase, a layer, a priority, a way to check it's done, and the principle it comes from. P0 means needed at launch, P1 means important, and P2 can follow later. Dashed tags mark decisions still waiting on Rishi.</p>
+<div class="filt">
+<select id="fp" aria-label="Filter by phase"></select>
+<select id="fl" aria-label="Filter by layer"></select>
+<select id="fr" aria-label="Filter by priority"><option value="">All priorities</option><option>P0</option><option>P1</option><option>P2</option></select>
+</div>
+<p class="small mute" id="rc"></p>
+<div style="overflow-x:auto"><table class="stack"><thead><tr><th>ID</th><th>Requirement</th><th>Layer</th><th>Phase</th><th>Priority</th><th>Why</th></tr></thead><tbody id="rt"></tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="gating">
+<div class="in">
+<h2>Open vs gated: the trade-offs Rishi asked for</h2>
+<p class="mute">Four models, scored on what Repo needs. More dots is better for Repo, so low friction and low cost score high. Recommendation: a meter, as the New York Times uses, so the open layer builds the buzz and a profile tells us who is serious.</p>
+<div style="overflow-x:auto"><table class="stack"><thead><tr><th>Model</th><th>How it works</th><th>Buzz and reach</th><th>Know who's serious</th><th>Feels aspirational</th><th>Easy for serious founders</th><th>Cost to serve</th></tr></thead><tbody id="gt"></tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="phases">
+<div class="in">
+<h2>Phases</h2>
+<p class="mute">Rishi asked for phase 1 by Jan–Feb, phase 2 on awards day, then additions every 3 months until the platform is stable, and fully working by Repo's second year.</p>
+<div class="road" id="road"></div>
+</div>
+</section>
+
+<section class="band dark" id="decisions">
+<div class="in">
+<h2>Decisions to settle before sign-off</h2>
+<p class="lead">Rishi asked Mayank and Surbhi to debate these and come back with answers. Each has our recommendation, and once Rishi signs off the scope is locked until awards day.</p>
+<div class="dec" id="dec"></div>
+</div>
+</section>
+
+<footer class="band mute"><div class="in">Source: Dec 9 call with Rishi, Mayank and Surbhi. Wireframes are low-fidelity references, not visual design. Sample names and figures in the wireframes are placeholders.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L={
+ open:{n:'Open',sz:'Anyone',r:190,who:'Anyone following startups, including people who never sign up.',in:'No sign-up. Arrives from social snippets, awards marketing or word of mouth.',get:'Snippets, teaser content, demo mode, a glimpse of the skills library, and the awards application.',q:'The NY Times model: we take snippets and post them on Instagram and Twitter, open to everyone, which builds the buzz.'},
+ profile:{n:'Profile',sz:'Free sign-up',r:158,who:'Anyone who wants more, including a curious 55-year-old corporate professional.',in:'Email and a short profile. The meter asks after 3–4 minutes.',get:'Full Level 0 content, a home personalised to what they are building, and nominations.',q:'There is a level 0 where you put in your email ID and can see our content.'},
+ builder:{n:'Builder',sz:'Applied',r:126,who:'Active builders and operators in the ecosystem.',in:'Applies against published criteria and is checked automatically, with no human review.',get:'The full skills library, second brains inside their own AI tools, and a builder profile.',q:'Anyone can register, but you apply to join the builder layer if you are an active builder or operator. No human intervention is needed.'},
+ community:{n:'Community',sz:'120–150',r:94,who:'Shortlisted founders, plus angels, VCs and ecosystem outliers.',in:'Award shortlist, or by nomination.',get:'"Verified by Repo", a member directory, introductions, and the ability to suggest what content gets built next.',q:'24 categories with about 5 shortlisted each comes to about 120 people. That gives them verification that they are relevant in the ecosystem.'},
+ circle:{n:'Repo Circle',sz:'~30',r:46,who:'That year’s winners (24) plus about 6 people the jury adds.',in:'Winning, or a jury pick.',get:'Personalised agents, experimental features first, sessions with visiting founders, a WhatsApp group, and a monthly check on whether Repo is useful.',q:'Those 40 people should get the best of everything and all the experimental features. They also become the core audience we take feedback from.'}
+};
+const lk=Object.keys(L);let ls='circle';
+const fill={open:'#eceae5',profile:'#dcd8d1',builder:'#bdb8af',community:'light-dark(#2a2c31,#cfd1d6)',circle:'#4285f4'};
+const ink={open:'var(--ink)',profile:'var(--ink)',builder:'light-dark(#111214,#ececee)',community:'light-dark(#f3f3f4,#111214)',circle:'#fff'};
+const rings=document.getElementById('rings');
+function drawL(){
+ rings.innerHTML=lk.map((k,i)=>{const t=L[k],inn=i<4?L[lk[i+1]].r:0,y=k==='circle'?200:200-(t.r+inn)/2;
+  return `<g class="ring" data-k="${k}" tabindex="0" role="button" aria-pressed="${ls===k}" aria-label="${esc(t.n)}"><circle cx="200" cy="200" r="${t.r}" fill="${fill[k]}" stroke="${ls===k?'var(--or)':'var(--bg)'}" stroke-width="${ls===k?4:2}"/>${k==='circle'?`<text x="200" y="${y-3}" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">${esc(t.n)}</text><text x="200" y="${y+12}" text-anchor="middle" font-size="11" fill="#fff">${esc(t.sz)}</text>`:`<text x="200" y="${y+4}" text-anchor="middle" font-size="12.5" fill="${ink[k]}"><tspan font-weight="600">${esc(t.n)}</tspan><tspan opacity=".75"> · ${esc(t.sz)}</tspan></text>`}</g>`}).join('');
+ const t=L[ls],n=R.filter(r=>r[2]===ls).length;
+ document.getElementById('lp').innerHTML=`<p class="small mute" style="margin:0 0 4px">${esc(t.sz)}</p><h3 style="font-size:24px">${esc(t.n)}</h3><dl><dt>Who</dt><dd>${esc(t.who)}</dd><dt>How they get in</dt><dd>${esc(t.in)}</dd><dt>What they get</dt><dd>${esc(t.get)}</dd><dt>Requirements</dt><dd>${n} for this layer <a href="#reqs" data-l="${ls}" id="jl">see them</a></dd></dl><q>Rishi, paraphrased: ${esc(t.q)}</q><p class="small mute" style="margin:10px 0 0">Every inner layer also gets everything in the layers outside it.</p>`;
+}
+rings.addEventListener('click',e=>{const g=e.target.closest('.ring');if(g){ls=g.dataset.k;drawL()}});
+rings.addEventListener('keydown',e=>{const g=e.target.closest('.ring');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ls=g.dataset.k;drawL();rings.querySelector(`[data-k="${ls}"]`).focus()}});
+document.getElementById('lp').addEventListener('click',e=>{if(e.target.id==='jl'){document.getElementById('fl').value=e.target.dataset.l;drawR()}});
+
+const PH=['Phase 0 · Before launch','Phase 1 · Applications open','Phase 2 · Awards day','Quarterly releases'];
+const PHs=['Phase 0','Phase 1','Phase 2','Quarterly'];
+// id, text, layer, phase, priority, acceptance, principles, screen, decision?
+const R=[
+ ['R01','Explain what Repo is: a community, a skills library, and the layers','open',1,'P0','A first-time visitor can say what Repo is and which layer they could join within 30 seconds (tested with 5 founders).','P9, P2','home'],
+ ['R02','Awards application and nomination entry, using the locked flow','open',1,'P0','Apply and Nominate are reachable from every page. The flow is unchanged from the locked scope.','P9','home'],
+ ['R03','Summit registration and meeting planner, using the locked flow','community',1,'P0','Matches the locked scope.','P9','home'],
+ ['R04','Demo mode: the visitor types a question or spec and the site runs a live demo','open',1,'P0','The demo returns an answer that cites second brains and skills in under 20 seconds. Built with the creative team, not a stock explainer video.','P5, P9','demo'],
+ ['R05','Level 0 content: an SNL episode, older studies and articles, a few market maps','open',1,'P0','At least 1 episode, 10 articles and 3 market maps are live on launch day.','P6','home'],
+ ['R06','Meter: after 3–4 minutes, ask for email and what you are building','profile',1,'P0','The modal triggers once per visitor. Sign-up takes 2 fields and under 30 seconds.','P2, P4','gate',1],
+ ['R07','Second-brain previews of people who have approved them','open',1,'P0','Only profiles with an approval are public. Each shows when it was last updated.','P6','brain'],
+ ['R08','Explain second brains: whose knowledge it is and how it was built','open',1,'P0','The page states the sources (articles, talks, books) and that the person approved it.','P6','brain'],
+ ['R09','Contributor review: email invite, login, edit, approve','profile',0,'P0','A contributor can edit any section and approve from email or on the platform. Nothing goes public without approval.','P6','review'],
+ ['R10','Second-brain selection pipeline using search, Twitter and published-content signals, validated with founders','profile',0,'P0','A ranked list of the top 20–50 people, with a score and a content-availability check for each.','P6, P1','review'],
+ ['R11','Remind contributors to update their second brain','profile',2,'P1','An automatic email when a profile is older than N months. The "last updated" date stays visible.','P6','review'],
+ ['R12','Nominate someone for a second brain','profile',1,'P1','The form takes a name and a reason, and nominations feed the selection pipeline.','P2','brain'],
+ ['R13','Personalised home based on what you are building','profile',1,'P1','The home shows relevant articles, reports and market maps for the stated sector.','P5, P6','homep'],
+ ['R14','Skills library glimpse with 3–5 skills open','open',1,'P1','Shows the full library’s scope, with locked items marked by layer.','P9, P3','skills'],
+ ['R15','Automatically cut content into Instagram and Twitter formats','open',1,'P1','One upload produces drafts for both channels, approved by a person before posting.','P2','home'],
+ ['R16','Builder application with published criteria and automatic checks','builder',2,'P0','The decision comes back instantly with a reason. No human review.','P4','apply'],
+ ['R17','Full skills library (about 20 fundamental skills, for example evaluating a term sheet)','builder',2,'P0','20 skills live, each built with a domain expert or the legal team.','P6, P3','skills'],
+ ['R18','Use second brains and skills inside your own AI tool','builder',2,'P1','Founders can connect from at least one major AI assistant.','P5','skills'],
+ ['R19','Community directory with profiles that link out to email and LinkedIn','community',2,'P0','Searchable by sector and role. No in-platform inbox.','P7','dir',1],
+ ['R20','"Verified by Repo" signal','community',2,'P0','The badge is shown on the profile and can be checked by a public link.','P2','dir'],
+ ['R21','Suggest what content to build next, and who to hear from','community',3,'P2','Members can submit and upvote requests. The team reviews them monthly.','P1','dir'],
+ ['R22','Repo Circle space: cohort, sessions with visiting founders, WhatsApp link','circle',2,'P0','Every member of the Circle can see the cohort and upcoming sessions.','P8','circle',1],
+ ['R23','Personalised agents for the Circle','circle',2,'P1','Each member has one working agent, with a token budget per member.','P3','circle'],
+ ['R24','Experimental features for the Circle first','circle',3,'P1','A feature flag by layer.','P1','circle'],
+ ['R25','Monthly "was this useful?" check','circle',2,'P0','Sent every month to the Circle, with the results shared with Rishi.','P1, P7','circle'],
+ ['R26','Inactive accounts: a reminder, then the account lapses after 2 months','profile',3,'P2','Accounts inactive for 60 days get a reminder, then are deactivated, not deleted.','P4','homep',1],
+ ['R27','Newsroom, startup profiles and press-release distribution','community',3,'P2','On the roadmap and not in the first build.','P1','dir']
+];
+const screens=[
+ {id:'home',n:'Landing',url:'repo.in',l:'open',ph:1,d:'What a visitor sees when awards applications open. This is the moment with the most traffic, so it has to explain Repo and give a taste of it.',
+  h:`<div class="nav"><span class="logo">Repo</span><span class="lnk"><span>Awards</span><span>Summit</span><span>Learn</span><span>Skills</span><span class="btn">Sign in</span></span></div>
+<div class="g2"><div><div class="a">{1}<div class="hh">India's most serious founders, in one place.</div><div class="ln" style="width:90%"></div><div class="ln" style="width:70%"></div></div><div class="sp"></div><div class="row"><span class="a">{2}<span class="btn f">Apply for the Repo Awards</span></span><span class="btn">Nominate someone</span><span class="a">{3}<span class="btn">Summit</span></span></div></div>
+<div class="a bx">{4}<div class="h3">Try Repo: ask anything you are stuck on</div><div class="in">e.g. How should I price my B2B SaaS in India?</div><div class="sp"></div><span class="btn f">Run demo</span></div></div>
+<div class="sp"></div><div class="h3">How Repo works: five layers</div><div class="g4" style="grid-template-columns:repeat(5,minmax(0,1fr))">${['Open','Profile','Builder','Community','Circle'].map(x=>`<div class="bx" style="text-align:center;padding:6px">${x}</div>`).join('')}</div>
+<div class="sp"></div><div class="a">{5}<div class="h3">Start here</div><div class="g3"><div><div class="img">SNL episode</div><div class="ln"></div></div><div><div class="img">Market map</div><div class="ln"></div></div><div><div class="img">Study</div><div class="ln"></div></div></div></div>
+<div class="sp"></div><div class="a bx">{6}<div class="row"><span class="tag">Instagram</span><span class="tag">X</span><span>Snippets from this week, cut automatically</span></div></div>`,
+  pins:[['R01','Hero states what Repo is'],['R02','Awards application and nomination entry'],['R03','Summit registration (locked)'],['R04','Demo mode entry point'],['R05','Level 0 content teaser'],['R15','Social snippets strip']]},
+ {id:'demo',n:'Demo mode',url:'repo.in/demo',l:'open',ph:1,d:'The site shows itself working instead of a product video. A visitor’s question runs through second brains and skills, and the sources are shown.',
+  h:`<div class="nav"><span class="logo">Repo · demo</span><span class="lnk"><span class="btn">Exit demo</span></span></div>
+<div class="a">{1}<div class="in" style="color:var(--ink)">I'm building a B2B SaaS for clinics. How should I price it in India?</div></div><div class="sp"></div>
+<div class="g2"><div class="bx a">{2}<div class="h3">Repo's answer</div><div class="ln"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:92%"></div><div class="ln" style="width:60%"></div><div class="sp"></div><div class="h3">Drawn from</div><div class="row"><span class="av"></span><span>Second brain: founder A</span></div><div class="sp"></div><div class="row"><span class="av"></span><span>Second brain: operator B</span></div></div>
+<div><div class="bx a">{3}<div class="h3">Skills used</div><div class="row"><span class="tag">Pricing teardown</span><span class="tag">ICP sizing</span></div></div><div class="sp"></div><div class="bx"><div class="h3">Try it yourself</div><div class="ln"></div><span class="btn f">Create free profile</span></div></div></div>`,
+  pins:[['R04','The visitor’s own question drives the demo'],['R07','The answer cites approved second brains'],['R14','Shows which skills were used, as a teaser for the library']]},
+ {id:'gate',n:'Meter',url:'repo.in/learn/market-map',l:'profile',ph:1,d:'After 3–4 minutes of reading, the visitor is asked to create a profile with two fields. This answers Rishi’s "level 0 with email" idea.',
+  h:`<div class="nav"><span class="logo">Repo</span><span class="lnk"><span>Learn</span></span></div><div class="hh">Market map: AI in Indian healthcare</div><div class="img" style="min-height:120px">Market map</div><div class="ln"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div>
+<div class="modal"><div class="a">{1}<div class="h3">Keep reading. It's free.</div><div class="in">Email</div><div class="sp" style="height:8px"></div><div class="in">What are you building? (one line)</div><div class="sp" style="height:8px"></div><span class="btn f">Continue</span><div class="sp" style="height:8px"></div><div class="a" style="font-size:11px">{2}Building something serious? You can apply to the builder layer next.</div></div></div>`,
+  pins:[['R06','Meter: two fields, after 3–4 minutes (decision pending)'],['R16','Nudge to the builder application']]},
+ {id:'homep',n:'Personal home',url:'repo.in/home',l:'profile',ph:1,d:'What a signed-in member sees. Content picked for what they are building. Not a course or a class.',
+  h:`<div class="nav"><span class="logo">Repo</span><span class="lnk"><span>Home</span><span>Skills</span><span>Second brains</span><span class="av" style="width:22px;height:22px"></span></span></div>
+<div class="a">{1}<div class="hh">For you: building in healthtech</div></div><div class="g3"><div class="bx"><div class="img">Report</div><div class="ln"></div></div><div class="bx"><div class="img">Article</div><div class="ln"></div></div><div class="bx"><div class="img">Market map</div><div class="ln"></div></div></div>
+<div class="sp"></div><div class="g2"><div class="bx"><div class="h3">Ask a second brain</div><div class="in">Ask about hiring your first sales lead</div></div><div class="bx"><div class="h3">Your layer: Profile</div><div class="ln"></div><span class="btn">Apply as a builder</span></div></div>
+<div class="sp"></div><div class="a bx" style="border-style:dashed">{2}<span class="lock">You haven't been active for 50 days. Still building? Keep your account active.</span></div>`,
+  pins:[['R13','Personalised to the sector they stated'],['R26','Reminder for inactive accounts (decision pending)']]},
+ {id:'skills',n:'Skills library',url:'repo.in/skills',l:'builder',ph:2,d:'About 20 fundamental skills a founder can add to their own AI tool. Open users see a few. Builders get all of them.',
+  h:`<div class="nav"><span class="logo">Repo · Skills</span><span class="lnk"><span class="a">{1}<span class="btn f">Connect your AI tool</span></span></span></div>
+<div class="a">{2}<div class="g3">${['Evaluate a term sheet','Price for India','Hire your first 10','Cap table hygiene','Board meeting prep','Unit economics review'].map((s,i)=>`<div class="bx"><div class="h3">${s}</div><div class="ln"></div><span class="${i<3?'tag':'lock'}">${i<3?'Add to my AI':'Builders only'}</span></div>`).join('')}</div></div>
+<div class="sp"></div><div class="a" style="font-size:12px">{3}<span class="mute">Showing 3 of 20 open in the glimpse. Created with founders and the legal team.</span></div>`,
+  pins:[['R18','Use skills inside your own AI tool'],['R17','Full library, about 20 skills'],['R14','Glimpse: a few open to everyone']]},
+ {id:'brain',n:'Second brain',url:'repo.in/brains/founder-a',l:'open',ph:1,d:'A public page for one person’s second brain. It only exists once they have approved it.',
+  h:`<div class="nav"><span class="logo">Repo · Second brains</span><span class="lnk"><span class="a">{1}<span class="btn">Nominate someone</span></span></span></div>
+<div class="row"><span class="av" style="width:56px;height:56px"></span><div><div class="hh" style="margin:0">Founder A</div><span class="mute">Built from 40 articles, 12 talks and 1 book</span></div></div>
+<div class="sp"></div><div class="a">{2}<div class="row"><span class="ver">Approved by Founder A</span><span class="tag">Last updated 3 weeks ago</span></div></div><div class="sp"></div>
+<div class="a bx">{3}<div class="h3">Ask how Founder A thinks</div><div class="in">How do you decide when to raise?</div></div><div class="sp"></div>
+<div class="g2"><div class="bx"><div class="h3">Core beliefs</div><div class="ln"></div><div class="ln"></div></div><div class="bx"><div class="h3">Sources</div><div class="ln"></div><div class="ln" style="width:70%"></div></div></div>`,
+  pins:[['R12','Nominate someone for a second brain'],['R07','Consent and freshness are visible'],['R08','Explains how the second brain was built']]},
+ {id:'review',n:'Contributor review',url:'repo.in/contribute',l:'profile',ph:0,d:'The private screen a selected person sees after Repo’s email invite. Rishi: we cannot put someone’s second brain out without their OK.',
+  h:`<div class="nav"><span class="logo">Repo · Your second brain</span><span class="lnk"><span class="tag">Private draft</span></span></div>
+<div class="a">{1}<div class="hh">We built a draft of how you think. Please review it.</div><span class="mute">Built from your articles, YouTube talks and book. It's about 70–80% there.</span></div><div class="sp"></div>
+<div class="g2"><div class="bx"><div class="h3">On hiring <span class="tag">Edit</span></div><div class="ln"></div><div class="ln" style="width:80%"></div></div><div class="bx"><div class="h3">On fundraising <span class="tag">Edit</span></div><div class="ln"></div><div class="ln" style="width:70%"></div></div></div>
+<div class="sp"></div><div class="row"><span class="a">{2}<span class="btn f">Approve and publish</span></span><span class="btn">Not yet</span></div><div class="sp"></div>
+<div class="a bx" style="border-style:dashed">{3}<span class="lock">We'll remind you every few months to keep this current.</span></div>
+<div class="sp"></div><div class="a" style="font-size:12px">{4}<span class="mute">Why you: frequently cited in Indian startup discussion, with enough published content.</span></div>`,
+  pins:[['R09','Email invite leads here: review and edit'],['R09','Nothing goes public without approval'],['R11','Reminders to keep it updated'],['R10','Explains why they were selected']]},
+ {id:'apply',n:'Builder application',url:'repo.in/apply',l:'builder',ph:2,d:'Self-serve application to the builder layer against published criteria, with no human review.',
+  h:`<div class="nav"><span class="logo">Repo · Apply as a builder</span></div>
+<div class="g2"><div class="a">{1}<div class="h3">Criteria</div>${['Working on it full time','Have a product, users or a team','Not just exploring an idea'].map(x=>`<div class="row" style="margin:6px 0"><span class="tag">✓</span><span>${x}</span></div>`).join('')}</div>
+<div class="bx"><div class="in">Company or project</div><div class="sp" style="height:6px"></div><div class="in">Full time since</div><div class="sp" style="height:6px"></div><div class="in">LinkedIn</div><div class="sp" style="height:6px"></div><div class="in">Website or product link</div><div class="sp" style="height:8px"></div><span class="btn f">Check my application</span></div></div>
+<div class="sp"></div><div class="a bx" style="border-color:var(--or)">{2}<b>You're in.</b> <span class="mute">You meet all three criteria. The full skills library is now unlocked.</span></div>`,
+  pins:[['R16','Published criteria'],['R16','Instant automatic decision with a reason']]},
+ {id:'dir',n:'Community',url:'repo.in/community',l:'community',ph:2,d:'The directory of shortlisted founders, angels and VCs. Profiles link out to email and LinkedIn. No inbox.',
+  h:`<div class="nav"><span class="logo">Repo · Community</span><span class="lnk"><span class="in" style="padding:3px 8px">Search people</span></span></div>
+<div class="row" style="margin-bottom:10px"><span class="tag">All sectors</span><span class="tag">Founders</span><span class="tag">Angels</span><span class="tag">VCs</span><span class="tag">2027 shortlist</span></div>
+<div class="a">{1}${[1,2,3].map(i=>`<div class="row bx" style="margin-bottom:8px"><span class="av"></span><div style="flex:1"><b style="color:var(--ink)">Member ${i}</b> <span class="a">${i===1?'{2}':''}<span class="ver">Verified by Repo</span></span><div class="ln" style="width:60%"></div></div><span class="tag">Email</span><span class="tag">LinkedIn</span></div>`).join('')}</div>
+<div class="g2"><div class="a bx">{3}<div class="h3">What should we build next?</div><div class="in">Suggest a topic or a person</div></div><div class="a bx" style="border-style:dashed">{4}<span class="lock">Later: newsroom and press releases</span></div></div>`,
+  pins:[['R19','Directory links out; no inbox (decision pending)'],['R20','Verified by Repo'],['R21','Suggest what content to build next'],['R27','Placeholder for the later newsroom']]},
+ {id:'circle',n:'Repo Circle',url:'repo.in/circle',l:'circle',ph:2,d:'Unveiled on awards day. The best of everything for about 30 people, with the deep work happening in small rooms.',
+  h:`<div class="nav"><span class="logo">Repo Circle · 2027</span><span class="lnk"><span class="a">{1}<span class="btn">WhatsApp group</span></span></span></div>
+<div class="h3">Your cohort (30)</div><div class="row">${Array(10).fill('<span class="av"></span>').join('')}<span class="mute">+20</span></div><div class="sp"></div>
+<div class="g2"><div class="a bx">{2}<div class="h3">Upcoming small-room sessions</div><div class="row"><span class="tag">Feb 12</span><span>Visiting founder, 6 seats</span></div><div class="sp" style="height:6px"></div><div class="row"><span class="tag">Mar 3</span><span>Dinner, 8 seats</span></div></div>
+<div class="a bx">{3}<div class="h3">Your agent</div><div class="in">Draft my board update from this week's numbers</div></div></div>
+<div class="sp"></div><div class="g2"><div class="a bx">{4}<div class="h3">Try first <span class="tag">Beta</span></div><div class="ln"></div></div><div class="a bx" style="border-color:var(--or)">{5}<div class="h3">Was Repo useful this month?</div><div class="row"><span class="tag">Very</span><span class="tag">Somewhat</span><span class="tag">Not really</span></div></div></div>`,
+  pins:[['R22','The Circle’s communication runs on WhatsApp'],['R22','Small-room sessions with visiting founders'],['R23','Personalised agent, with a token budget'],['R24','Experimental features first'],['R25','Monthly usefulness check']]}
+];
+let si=0,pi=-1;
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=screens.map((s,i)=>`<button role="tab" type="button" data-i="${i}" aria-selected="${i===si}">${i+1}. ${esc(s.n)}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){si=+b.dataset.i;pi=-1;drawS();b.scrollIntoView({block:'nearest',inline:'nearest'})}});
+tabs.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;si=(si+(e.key==='ArrowRight'?1:-1)+screens.length)%screens.length;pi=-1;drawS();const b=tabs.children[si];b.focus();b.scrollIntoView({block:'nearest',inline:'nearest'})});
+const rq=id=>R.find(r=>r[0]===id);
+function drawS(){
+ const s=screens[si];
+ [...tabs.children].forEach((b,i)=>b.setAttribute('aria-selected',i===si));
+ document.getElementById('url').textContent=s.url;
+ document.getElementById('scr').innerHTML=s.h.replace(/\{(\d)\}/g,(m,n)=>`<button type="button" class="pin${pi===n-1?' on':''}" data-p="${n-1}" aria-label="Note ${n}">${n}</button>`);
+ document.getElementById('stitle').textContent=s.n;
+ document.getElementById('sdesc').textContent=s.d;
+ document.getElementById('smeta').innerHTML=`<span class="chip p0">${esc(L[s.l].n)} layer</span><span class="chip">${esc(PH[s.ph])}</span>`;
+ document.getElementById('ann').innerHTML=s.pins.map((p,i)=>{const r=rq(p[0]);return `<button type="button" data-p="${i}" class="${pi===i?'on':''}"><span class="n">${i+1}</span><span><b>${esc(p[1])}</b>${pi===i?`<span>${esc(r[0])}: ${esc(r[1])}</span><span><small>Done when: ${esc(r[5])}</small></span><span><small>Principles: ${esc(r[6])} · ${esc(r[4])}${r[8]?' · decision pending':''}</small></span>`:`<span>${esc(r[0])} · ${esc(r[4])}</span>`}</span></button>`}).join('');
+}
+const pick=e=>{const b=e.target.closest('[data-p]');if(b){pi=pi===+b.dataset.p?-1:+b.dataset.p;drawS()}};
+document.getElementById('scr').addEventListener('click',pick);
+document.getElementById('ann').addEventListener('click',pick);
+
+const fp=document.getElementById('fp'),fl=document.getElementById('fl'),fr=document.getElementById('fr');
+fp.innerHTML='<option value="">All phases</option>'+PH.map((p,i)=>`<option value="${i}">${esc(p)}</option>`).join('');
+fl.innerHTML='<option value="">All layers</option>'+lk.map(k=>`<option value="${k}">${esc(L[k].n)}</option>`).join('');
+function drawR(){
+ const rows=R.filter(r=>(fp.value===''||r[3]===+fp.value)&&(fl.value===''||r[2]===fl.value)&&(fr.value===''||r[4]===fr.value));
+ document.getElementById('rc').textContent=`${rows.length} of ${R.length} requirements`;
+ document.getElementById('rt').innerHTML=rows.map(r=>{const sc=screens.findIndex(s=>s.id===r[7]);return `<tr><td class="id">${r[0]}</td><td>${esc(r[1])}<span class="ac">Done when: ${esc(r[5])}</span>${sc>=0?`<a href="#screens" class="go" data-s="${sc}">See wireframe: ${esc(screens[sc].n)}</a>`:''}</td><td>${esc(L[r[2]].n)}</td><td>${esc(PHs[r[3]])}</td><td><span class="chip ${r[4].toLowerCase()}">${r[4]}</span>${r[8]?' <span class="chip pend">Decision</span>':''}</td><td>${esc(r[6])}</td></tr>`}).join('');
+}
+[fp,fl,fr].forEach(x=>x.addEventListener('change',drawR));
+document.getElementById('rt').addEventListener('click',e=>{const a=e.target.closest('a.go');if(a){si=+a.dataset.s;pi=-1;drawS()}});
+
+const d=n=>'<span class="dots">'+'●'.repeat(n)+'<u>'+'●'.repeat(3-n)+'</u></span>';
+const G=[['Fully open','Everything visible, no sign-up',3,1,1,3,3,0],['Meter (NY Times)','Snippets open; profile after 3–4 min; apply for the builder layer',3,3,2,3,3,1],['Profile wall (LinkedIn)','Must sign up to see anything',2,3,2,2,3,0],['Apply to see','Every visitor applies and waits for approval',1,3,3,1,2,0]];
+document.getElementById('gt').innerHTML=G.map(g=>`<tr class="${g[7]?'rec':''}"><td><b>${esc(g[0])}</b>${g[7]?' <span class="chip p1">Recommended</span>':''}</td><td>${esc(g[1])}</td><td>${d(g[2])}</td><td>${d(g[3])}</td><td>${d(g[4])}</td><td>${d(g[5])}</td><td>${d(g[6])}</td></tr>`).join('');
+
+document.getElementById('road').innerHTML=PH.map((p,i)=>`<div class="${i===1||i===2?'k':''}"><b>${esc(p)}</b><span class="small mute">${['Dec–Jan','Jan–Feb','Awards and Summit day','Every 3 months to year 2'][i]}</span><ul>${R.filter(r=>r[3]===i&&r[4]!=='P2').map(r=>`<li>${esc(r[1])}</li>`).join('')||'<li>P2 items from the table</li>'}</ul></div>`).join('');
+
+const D=[['Open, metered, or fully gated?','Rishi asked for a trade-off table, shown above.','Meter: snippets open, profile after 3–4 minutes.'],['Is there a waitlist?','Does a waitlist give us anything?','No. Exclusivity comes from selection, not delay.'],['Final layer structure and names','Rishi’s five layers. Surbhi is not yet convinced three inner layers make sense.','Keep five for the logic. The Builder layer is automatic, so it adds no operating cost.'],['How does the Circle communicate?','WhatsApp, on the platform, or both?','WhatsApp plus small offline sessions. The platform lists and connects.'],['Messaging or links out?','Building inboxes is a separate, complex product.','Link out to email and LinkedIn until users ask for more.'],['What is the learning model?','A copilot, a syllabus, or a personalised home?','A copilot inside your own AI, plus a personalised home. No classes.'],['Inactive accounts','Rishi suggested deleting logins after 2 months.','Send a reminder, then deactivate. Don’t delete.'],['How big is the bullseye audience?','Rishi asked us to calculate it, not guess.','Run the sizing with AI using ecosystem data before the review.'],['What ships on day one and what comes later?','Everything at launch, or build it over the year?','Phases 1 and 2 as shown, then quarterly releases.']];
+document.getElementById('dec').innerHTML=D.map(x=>`<div><b>${esc(x[0])}</b><p>${esc(x[1])}</p><p class="r">${esc(x[2])}</p></div>`).join('');
+
+drawL();drawS();drawR();
+}
+</script>
+</body>
+</html>

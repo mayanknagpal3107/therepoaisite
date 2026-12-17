@@ -1,0 +1,28 @@
+/* Long-form documents in the Repo design language: sticky contents on the left, a readable column on the right. */
+.doc { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; max-width: 1180px; margin: 0 auto; padding: 0 max(16px, 4vw) 120px; }
+.doc .toc { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow: auto; padding: 48px 0 24px; display: flex; flex-direction: column; gap: 2px; }
+.doc .toc .k-eyebrow { margin: 0 10px 10px; }
+.doc .toc a { text-decoration: none; color: var(--mute); font-size: 14px; line-height: 1.35; padding: 7px 10px; border-radius: 8px; }
+.doc .toc a:hover, .doc .toc a.on { color: var(--ink); background: var(--sunk); }
+.doc article { max-width: 760px; padding-top: 48px; }
+.doc .rp-hero { padding-bottom: 28px; margin-bottom: 8px; border-bottom: 1px solid var(--line-2); }
+.doc .rp-hero .k-eyebrow { display: block; margin-bottom: 14px; }
+.doc .rp-hero h1 { margin: 0 0 14px; }
+.doc article h2 { font-size: clamp(24px, 2.6vw, 30px) !important; margin: 48px 0 14px; scroll-margin-top: 24px; }
+.doc article h3 { font-size: 19px; margin: 28px 0 8px; }
+.doc article p, .doc article li { font-size: 17px; line-height: 1.65; color: var(--ink-2); }
+.doc article p { margin: 0 0 14px; }
+.doc article strong { color: var(--ink); }
+.doc article ul, .doc article ol { padding-left: 22px; margin: 0 0 16px; }
+.doc article li { margin-bottom: 8px; }
+.doc article li::marker { color: var(--brand-2); }
+.doc article blockquote { margin: 18px 0; padding: 16px 20px; border-radius: var(--r-lg); background: var(--brand-tint); }
+.doc article blockquote p { margin: 0; color: var(--ink); }
+.doc article a { color: var(--brand); }
+.doc article hr { border: 0; border-top: 1px solid var(--line-2); margin: 36px 0; }
+.doc .tw { overflow-x: auto; margin: 14px 0 22px; border: 1px solid var(--line); border-radius: var(--r-lg); }
+.doc table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line-2); }
+.doc thead th { background: var(--side); }
+.doc tr:last-child td { border-bottom: 0; }
+@media (max-width: 900px) { .doc { grid-template-columns: minmax(0, 1fr); gap: 0; } .doc .toc { display: none; } }

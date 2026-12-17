@@ -1,0 +1,34 @@
+# therepoaisite
+
+Static site for Repo, deployed on Vercel. No build step: Vercel serves the files as they are.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `/` | Holding homepage. Reserved for the real Repo site (homepage, sign-in, open part of the platform). |
+| `/work/` | Working files hub. Not linked from the homepage and marked `noindex`. |
+| `/work/repo-world/` | Repo world, PRD v3 (districts, strategy memo, funnel, circles matrix, mock-ups, why-nots) |
+| `/work/circles/` | Repo circles, full-screen interactive |
+| `/work/deck/` | Overview deck, 14 slides (arrow keys, N for notes, F to present) |
+| `/work/visual-prd-v2/` | Visual PRD v2 (five layers, wireframes, R01-R27) |
+| `/work/visual-prd-v1/` | Visual PRD v1 (four circles, principles, roadmap, sign-off) |
+| `/work/first-principles/` | Doc: Repo from first principles |
+| `/work/prd-plan/` | Doc: Dec 9 call summary and PRD plan |
+| `/kit/` | Design system: `tokens.css` (brand values, the only file to edit), `kit.css` (components), `orb.js` (AI orb), `repo-skin.css` (dresses the existing pages), `doc.css` (long-form docs) |
+
+## Design
+
+Built on the shared Gemini-based style guide: Google Sans, JetBrains Mono for meta labels, warm neutrals and ink, the Gemini gradient (#4285F4 → #9B72CB → #D96570) only on headlines and AI moments, and black stages for immersive visuals.
+
+## Run locally
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000/work/.
+
+## Deploy
+
+Import the repo in Vercel with framework preset "Other", no build command and the repo root as output directory. `vercel.json` turns on clean URLs and adds `noindex` to `/work/`.

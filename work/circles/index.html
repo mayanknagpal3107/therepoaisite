@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repo circles</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+:root{--bg:#0b0f1c;--ink:#eef1f8;--mute:#8f99ae;--line:#222b40;--card:#121a2c;--b:#4285f4;--p:#9b72cb;--r:#d96570;--g:#f4b400}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 'Google Sans',system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr) auto;height:100vh}
+header{grid-column:1/3;display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.brand span{background:linear-gradient(90deg,var(--b),var(--p),var(--r));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font-size:13px;color:var(--mute)}
+.lens{margin-left:auto;display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px}
+.lens button{border:0;background:none;padding:7px 13px;border-radius:99px;font-size:13px;cursor:pointer;min-height:36px}
+.lens button[aria-pressed=true]{background:#26314d}
+.lens button:focus-visible,.stg button:focus-visible,.btn:focus-visible,.rl button:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.stagewrap{position:relative;min-height:0}
+canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.tip{position:absolute;pointer-events:none;background:#0d1426ee;border:1px solid #33405f;border-radius:10px;padding:8px 11px;font-size:13px;max-width:240px;opacity:0;transition:opacity .12s}
+.tip b{display:block;font-weight:600}
+.legend{position:absolute;left:16px;top:14px;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--mute);background:#0b0f1ccc;padding:10px 12px;border-radius:12px;border:1px solid var(--line)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.zoomctl{position:absolute;right:16px;top:14px;display:flex;gap:6px}
+.btn{border:1px solid #33405f;background:#121a2ccc;border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;min-height:36px}
+.btn:hover{border-color:var(--p)}
+.btn.pri{background:linear-gradient(90deg,var(--b),var(--p),var(--r));border:0;color:#fff;font-weight:500}
+aside{grid-row:2/4;grid-column:2;border-left:1px solid var(--line);overflow-y:auto;padding:20px 22px 28px;background:#0d1322}
+.k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:0 0 6px}
+aside h2{font-size:26px;line-height:1.15;margin:0 0 8px;font-weight:600;letter-spacing:-.01em}
+aside p{margin:0 0 12px;color:#c6cddc}
+.big{font-size:44px;font-weight:600;line-height:1;margin:6px 0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.chip{font-size:12.5px;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}
+.chip.full{background:#1e2742;border-color:#3b4a75}
+.chip.none{opacity:.45;text-decoration:line-through}
+.rv{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.rv button{all:unset;cursor:pointer;font-weight:500;color:#b9a6e8;font-size:14px}
+.rv button:focus-visible{outline:2px solid var(--p)}
+.rv .a{display:none;margin-top:8px}
+.rv.open .a{display:block;animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rl{display:flex;flex-direction:column;gap:6px;margin-top:18px}
+.rl button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px}
+.rl button[aria-pressed=true]{border-color:var(--p);background:#1a2340}
+.rl b{font-weight:500}.rl span{font-size:13px;color:var(--mute)}
+.rl i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
+footer{grid-column:1;border-top:1px solid var(--line);padding:12px 20px;display:grid;gap:10px}
+.stg{display:flex;gap:6px;align-items:center;overflow-x:auto}
+.stg button.s{flex:1 0 auto;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;cursor:pointer;text-align:left;min-height:44px}
+.stg button.s small{display:block;color:var(--mute);font-size:11.5px}
+.stg button.s[aria-current=true]{border-color:transparent;background:linear-gradient(#141c30,#141c30) padding-box,linear-gradient(90deg,var(--b),var(--p),var(--r)) border-box;border:1px solid transparent}
+.counts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.counts div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.counts b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.counts span{font-size:12px;color:var(--mute)}
+.note{font-size:12px;color:var(--mute)}
+.story{background:linear-gradient(135deg,#17213d,#22193a);border:1px solid #3a3360;border-radius:14px;padding:14px 16px;margin-bottom:16px;display:none}
+.story.on{display:block;animation:fi .35s}
+.story p{margin:0;color:#e4e0f5}
+@media(max-width:900px){body{overflow:auto}.app{grid-template-columns:1fr;grid-template-rows:auto 62vh auto auto;height:auto}header{grid-column:1}aside{grid-row:auto;grid-column:1;border-left:0;border-top:1px solid var(--line)}.lens{margin-left:0}.counts{grid-template-columns:repeat(3,1fr)}.legend{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/kit/kit.css">
+<link rel="stylesheet" href="/work/circles/page.css">
+</head>
+<body>
+<div class="rp-bar dark"><a class="k-brand" href="/work/"><b>Repo<em class="k-live"></em></b><span>Working files</span></a><span class="rp-crumb">Repo circles</span><span class="rp-sp"></span><a class="k-btn sm ghost" href="/work/">All work</a></div>
+<div class="app">
+<header>
+<div class="brand"><span>Repo</span> circles</div>
+<div class="tag">Every dot is a founder. Press play, click a circle, or hover a dot.</div>
+<div class="lens" role="group" aria-label="Colour dots by">
+<button type="button" data-l="ring" aria-pressed="true">By circle</button>
+<button type="button" data-l="city" aria-pressed="false">By city</button>
+<button type="button" data-l="use" aria-pressed="false">By district</button>
+<button type="button" data-l="route" aria-pressed="false">By route in</button>
+</div>
+</header>
+<div class="stagewrap" id="wrap">
+<canvas id="cv" aria-label="Concentric circles of Repo with founders as dots. Use the circle list in the side panel to explore with a keyboard."></canvas>
+<div class="legend" id="legend"></div>
+<div class="zoomctl"><button class="btn" type="button" id="follow">Follow one founder</button><button class="btn" type="button" id="zo">Zoom out</button></div>
+<div class="tip" id="tip"></div>
+</div>
+<aside id="panel" aria-live="polite"></aside>
+<footer>
+<div class="stg" id="stg"><button class="btn pri" type="button" id="play" aria-label="Play the timeline">▶ Play</button></div>
+<div class="counts" id="counts"></div>
+<div class="note">Dots are not to scale, the counts are. Applications 7–10k, shortlist ~125 and inner circle ~30 come from the Dec 9 call and partner docs. Other numbers are illustrative.</div>
+</footer>
+</div>
+<script>
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={b:'#4285f4',p:'#9b72cb',r:'#d96570',g:'#f4b400',grey:'#4d525c',green:'#34a853'};
+const RAD=[.47,.33,.2,.09];
+const RINGS=[
+{id:0,name:'Not yet reached',short:'Outside',col:C.grey,count:'Millions',
+ head:'India’s founders nobody is watching yet',
+ who:'Young founders and operators across metros, Tier 2 and 3 cities and campuses. Most have never heard of Repo.',
+ how:'They stay out here until the campaign, press, a friend or a Learn piece reaches them.',
+ gets:[['Learn','none'],['Build','none'],['Belong','none']],
+ why:'Talent has spread out of the metros. The best founders are often outside the networks that usually spot them, so Repo has to go looking.',
+ whynot:'Why not only invite people we already know? Because then we only find the founders everyone else has already found.'},
+{id:1,name:'Everyone',short:'Everyone',col:C.b,count:'~500k reached',
+ head:'Everyone can learn. No sign-up needed.',
+ who:'Anyone who meets Repo through the awards campaign, a shared Learn piece, or their AI assistant.',
+ how:'Open the site or ask Repo from an assistant. No account needed for the first few pieces.',
+ gets:[['Learn · metered','taste'],['Market maps · taste','taste'],['Build','none'],['Belong','none']],
+ why:'The widest door is the cheapest way to find outliers. A free taste of real knowledge proves value before asking for anything.',
+ whynot:'Why not a waitlist? A waitlist promises access we may never give. The meter gives value today and earns the sign-up.'},
+{id:2,name:'Members',short:'Members',col:C.p,count:'~18k profiles',
+ head:'A profile unlocks Learn and Build, and the path to apply.',
+ who:'Founders who create a profile. Every awards applicant becomes a member automatically.',
+ how:'Create a profile, or apply to the awards. It is free, and merit is the only currency.',
+ gets:[['Learn · full','full'],['Build · skills taste','taste'],['Second brains · taste','taste'],['Belong','none']],
+ why:'Members are the warm pool. They come back weekly for tools, so when they apply their signal is richer than a cold form.',
+ whynot:'Why not charge for membership? Paying selects for money, not merit, and the founders we want most often can’t pay yet.'},
+{id:3,name:'Outer circle',short:'Outer',col:C.r,count:'~125 shortlisted',
+ head:'Shortlisted through the Awards and Summit.',
+ who:'The awards shortlist, picked by the jury on published criteria.',
+ how:'Apply to the awards during the 60-day entry window and make the shortlist.',
+ gets:[['Learn · full','full'],['Build · full','full'],['Second brains · full','full'],['Small rooms','full'],['Summit','full']],
+ why:'A shortlist keeps the room small enough for trust. 125 people can actually know each other.',
+ whynot:'Why not let anyone in who applies? Open rooms fill with noise. The value of the circle is who is in it.'},
+{id:4,name:'Inner circle',short:'Inner',col:C.g,count:'~30 people',
+ head:'Winners, jury referrals and people who have made it.',
+ who:'Award winners, founders referred by the jury, and founders who have already built something large.',
+ how:'Win an award, be referred by the jury, or be invited as someone who has made it. You can’t apply or pay for it.',
+ gets:[['Everything','full'],['Founder council','full'],['Jury seats','full'],['Become a second brain','full']],
+ why:'Mixing winners with people who have made it gives young founders the one thing money can’t buy: time with people a few steps ahead.',
+ whynot:'Why not just winners? Winners alone are peers. The referrals and the people who made it give the room its pull.'}
+];
+const STAGES=[
+{n:'Today',d:'Nobody is in yet',c:['0','0','0','0','0'],t:'Today every dot is outside. India’s promising founders are scattered and unseen, and Repo has not opened its door.'},
+{n:'Launch day',d:'Applications open',c:['250k','6k','0','0','0'],t:'Launch day. The awards campaign and Learn reach the first wave. Some taste the content, some make a profile straight away.'},
+{n:'60 days of entries',d:'Apply window',c:['500k','18k','8.1k','0','0'],t:'Entries are open for 60 days. Members keep coming back for Build, and thousands apply. Ringed dots are applicants.'},
+{n:'Shortlist',d:'Jury picks',c:['500k','18k','8.1k','125','0'],t:'The jury shortlists about 125. They step into the outer circle: full tools, small rooms and a seat at the Summit.'},
+{n:'Awards day',d:'Summit, Bengaluru',c:['500k','18k','8.1k','125','30'],t:'Awards day, mid-2027 in Bengaluru. Winners step into the inner circle, joined by jury referrals and founders who have made it, who come straight in from outside.'},
+{n:'Year two',d:'The flywheel',c:['900k','40k','12k','125+','30+'],t:'Year two. Inner-circle founders become second brains and mentors. Their knowledge flows back out, which draws the next wave in.'}
+];
+const CNT=['Reached','Members','Applied','Outer circle','Inner circle'];
+const CITY=[['Metro',C.b],['Tier 2',C.p],['Tier 3',C.r],['Campus',C.green]];
+const USE=[['Not reached',C.grey],['Learn',C.b],['Build',C.p],['Learn + Build','#6f8df0'],['Belong',C.r]];
+const ROUTE=[['Funnel',C.p],['Award winner',C.g],['Jury referral',C.green],['Made it',C.r]];
+const LEGEND={ring:RINGS.map(r=>[r.name,r.col]),city:CITY,use:USE,route:ROUTE};
+
+// dots
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const D=[];
+function add(n,dest,route){for(let i=0;i<n;i++)D.push({dest,route,t:rnd(),t2:rnd(),a:rnd()*6.283,f:rnd(),city:Math.floor(rnd()*4),use:1+Math.floor(rnd()*3),x:0,y:0,sx:0,sy:0,tx:0,ty:0,k:1,delay:0,lvl:0,sp:(rnd()*.5+.5)*(rnd()<.5?-1:1)})}
+add(260,0,0);add(420,1,0);add(230,2,0);add(26,3,0);add(6,4,1);add(2,4,2);add(2,4,3);add(3,4,2);add(1,4,3);
+let stage=0,lens='ring',sel=null,hover=null,followed=null;
+function levelAt(d,s){
+ if(d.route>=2)return s>=4?4:0;
+ let cap=[0,d.t<.5?2:1,2,3,4,4][s];
+ let L=Math.min(d.dest,cap);
+ if(s===5&&d.dest===0&&d.t<.45)L=1;
+ if(s===5&&d.dest===1&&d.t<.3)L=2;
+ return L;
+}
+const applied=(d,s)=>s>=2&&(d.dest>=3&&d.route<2||(d.dest===2&&d.t2<.5));
+// geometry
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap');
+let W=0,H=0,DPR=1,base=1,cam={s:1,ts:1};
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*DPR;cv.height=H*DPR;base=Math.min(W,H-56);}
+addEventListener('resize',resize);
+function target(d,L){
+ const far=Math.hypot(W,H)/2/base;
+ let r0,r1;
+ if(L===0){r0=RAD[0]*1.06;r1=Math.max(far,RAD[0]*1.3)}else if(L===4){r0=.012;r1=RAD[3]*.9}else{r0=RAD[L]*1.04;r1=RAD[L-1]*.97}
+ return r0+(r1-r0)*d.f;
+}
+function setStage(s,instant){
+ stage=s;
+ D.forEach(d=>{const L=levelAt(d,s);if(L!==d.lvl||instant){d.lvl=L;d.k=instant||RM?1:0;d.delay=instant?0:d.t*.7;d.sr=Math.hypot(d.x,d.y)||target(d,L);d.tr=target(d,L)}});
+ document.querySelectorAll('.stg button.s').forEach((b,i)=>b.setAttribute('aria-current',i===s));
+ renderCounts();if(!followed)renderPanel();else renderFollow();
+}
+// render loop
+let last=performance.now(),pulses=[];
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ cam.s+=(cam.ts-cam.s)*(RM?1:Math.min(1,dt*5));
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+ const cx=W/2,cy=H/2+14,S=base*cam.s;
+ // ring fills
+ const fills=['#0e1016','#12141c','#17151f','#1d1620'];
+ for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(cx,cy,RAD[i]*S,0,6.283);
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,RAD[i]*S);g.addColorStop(0,fills[i]);g.addColorStop(1,fills[i]);ctx.fillStyle=g;ctx.fill();
+  const on=sel===i+1;ctx.lineWidth=on?3:1.2;ctx.strokeStyle=on?RINGS[i+1].col:RINGS[i+1].col+'88';ctx.stroke();}
+ // districts on members band
+ if(lens==='use'){[[Math.PI*.55,Math.PI*1.45,C.b,'Learn'],[-Math.PI*.45,Math.PI*.45,C.p,'Build']].forEach(([a0,a1,c,l])=>{ctx.beginPath();ctx.arc(cx,cy,(RAD[1]+RAD[2])/2*S,a0,a1);ctx.lineWidth=(RAD[1]-RAD[2])*S*.9;ctx.strokeStyle=c+'22';ctx.stroke();});}
+ // front door gate
+ const ga=-Math.PI/2;ctx.beginPath();ctx.arc(cx,cy,RAD[0]*S,ga-.22,ga+.22);ctx.lineWidth=7;const gg=ctx.createLinearGradient(cx-80,0,cx+80,0);gg.addColorStop(0,C.b);gg.addColorStop(.5,C.p);gg.addColorStop(1,C.r);ctx.strokeStyle=gg;ctx.stroke();
+ ctx.font='500 12px "Google Sans",sans-serif';ctx.textAlign='center';ctx.fillStyle='#cfd6e6';ctx.fillText('FRONT DOOR · AWARDS & SUMMIT',cx,cy-RAD[0]*S-14);
+ // ring labels
+ ctx.font='500 13px "Google Sans",sans-serif';
+ for(let i=0;i<4;i++){const y=cy+RAD[i]*S-(i===3?14:12);if(y<H-6){ctx.fillStyle=RINGS[i+1].col;ctx.fillText(RINGS[i+1].name.toUpperCase(),cx,y)}}
+ // dots
+ const dh=hover;
+ D.forEach(d=>{
+  if(d.k<1){if(d.delay>0)d.delay-=dt;else d.k=Math.min(1,d.k+dt*1.1)}
+  const e=d.k<.5?2*d.k*d.k:1-Math.pow(-2*d.k+2,2)/2;
+  const r=d.sr+(d.tr-d.sr)*e;
+  if(!RM)d.a+=dt*d.sp*(.04+d.lvl*.035);
+  // entrants arc via front door: bend angle toward gate mid-move
+  let a=d.a;if(d.k<1&&d.lvl>0&&d.route<2){const pull=Math.sin(e*Math.PI)*.0;a+=pull}
+  d.x=Math.cos(a)*r;d.y=Math.sin(a)*r;
+  const px=cx+d.x*S,py=cy+d.y*S;if(px<-10||py<-10||px>W+10||py>H+10)return;
+  let col=colorOf(d);const big=d.lvl>=3?1.6:1;
+  let rad=(d.lvl===4?5:d.lvl===3?4:d.lvl===0?2:2.6)*Math.min(2.2,Math.max(1,cam.s*.8))*(base/800+.4);
+  const dim=(sel!==null&&d.lvl!==sel)||(followed&&d!==followed);
+  ctx.globalAlpha=dim?.22:(d.lvl===0?.55:.95);
+  ctx.beginPath();ctx.arc(px,py,rad,0,6.283);ctx.fillStyle=col;ctx.fill();
+  if(applied(d,stage)&&d.lvl===2){ctx.lineWidth=1.2;ctx.strokeStyle='#fff';ctx.stroke()}
+  if(d===dh||d===followed){ctx.globalAlpha=1;ctx.beginPath();ctx.arc(px,py,rad+5,0,6.283);ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke()}
+  if(d.lvl>=3&&!dim&&!RM){ctx.globalAlpha=.18;ctx.beginPath();ctx.arc(px,py,rad*2.4,0,6.283);ctx.fill()}
+  ctx.globalAlpha=1;
+ });
+ // year-two flywheel pulses
+ if(stage===5&&!RM){if(rnd()<dt*4){const src=D.filter(d=>d.lvl===4);const s=src[Math.floor(rnd()*src.length)];if(s)pulses.push({x:s.x,y:s.y,a:Math.atan2(s.y,s.x),r:Math.hypot(s.x,s.y),life:0})}}
+ pulses=pulses.filter(p=>p.life<1);pulses.forEach(p=>{p.life+=dt*.45;const r=p.r+(RAD[0]-p.r)*p.life;ctx.globalAlpha=1-p.life;ctx.beginPath();ctx.arc(cx+Math.cos(p.a)*r*S,cy+Math.sin(p.a)*r*S,3,0,6.283);ctx.fillStyle=C.g;ctx.fill();ctx.beginPath();ctx.arc(cx,cy,r*S,p.a-.05,p.a+.05);ctx.lineWidth=2;ctx.strokeStyle=C.g;ctx.stroke();ctx.globalAlpha=1});
+ requestAnimationFrame(frame);
+}
+function colorOf(d){
+ if(lens==='city')return CITY[d.city][1];
+ if(lens==='use'){if(d.lvl===0)return C.grey;if(d.lvl>=3)return C.r;if(d.lvl===1)return C.b;return USE[d.use][1]}
+ if(lens==='route'){if(d.dest===4)return ROUTE[d.route][1];return d.lvl===0?C.grey:C.p}
+ return RINGS[d.lvl].col;
+}
+// interaction
+const tip=document.getElementById('tip');
+function pick(e){const b=cv.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top-14,S=base*cam.s;
+ let best=null,bd=12;D.forEach(d=>{const dd=Math.hypot(W/2+d.x*S-mx,H/2+d.y*S-my);if(dd<bd){bd=dd;best=d}});
+ const r=Math.hypot(mx-W/2,my-H/2)/S;let ring=0;for(let i=3;i>=0;i--){if(r<=RAD[i]){ring=i+1;break}}
+ return{dot:best,ring,mx,my}}
+const ROUTEN=['through the funnel','award winner','jury referral','founder who has made it'];
+cv.addEventListener('mousemove',e=>{const p=pick(e);hover=p.dot;if(p.dot){const d=p.dot;tip.innerHTML=`<b>${CITY[d.city][0]} founder</b>${RINGS[d.lvl].name}${d.lvl===2?` · uses ${USE[d.use][0]}`:''}${applied(d,stage)?' · applied':''}${d.dest===4&&d.lvl===4?`<br>In as ${ROUTEN[d.route]}`:''}`;tip.style.opacity=1;tip.style.left=Math.min(p.mx+14,W-250)+'px';tip.style.top=(p.my+14)+'px'}else tip.style.opacity=0});
+cv.addEventListener('mouseleave',()=>{hover=null;tip.style.opacity=0});
+cv.addEventListener('click',e=>{const p=pick(e);followed=null;selectRing(p.ring)});
+function selectRing(i,noZoom){sel=i;followed=null;cam.ts=noZoom||i===0?1:Math.min(4,.46/RAD[i-1]*(i===4?.6:1));renderPanel();syncRL()}
+document.getElementById('zo').onclick=()=>{sel=null;followed=null;cam.ts=1;renderPanel();syncRL()};
+document.querySelectorAll('.lens button').forEach(b=>b.onclick=()=>{lens=b.dataset.l;document.querySelectorAll('.lens button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLegend()});
+function renderLegend(){document.getElementById('legend').innerHTML=LEGEND[lens].map(([n,c])=>`<div><i style="background:${c}"></i>${n}</div>`).join('')+(stage>=2&&lens==='ring'?'<div><i style="background:transparent;border:1.5px solid #fff"></i>Applied</div>':'')}
+// stages UI
+const stg=document.getElementById('stg');
+STAGES.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='s';b.innerHTML=`${i+1}. ${s.n}<small>${s.d}</small>`;b.onclick=()=>{stopPlay();setStage(i);renderLegend()};stg.appendChild(b)});
+let timer=null;const play=document.getElementById('play');
+function stopPlay(){clearInterval(timer);timer=null;play.textContent='▶ Play';play.setAttribute('aria-label','Play the timeline')}
+play.onclick=()=>{if(timer){stopPlay();return}play.textContent='❚❚ Pause';play.setAttribute('aria-label','Pause the timeline');if(stage===5)setStage(0);
+ const step=()=>{if(stage>=5){stopPlay();return}setStage(stage+1);renderLegend()};step();timer=setInterval(step,3800)};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'&&stage<5){stopPlay();setStage(stage+1);renderLegend()}if(e.key==='ArrowLeft'&&stage>0){stopPlay();setStage(stage-1);renderLegend()}if(e.key==='Escape')document.getElementById('zo').click()});
+function renderCounts(){document.getElementById('counts').innerHTML=STAGES[stage].c.map((v,i)=>`<div><b>${v}</b><span>${CNT[i]}</span></div>`).join('')}
+// panel
+const panel=document.getElementById('panel');
+function rv(label,txt){return `<div class="rv"><button type="button" aria-expanded="false">${label}</button><div class="a"><p>${txt}</p></div></div>`}
+function bindRv(){panel.querySelectorAll('.rv button').forEach(b=>b.onclick=()=>{const o=b.parentElement.classList.toggle('open');b.setAttribute('aria-expanded',o)})}
+function ringList(){return `<p class="k" style="margin-top:22px">Explore a circle</p><div class="rl">${RINGS.slice(1).concat([RINGS[0]]).map(r=>`<button type="button" data-r="${r.id}" aria-pressed="${sel===r.id}"><b><i style="background:${r.col}"></i>${r.name}</b><span>${r.count}</span></button>`).join('')}</div>`}
+function syncRL(){panel.querySelectorAll('.rl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===sel))}
+function bindRL(){panel.querySelectorAll('.rl button').forEach(b=>b.onclick=()=>selectRing(+b.dataset.r))}
+function renderPanel(){
+ const st=STAGES[stage];
+ if(sel===null){panel.innerHTML=`<p class="k">Stage ${stage+1} of 6 · ${st.n}</p><h2>${['Five circles, one direction: inward.','The door opens.','The warm pool fills up.','The room gets small.','The inner circle forms.','The circle gives back.'][stage]}</h2><p>${st.t}</p>${rv('Why concentric circles?','Access should widen as trust grows. Everyone can taste, members can use, and only selection gets you into the rooms. Nobody can buy their way inward.')}${rv('Why not one big community?','Trust scales badly. A Slack of 10,000 is noise, while a room of 30 can change someone’s company.')}${ringList()}`;bindRv();bindRL();return}
+ const r=RINGS[sel];const here=D.filter(d=>d.lvl===sel).length;
+ panel.innerHTML=`<p class="k" style="color:${r.col}">${r.name} · ${r.count}</p><h2>${r.head}</h2><p>${r.who}</p>
+ <p class="k" style="margin-top:14px">What they get</p><div class="chips">${r.gets.map(([g,l])=>`<span class="chip ${l}">${g}</span>`).join('')}</div>
+ ${rv('How do you get in?',r.how)}${rv('Why this circle?',r.why)}${rv('Why not…?',r.whynot)}
+ <p class="note" style="margin-top:14px">At this stage: ${here} dots in this circle. Press the stage buttons to watch it fill.</p>${ringList()}`;bindRv();bindRL();
+}
+// follow a founder (sample persona)
+const FOLLOW=['Meet a sample founder: 23, from Indore, building software for local clinics. Nobody in the usual networks has heard of her.','A friend shares a Repo Learn piece on clinic pricing. She reads three pieces, then makes a profile that evening.','She uses the skills library every week to draft her sales deck. When entries open, she applies in 20 minutes because her profile already says most of it.','The jury shortlists her. She joins a small room of 8 founders and gets her Summit invite.','She wins her category. In the inner circle she meets the founder whose second brain she has been asking all year.','Next year she records her own second brain on selling to clinics. A founder in Nagpur finds it on launch day.'];
+function renderFollow(){panel.innerHTML=`<p class="k">Following one founder · ${STAGES[stage].n}</p><div class="story on"><p>${FOLLOW[stage]}</p></div><p class="note">Sample story, not a real person. Use the stage buttons or press play.</p><button class="btn" type="button" id="unf" style="margin-top:12px">Stop following</button>${ringList()}`;document.getElementById('unf').onclick=()=>{followed=null;renderPanel()};bindRL()}
+document.getElementById('follow').onclick=()=>{followed=D.find(d=>d.dest===4&&d.route===1);sel=null;cam.ts=1;syncRL();setStage(0);renderLegend();setTimeout(()=>{if(followed&&!timer)play.click()},600)};
+resize();D.forEach(d=>{d.tr=d.sr=target(d,0);d.x=Math.cos(d.a)*d.tr;d.y=Math.sin(d.a)*d.tr});
+setStage(0,true);renderLegend();
+const h=location.hash.match(/s(\d)/);if(h)setStage(+h[1],true),renderLegend();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

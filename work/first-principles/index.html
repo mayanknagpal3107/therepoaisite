@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repo from first principles · Repo</title>
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/kit/kit.css">
+<link rel="stylesheet" href="/kit/repo-skin.css">
+<link rel="stylesheet" href="/kit/doc.css">
+</head>
+<body class="k-root">
+<div class="rp-bar"><a class="k-brand" href="/work/"><b>Repo<em class="k-live"></em></b><span>Working files</span></a><span class="rp-crumb">Repo from first principles</span><span class="rp-sp"></span><a class="k-btn sm ghost" href="/work/">All work</a></div>
+<div class="doc">
+<nav class="toc" aria-label="Sections"><span class="k-eyebrow">On this page</span><a href="#1-the-problem-repo-solves">1. The problem Repo solves</a><a href="#2-who-repo-is-for-the-bullseye-founder">2. Who Repo is for: the bullseye founder</a><a href="#3-the-first-principles">3. The first principles</a><a href="#4-from-principles-to-product-decisions">4. From principles to product decisions</a><a href="#5-what-the-principles-rule-out">5. What the principles rule out</a><a href="#6-assumptions-to-test-with-the-founder-council">6. Assumptions to test with the founder council</a><a href="#7-the-filter-for-every-new-idea">7. The filter for every new idea</a></nav>
+<article>
+<header class="rp-hero"><span class="k-eyebrow">Document · Dec 16, 2026 · Mayank</span><h1>Repo from first principles</h1><p class="k-lead">The reasoning behind every product choice, P1 to P9.</p></header>
+<p>Repo exists to find India's most serious founders early and give them what they cannot get anywhere else. Every product decision should follow from that, and anything that doesn't should be cut. This document builds the reasoning up from the Dec 9 call with Rishi.</p>
+<h2 id="1-the-problem-repo-solves">1. The problem Repo solves</h2>
+<p>India has many people trying to build companies and very few who will build outliers. Nobody reliably finds those few early, brings them together, and gives them what they need. On the call Rishi framed the purpose this way:</p>
+<ul>
+<li><strong>Find the outliers.</strong> Locate the most serious founders in the ecosystem, using the awards and everything around them.</li>
+<li><strong>Put them in one place.</strong> Bring them together in a space where they learn from each other and from the best people anywhere.</li>
+<li><strong>Be the conduit.</strong> When someone valuable passes through, such as a global founder, make sure they spend time with this group.</li>
+<li><strong>Measure the outcome, not the activity.</strong> If roughly 30 people go through the journey and two of them build outlier companies that create jobs and earn from abroad, Repo has done its job.</li>
+</ul>
+<p>Rishi's test for everything else: anything that does not serve that outcome comes out.</p>
+<h2 id="2-who-repo-is-for-the-bullseye-founder">2. Who Repo is for: the bullseye founder</h2>
+<p>The bullseye founder has made the call to build. They have quit, or are about to quit, and are working on it seriously. The bullseye is not someone who writes down a business idea after a bad day at work. Rishi's investor test is a good one: would we consider this person for a pre-seed?</p>
+<p>Rishi pointed out that the real audience is small, and asked us to calculate it instead of guessing. His rough logic:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Rishi's rough number</th>
+<th>What it means for Repo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serious founders who start each year</td>
+<td>About 1,000</td>
+<td>The pool Repo is trying to see</td>
+</tr>
+<tr>
+<td>Drop off within a few years</td>
+<td>About 90%</td>
+<td>Most will not make it, so early signal matters</td>
+</tr>
+<tr>
+<td>Real companies that come out of it each year</td>
+<td>About 100</td>
+<td>Roughly the size of the community tier</td>
+</tr>
+<tr>
+<td>The very best each year</td>
+<td>About 30</td>
+<td>The inner circle: about 24 award winners plus the jury's extra picks</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Next step:</em> run this sizing properly, using ecosystem data with AI, and put the final numbers in the PRD.</p>
+<p>The point of sizing it: if the bullseye is only a few hundred people a year, traffic is not the metric. Depth of value for those few hundred people is.</p>
+<h2 id="3-the-first-principles">3. The first principles</h2>
+<p>Nine statements we treat as true. Each one comes from something said on the call, and each one forces a product consequence.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Principle</th>
+<th>What was said on the call</th>
+<th>So the product must</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td><strong>Optimise for outcomes, not traffic.</strong></td>
+<td>Traffic wins no awards. About 100 real companies come out each year, and the goal is two outliers from the inner circle.</td>
+<td>Judge every feature by its value to the bullseye founder. Cut vanity metrics.</td>
+</tr>
+<tr>
+<td>P2</td>
+<td><strong>A community is valuable when everyone knows it and only a few can get in.</strong></td>
+<td>If anyone can walk in, as at a trade fair, nobody wants to belong.</td>
+<td>Make the outer layers widely visible and the inner layers selective.</td>
+</tr>
+<tr>
+<td>P3</td>
+<td><strong>Give freely what costs nothing to copy. Ration what has a running cost.</strong></td>
+<td>Once the skill library is built it costs nothing to share. A personalised agent costs tokens every time it is used.</td>
+<td>Give content and skills to anyone we have identified. Keep agents and people's time for the inner circle.</td>
+</tr>
+<tr>
+<td>P4</td>
+<td><strong>Seriousness is the filter.</strong></td>
+<td>Someone flirting with entrepreneurship asks naive questions and adds noise. Someone who has quit to build is the one we serve.</td>
+<td>Ask people to identify themselves, apply criteria, and let inactive accounts lapse.</td>
+</tr>
+<tr>
+<td>P5</td>
+<td><strong>Founders already work inside their AI tools.</strong></td>
+<td>Rishi now does almost everything in one AI tool, including mail and a morning briefing. Nobody will take classes on a platform.</td>
+<td>Deliver knowledge into the founder's own AI workflow, not as courses to sit through.</td>
+</tr>
+<tr>
+<td>P6</td>
+<td><strong>What's worth having is what isn't on the internet.</strong></td>
+<td>Most information exists somewhere online. The gap is curation (what to learn, in what order) and functional know-how such as evaluating a term sheet.</td>
+<td>Build second brains and about 20 fundamental skills from people who have done the work.</td>
+</tr>
+<tr>
+<td>P7</td>
+<td><strong>We don't sell attention, so we don't manufacture engagement.</strong></td>
+<td>95% of the internet is monetised by ads, which is why platforms chase engagement. Repo isn't, so it shouldn't engage people who don't want to be engaged.</td>
+<td>Add no feeds or clickbait. Ask every month whether Repo was useful.</td>
+</tr>
+<tr>
+<td>P8</td>
+<td><strong>The breakthroughs happen in small rooms.</strong></td>
+<td>A founder said 100 events produced no mind-blowing moment. Real insight gets shared in groups of three or four.</td>
+<td>Use the platform to find and connect people. Leave the depth to small groups, offline.</td>
+</tr>
+<tr>
+<td>P9</td>
+<td><strong>Show it when people are paying attention.</strong></td>
+<td>Traffic peaks when applications open. Juries and important people arrive at the awards.</td>
+<td>Show what Repo is and a taste of it when applications open. Unveil the community at the awards.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The chain that ties them together:</p>
+<ol>
+<li>Find the serious few (P1, P4).</li>
+<li>Make them want in (P2, P9).</li>
+<li>Give them what they can't get elsewhere, in the place they already work (P3, P5, P6).</li>
+<li>Let them build relationships in small rooms, not feeds (P7, P8).</li>
+</ol>
+<h2 id="4-from-principles-to-product-decisions">4. From principles to product decisions</h2>
+<p>Each decision below follows from the principles. Items marked <em>recommendation</em> are our proposals for Rishi to confirm.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>What we build</th>
+<th>Why (principles)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Layers of access</strong></td>
+<td>Five layers, from the outside in. <strong>Open:</strong> social snippets and teaser content. <strong>Profile:</strong> free sign-up, with personalised content. <strong>Builder:</strong> active builders and operators who apply against criteria, with no human review. <strong>Community:</strong> shortlisted founders, angels, VCs and ecosystem outliers (about 120–150). <strong>Repo Circle:</strong> that year's winners plus jury picks (about 30).</td>
+<td>P2, P3, P4</td>
+</tr>
+<tr>
+<td><strong>What each layer gets</strong></td>
+<td>Anything with no copy cost (content, skills library) goes to anyone identified. Running-cost items (personalised agents) and human time (mentors, introductions, sessions with visiting founders) go to the Circle first. The Circle also gets experimental features first and is the main feedback panel.</td>
+<td>P3, P1</td>
+</tr>
+<tr>
+<td><strong>Open vs gated</strong></td>
+<td><em>Recommendation:</em> a New York Times-style meter. Snippets and a demo are open, a free profile unlocks more, and applying unlocks the builder layer. Rishi asked for a table comparing all the options; it is in the visual PRD.</td>
+<td>P2, P4</td>
+</tr>
+<tr>
+<td><strong>Waitlist</strong></td>
+<td><em>Recommendation:</em> no waitlist. Exclusivity comes from selection, not delay, and a waitlist gives us nothing a profile doesn't.</td>
+<td>P2, P7</td>
+</tr>
+<tr>
+<td><strong>How people learn</strong></td>
+<td>A copilot that brings skills and context into the founder's own AI tools, plus a personalised home by company type. Not a class or a course.</td>
+<td>P5, P6</td>
+</tr>
+<tr>
+<td><strong>Knowledge assets</strong></td>
+<td>Second brains of the most-discussed Indian founders and operators, picked using search and Twitter signals and checked against how much content each person has published, then validated with founders. Plus about 20 fundamental skills.</td>
+<td>P6</td>
+</tr>
+<tr>
+<td><strong>Second-brain consent</strong></td>
+<td>Nobody's second brain goes public before they have seen it. We email them, they edit and approve it, and the platform reminds them to update it from time to time. Visitors can nominate people to add.</td>
+<td>P6, P2</td>
+</tr>
+<tr>
+<td><strong>Community communication</strong></td>
+<td><em>Recommendation:</em> profiles link out to email and LinkedIn instead of an inbox. The Circle uses a WhatsApp group plus small offline sessions.</td>
+<td>P7, P8</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>"Verified by Repo" for the community, as with a16z's Cosign. It signals that a person is real in the ecosystem, which helps with freelancers, agencies and cold outreach.</td>
+<td>P2</td>
+</tr>
+<tr>
+<td><strong>Launch timing</strong></td>
+<td>When applications open: what Repo is, Level 0 content (an SNL episode, older studies and articles, a few market maps), a glimpse of the skills library, a demo mode, and nominations. On awards day: the community and the Repo Circle. After that, quarterly releases until year 2.</td>
+<td>P9</td>
+</tr>
+<tr>
+<td><strong>Distribution</strong></td>
+<td>Post once and AI cuts it into Instagram and Twitter formats. This is the open layer that builds the hype.</td>
+<td>P2</td>
+</tr>
+<tr>
+<td><strong>Metric</strong></td>
+<td>A monthly "was this useful?" check with the Circle. No time-on-site or engagement targets.</td>
+<td>P1, P7</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-what-the-principles-rule-out">5. What the principles rule out</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>We will not build</th>
+<th>Because</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Feeds, likes or engagement prompts</td>
+<td>P7: we don't monetise attention, and the best founders don't want to be engaged.</td>
+</tr>
+<tr>
+<td>An in-platform inbox at launch</td>
+<td>P7, P8: messaging is a separate, costly product. Linking out works until users ask for more.</td>
+</tr>
+<tr>
+<td>Live comments on every piece of content</td>
+<td>P7: Rishi said people shouldn't be interacting at every level; learning and social stay separate.</td>
+</tr>
+<tr>
+<td>Courses and classes</td>
+<td>P5: nobody will sit through classes on a platform when their AI tool can answer.</td>
+</tr>
+<tr>
+<td>Personalised agents for everyone</td>
+<td>P3: they cost tokens on every use, so they go to the serious few.</td>
+</tr>
+<tr>
+<td>Anything that looks cool but nobody will use</td>
+<td>P1: Rishi asked for a carefully thought-out system where everything has a reason.</td>
+</tr>
+<tr>
+<td>Livestreaming the event on the site</td>
+<td>P9: YouTube does it better, and the site isn't where people spend time on awards day.</td>
+</tr>
+<tr>
+<td>Newsroom, startup profiles, press-release distribution (for now)</td>
+<td>P1: useful later, but not needed to start. They go on the quarterly roadmap.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-assumptions-to-test-with-the-founder-council">6. Assumptions to test with the founder council</h2>
+<p>Rishi wants every review to come with feedback from about 10 founders and a few ecosystem people. These are the assumptions most likely to be wrong, so they get tested first.</p>
+<ul>
+<li>[ ] Serious founders want knowledge delivered into their own AI tools more than on a website.</li>
+<li>[ ] Second brains of well-known operators are useful enough that founders come back to them, not just look once.</li>
+<li>[ ] The five layers feel fair: open enough to create pull, selective enough to stay aspirational.</li>
+<li>[ ] "Verified by Repo" carries real weight when reaching out to strangers in the ecosystem.</li>
+<li>[ ] A demo mode explains Repo better than a product video.</li>
+<li>[ ] Linking out to email and LinkedIn is enough for the community, without an inbox.</li>
+<li>[ ] The people we approach for second brains agree to have their thinking published, with edit rights.</li>
+<li>[ ] The founders we ask can name the 20 skills they would want first.</li>
+</ul>
+<p>The council: about 8–10 founders who act as brainstorming partners and as the source of truth, not one-off reviewers. Mayank and Surbhi both recruit.</p>
+<h2 id="7-the-filter-for-every-new-idea">7. The filter for every new idea</h2>
+<p>Rishi will keep bringing new ideas, and so will everyone else. Once the scope is signed off, any new idea goes through these five questions before it changes the build:</p>
+<ol>
+<li><strong>Does it help the bullseye founder?</strong> Would one of the 30 in the Circle say it changed something for them? If not, cut it.</li>
+<li><strong>Which layer does it serve, and what does it cost to run?</strong> If it has no copy cost, it goes wide. If it has a running cost, it goes to the Circle.</li>
+<li><strong>Is it available elsewhere?</strong> If the internet or a founder's own AI already does it well, we don't build it.</li>
+<li><strong>Does it need the platform, or a small room?</strong> Depth and trust happen offline. The platform finds and connects.</li>
+<li><strong>When should it go live?</strong> Before applications open, at the awards, or in a quarterly release. Nothing joins the current phase after sign-off unless it replaces something.</li>
+</ol>
+<p>If an idea passes all five, it goes on the roadmap with its reason written next to it. That record of reasons is what Rishi asked to see.</p>
+</article>
+</div>
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('.toc a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('article h2[id]').forEach(h=>io.observe(h));
+</script>
+</body>
+</html>

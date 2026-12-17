@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repo world</title>
+<meta name="claude:search" content="An interactive visual strategy PRD for a founder community. A zoomable map of an ecosystem works like a mind map: click a district to zoom in and reveal its parts, and ask why again and again to uncover the reasoning. Includes an animated funnel with adjustable assumptions, a clickable website and phone app mock-up, and a matrix of what each circle offers. Night-blue map with orange, blue and pink line drawings.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#ececee);--mute:light-dark(#5d6067,#9a9ca3);--line:light-dark(#c9cbd0,#2c2e33);--card:light-dark(#f6f6f7,#1c1d21);--or:#9b72cb;--lr:#4285f4;--bd:#9b72cb;--bl:#d96570;--aw:#f4b400;--orsoft:light-dark(#ffe2d4,#3a1d0f);--orink:light-dark(#9a2f00,#c58af9);--wf:light-dark(#fff,#202227);--wf2:light-dark(#eceef1,#2a2c32);--wf3:light-dark(#cfd1d5,#41444c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Google Sans',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1280px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:600;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.1;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit}
+.mute{color:var(--mute)}.small{font-size:14px}
+.lead{font-size:18px;color:var(--mute);max-width:64ch}
+button{font:inherit}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:99px;border:1px solid var(--line)}
+nav a:hover,nav a:focus-visible{border-color:var(--or);outline:none}
+/* world */
+.world{background:#0c1220;color:#e8eaed}
+.world .mute{color:#9aa0a6}
+.wgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:clamp(14px,2vw,28px);align-items:start}
+@media(max-width:960px){.wgrid{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;border:1px solid #1f2a40;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 52%,#16223a 0,#0c1220 70%)}
+svg#map{display:block;width:100%;aspect-ratio:16/10;height:auto;touch-action:manipulation}
+svg#map text{font-family:'Google Sans',system-ui,sans-serif;pointer-events:none}
+svg#map .hit{cursor:pointer}
+svg#map .hit:focus{outline:none}
+svg#map .hit:focus-visible>.ring{stroke:#fff;stroke-width:3}
+svg#map .lay{transition:opacity .6s}
+svg#map .hide{opacity:0;pointer-events:none}
+svg#map .dim{opacity:.18}
+.maptools{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.maptools button{all:unset;cursor:pointer;font-size:13px;padding:8px 12px;border-radius:99px;background:rgba(12,18,32,.85);border:1px solid #2b3956;color:#e8eaed;min-height:20px}
+.maptools button:focus-visible{outline:2px solid var(--or)}
+.crumb{position:absolute;left:10px;top:10px;font-size:13px;color:#b9c3d6;background:rgba(12,18,32,.8);border:1px solid #2b3956;border-radius:99px;padding:5px 12px}
+.story{background:#121a2c;border:1px solid #1f2a40;border-radius:14px;padding:20px}
+.kick{font-size:13px;color:#9aa0a6;margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kick i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.story h3{font-size:clamp(20px,2.2vw,26px);line-height:1.15;margin:0 0 10px}
+.story .what{font-size:16px;color:#d4dae6}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.acts button{all:unset;cursor:pointer;font-size:14px;padding:9px 14px;border-radius:99px;border:1px solid #33425f;color:#e8eaed;min-height:24px}
+.acts button.pri{background:var(--or);border-color:var(--or);color:#fff;font-weight:600}
+.acts button:focus-visible{outline:2px solid #fff}
+.acts button[disabled]{opacity:.4;cursor:default}
+.ladder{list-style:none;padding:0;margin:14px 0 0;position:relative}
+.ladder li{position:relative;padding:0 0 12px 26px;animation:up .35s ease}
+.ladder li::before{content:"";position:absolute;left:6px;top:8px;bottom:-4px;width:2px;background:#2b3956}
+.ladder li:last-child::before{display:none}
+.ladder li::after{content:"";position:absolute;left:1px;top:4px;width:12px;height:12px;border-radius:50%;background:#121a2c;border:2px solid var(--or)}
+.ladder b{display:block;font-size:14px;color:#c58af9;font-weight:600}
+.ladder span{font-size:15px;color:#e8eaed}
+.box{margin-top:12px;padding:12px 14px;border-radius:10px;background:#0f1626;border:1px solid #24314b;animation:up .35s ease;font-size:15px}
+.box b{display:block;font-size:13px;color:#9aa0a6;font-weight:500;margin-bottom:2px}
+.wn{margin-top:12px;border-left:2px solid var(--bl);padding-left:12px;animation:up .35s ease}
+.wn b{display:block;font-size:15px;color:#ff9fbb}
+.wn span{font-size:15px;color:#d4dae6}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stepper{display:flex;gap:6px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.stepper .dots{display:flex;gap:5px;flex:1;flex-wrap:wrap}
+.stepper .dots button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center}
+.stepper .dots button i{width:9px;height:9px;border-radius:50%;background:#33425f}
+.stepper .dots button[aria-current=true] i{background:var(--or);width:12px;height:12px}
+.stepper .dots button:focus-visible{outline:2px solid #fff;border-radius:50%}
+.nb{all:unset;cursor:pointer;padding:10px 16px;border-radius:10px;border:1px solid #33425f;font-size:14px;color:#e8eaed}
+.nb.go{background:#e8eaed;color:#0c1220;font-weight:600;border-color:#e8eaed}
+.nb:focus-visible{outline:2px solid var(--or)}
+.gc{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;margin-top:24px}
+@media(max-width:760px){.gc{grid-template-columns:minmax(0,1fr)}}
+svg#golden{width:100%;max-width:300px;display:block;margin:0 auto}
+svg#golden g{cursor:pointer}
+svg#golden text{font-family:'Google Sans',system-ui,sans-serif;pointer-events:none}
+svg#golden g:focus{outline:none}svg#golden g:focus-visible circle{stroke:#fff;stroke-width:3}
+.gtext{min-height:120px}
+.gtext b{font-size:13px;color:var(--or)}
+.gtext p{font-size:18px;color:#e8eaed;max-width:60ch}
+/* funnel */
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:900px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.fbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;overflow:hidden}
+svg#fun{display:block;width:100%;height:auto}
+svg#fun text{font-family:'Google Sans',system-ui,sans-serif}
+.ctl label{display:block;font-size:14px;margin:0 0 14px}
+.ctl label b{float:right;font-weight:600}
+.ctl input[type=range]{width:100%;accent-color:var(--or);height:28px;margin-top:4px}
+.ctl .k{font-size:28px;font-weight:600;line-height:1.1}
+.fnote{font-size:13px;color:var(--mute)}
+/* circles matrix */
+.cm{overflow-x:auto}
+.cm table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+.cm th,.cm td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.cm th button{all:unset;cursor:pointer;font-weight:600;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);display:inline-block}
+.cm th button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cm th button:focus-visible{outline:2px solid var(--or)}
+.cm td.c{text-align:center}
+.cm .lv{display:inline-block;width:54px;height:10px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}
+.cm .lv i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.cm td.sel,.cm th.sel{background:var(--orsoft)}
+.cm tr.grp td{font-weight:600;font-size:13px;color:var(--mute);padding-top:16px}
+.csum{margin-top:12px;font-size:16px;max-width:80ch}
+/* devices */
+.ptabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.ptabs button{all:unset;cursor:pointer;padding:10px 16px;border-radius:99px;border:1px solid var(--line);font-size:15px;display:flex;gap:8px;align-items:center}
+.ptabs button i{width:10px;height:10px;border-radius:50%}
+.ptabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ptabs button:focus-visible{outline:2px solid var(--or)}
+.dev{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:860px){.dev{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
+.browser{border:1px solid var(--wf3);border-radius:12px;overflow:hidden;background:var(--wf);box-shadow:0 14px 40px -22px rgba(0,0,0,.5)}
+.bar{display:flex;gap:6px;align-items:center;padding:9px 12px;background:var(--wf2);border-bottom:1px solid var(--wf3)}
+.bar i{width:9px;height:9px;border-radius:50%;background:var(--wf3)}
+.bar span{margin-left:8px;flex:1;font-size:12px;color:var(--mute);background:var(--wf);border-radius:6px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site{min-height:380px;font-size:14px}
+.snav{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--wf2);flex-wrap:wrap}
+.snav b{font-size:15px}
+.snav span{font-size:13px;color:var(--mute)}
+.snav span.on{color:var(--ink);font-weight:600}
+.sbody{padding:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{all:unset;cursor:pointer;font-size:13px;padding:6px 11px;border-radius:99px;border:1px solid var(--wf3)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--wf);border-color:var(--ink)}
+.chips button:focus-visible{outline:2px solid var(--or)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.card{border:1px solid var(--wf3);border-radius:10px;padding:10px;background:var(--wf)}
+.card .t{font-size:11px;font-weight:600}
+.card b{display:block;font-size:14px;margin:4px 0;line-height:1.3}
+.card span{font-size:12px;color:var(--mute)}
+.os{display:grid;grid-template-columns:150px minmax(0,1fr);min-height:380px}
+@media(max-width:560px){.os{grid-template-columns:minmax(0,1fr)}}
+.side{border-right:1px solid var(--wf2);padding:12px;display:flex;flex-direction:column;gap:4px}
+.side button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;font-size:13px}
+.side button[aria-pressed=true]{background:var(--wf2);font-weight:600}
+.side button:focus-visible{outline:2px solid var(--or)}
+.side small{font-size:11px;color:var(--mute);padding:10px 10px 2px}
+.pane{padding:14px}
+.msg{padding:9px 12px;border-radius:12px;margin:8px 0;max-width:92%;font-size:13.5px;line-height:1.45}
+.msg.u{background:var(--ink);color:var(--wf);margin-left:auto;border-bottom-right-radius:4px}
+.msg.a{background:var(--wf2);border-bottom-left-radius:4px}
+.src{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.src span{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--wf3);color:var(--mute)}
+.ok{font-size:11px;padding:2px 8px;border-radius:99px;background:light-dark(#111214,#ececee);color:var(--wf)}
+.skl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.skl div{border:1px solid var(--wf3);border-radius:10px;padding:10px}
+.skl b{display:block;font-size:13.5px;margin-bottom:6px}
+.sb{all:unset;cursor:pointer;font-size:12px;padding:5px 10px;border-radius:6px;border:1.5px solid var(--ink);font-weight:500}
+.sb.on{background:var(--ink);color:var(--wf)}
+.sb:focus-visible{outline:2px solid var(--or)}
+.lockd{font-size:12px;color:var(--mute)}
+.phone{width:280px;border-radius:38px;border:10px solid light-dark(#1b1c20,#3a3c42);background:var(--wf);overflow:hidden;box-shadow:0 18px 40px -20px rgba(0,0,0,.6)}
+.notch{height:22px;display:grid;place-items:center}.notch i{width:80px;height:6px;border-radius:3px;background:light-dark(#1b1c20,#3a3c42)}
+.app{height:500px;overflow-y:auto;padding:8px 14px 16px;font-size:13.5px}
+.app h4{margin:6px 0 4px;font-size:18px}
+.app .pr{height:6px;border-radius:3px;background:var(--wf2);overflow:hidden;margin:8px 0 12px}
+.app .pr i{display:block;height:100%;transition:width .3s}
+.stp{all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--wf2);width:100%;box-sizing:border-box}
+.stp i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--wf3);margin-top:1px}
+.stp.on i{background:var(--lr);border-color:var(--lr)}
+.stp:focus-visible{outline:2px solid var(--or)}
+.stp span small{display:block;color:var(--mute);font-size:12px}
+.sug{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sug button{all:unset;cursor:pointer;font-size:13px;padding:8px 10px;border-radius:10px;border:1px solid var(--wf3)}
+.sug button:focus-visible{outline:2px solid var(--or)}
+.ev{border:1px solid var(--wf3);border-radius:12px;padding:10px;margin:8px 0}
+.ev b{display:block}
+.ev span{font-size:12px;color:var(--mute)}
+.circ{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:560px){.circ{grid-template-columns:minmax(0,1fr)}}
+.circ ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+.samp{font-size:12px;color:var(--mute);margin-top:10px}
+/* why list */
+.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px}
+.wq{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.wq:focus-visible{outline:2px solid var(--or)}
+.wq b{display:block;font-size:16px;line-height:1.3}
+.wq .tg{font-size:12px;font-weight:600}
+.wq span.a{display:block;font-size:15px;color:var(--mute);margin-top:8px}
+.wq em{font-style:normal;font-size:13px;color:var(--orink)}
+.fl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fl input{font:inherit;font-size:16px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;flex:1;max-width:320px}
+.fl input:focus-visible{outline:2px solid var(--or)}
+footer{font-size:13px}
+@media(max-width:600px){.maptools{position:static;padding:8px;background:#0c1220}.crumb{font-size:12px;padding:3px 9px}}
+/* memo */
+.memo{background:var(--wf);border-block:1px solid var(--line)}
+.memo .in{max-width:860px}
+.kick{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--orink);font-weight:600;margin-bottom:10px}
+.memo h2.mt{font-size:clamp(30px,4vw,44px);line-height:1.08}
+.deck{font-size:19px;color:var(--mute);line-height:1.5;margin:8px 0 26px}
+.bluf{border-left:4px solid transparent;border-image:linear-gradient(#4285f4,#9b72cb,#d96570) 1;background:var(--card);padding:18px 22px;margin-bottom:10px}
+.bluf p{font-size:18px;line-height:1.55;margin:0;max-width:none}
+.lab{font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--mute);margin-bottom:6px!important}
+.mcol article{border-top:1px solid var(--line);padding-top:26px;margin-top:30px}
+.num{font-size:13px;font-weight:600;color:#7b6fd6;letter-spacing:.04em;margin-bottom:6px}
+.mh{font-size:clamp(20px,2.4vw,25px);line-height:1.25;font-weight:600;margin-bottom:14px}
+.memo p,.memo li{font-size:17px;line-height:1.6}
+ol.why,ul.why{padding-left:22px;margin:0 0 12px}
+.why li{margin-bottom:10px}
+.memo details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-top:10px;background:var(--card)}
+.memo summary{cursor:pointer;font-size:16.5px;line-height:1.45}
+.memo summary:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+.memo details p{margin:10px 0 2px;max-width:none}
+.otbl{overflow-x:auto;margin-top:6px}
+.otbl table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+.otbl th{font-weight:500;color:var(--mute);text-align:center;padding:8px 6px;border-bottom:2px solid var(--ink);font-size:13.5px;line-height:1.25}
+.otbl th:first-child,.otbl td:first-child{text-align:left}
+.otbl td{padding:11px 6px;border-bottom:1px solid var(--line);text-align:center}
+.otbl tr.pick td{background:light-dark(#f1ecfb,#251f36)}
+.chosen{display:inline-block;font-size:11.5px;font-weight:600;color:#fff;background:linear-gradient(90deg,#4285f4,#9b72cb,#d96570);border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:2px}
+i.s0,i.s1,i.s2,i.s3{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;border:2px solid #9b72cb}
+i.s3{background:#9b72cb}i.s2{background:linear-gradient(90deg,#9b72cb 50%,transparent 50%)}i.s1{background:transparent}i.s0{border-color:var(--wf3);background:transparent;position:relative}
+i.s0::after{content:"";position:absolute;left:-1px;top:4px;width:12px;height:2px;background:var(--wf3);transform:rotate(-45deg)}
+.legend{font-size:13.5px!important;color:var(--mute);margin-top:8px}
+.legend i{margin:0 4px 0 10px}.legend i:first-child{margin-left:0}
+.fails{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.fails div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--card)}
+.fails b{display:block;font-size:16px;line-height:1.35}
+.fails p{font-size:15px!important;margin:6px 0 0;color:var(--mute)}
+.fails span{color:var(--orink);font-weight:600}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.doors>div{border:1px solid var(--line);border-radius:10px;padding:14px 18px;background:var(--card)}
+.doors ul{margin:4px 0 0;padding-left:18px}
+.doors li{font-size:15.5px;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/kit/kit.css">
+<link rel="stylesheet" href="/kit/repo-skin.css">
+<link rel="stylesheet" href="/work/repo-world/page.css">
+</head>
+<body>
+<div class="rp-bar"><a class="k-brand" href="/work/"><b>Repo<em class="k-live"></em></b><span>Working files</span></a><span class="rp-crumb">Repo world (PRD v3)</span><span class="rp-sp"></span><a class="k-btn sm ghost" href="/work/">All work</a></div>
+
+<section class="band world" id="world" style="padding-top:clamp(20px,3vw,36px)">
+<div class="in">
+<p class="small mute" style="margin:0 0 8px">Repo · visual strategy PRD v3 · draft for internal review · 16 Dec 2026</p>
+<h1>Repo is one world with three districts: Learn, Build, Belong.</h1>
+<p class="lead" style="color:#a9b3c6">Start with the whole ecosystem. Click any district, or press Next, to zoom in. Each stop shows one idea first. Ask "Why?" to go deeper, and "Why not?" to hear the objections.</p>
+<div class="wgrid">
+<div class="mapbox">
+<svg id="map" viewBox="0 0 1600 1000" role="group" aria-label="Map of the Repo world"></svg>
+<div class="crumb" id="crumb">Ecosystem</div>
+<div class="maptools"><button type="button" id="zout">Zoom out to the whole world</button><button type="button" id="rvall">Reveal everything</button></div>
+</div>
+<div class="story" id="story" aria-live="polite"></div>
+</div>
+<div class="gc">
+<svg id="golden" viewBox="0 0 300 300" role="group" aria-label="Golden circle: why, how, what"></svg>
+<div class="gtext" id="gtext"></div>
+</div>
+</div>
+</section>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#world">Repo world</a><a href="#memo">Strategy memo</a><a href="#funnel">Funnel</a><a href="#circles">What each circle gets</a><a href="#play">Website and app</a><a href="#whynot">Every why-not</a>
+</nav>
+
+<section class="band memo" id="memo">
+<div class="in">
+<p class="kick">Strategy memo · the reasoning behind Repo</p>
+<h2 class="mt">Why Repo, why now, and why this shape</h2>
+<p class="deck">A short memo in the style of a strategy note: the question, the context, the options we weighed, the one we chose, and how it could fail. Read the bold lines for the argument. Open any section for the detail.</p>
+
+<div class="bluf">
+<p class="lab">Bottom line</p>
+<p>Repo should use the <b>Awards and Summit as its front door</b>, give everyone a <b>metered taste of Learn and Build</b>, and keep <b>Belong for two shortlisted circles</b>. Of the five shapes we considered, this is the only one that finds founders early, gives value between events, keeps the room small, fits the year-one budget of Rs 2.35 Cr, and gets better every year.</p>
+</div>
+
+<div class="mcol">
+<article>
+<p class="num">1 · The question</p>
+<h3 class="mh">How should a not-for-profit with one year and Rs 2.35 Cr help the most promising young founders in India?</h3>
+<p>We are not trying to build the biggest founder community. We are trying to find the few founders who will build very large companies, find them earlier than anyone else, and change their odds. Every choice below is tested against that.</p>
+</article>
+
+<article>
+<p class="num">2 · Why now</p>
+<h3 class="mh">Five things changed at the same time, and the window will not stay open.</h3>
+<ol class="why">
+<li><b>Founders now learn by asking an AI assistant.</b> Knowledge packaged for assistants, as second brains and skills, reaches them where they already work. Two years ago this channel did not exist.</li>
+<li><b>Talent has spread out of the metros.</b> Promising founders are in Tier 2 and Tier 3 cities, outside the networks that usually spot them. An open front door with no warm intro needed finds them.</li>
+<li><b>The library already exists.</b> The SeedToScale archive can move in on day one, so Repo starts with depth, not an empty shelf.</li>
+<li><b>The people who made it are willing.</b> About 100 founders were named on the Dec 9 call as possible second brains. That goodwill is the hardest thing to copy and the easiest to lose by waiting.</li>
+<li><b>The awards give us a date.</b> Entries open about 60 days after we align, and the Summit is mid-2027 in Bengaluru. A fixed date forces scope and gives the launch a reason to be news.</li>
+</ol>
+<details><summary>Why not wait a year and launch bigger?</summary><p>Each of the five is perishable. Assistant habits are forming now, founders’ goodwill fades without an ask, and a missed awards cycle costs a full year of shortlist data. A smaller launch on time beats a bigger one late.</p></details>
+</article>
+
+<article>
+<p class="num">3 · The options we weighed</p>
+<h3 class="mh">Five honest shapes for Repo, scored against what we actually need.</h3>
+<div class="otbl"><table>
+<thead><tr><th>Option</th><th>Finds founders early</th><th>Value between events</th><th>Keeps signal high</th><th>Fits Rs 2.35 Cr</th><th>Compounds yearly</th></tr></thead>
+<tbody>
+<tr><td><b>A.</b> Awards and Summit only</td><td><i class="s2"></i></td><td><i class="s0"></i></td><td><i class="s3"></i></td><td><i class="s3"></i></td><td><i class="s1"></i></td></tr>
+<tr><td><b>B.</b> Open content platform</td><td><i class="s1"></i></td><td><i class="s3"></i></td><td><i class="s0"></i></td><td><i class="s2"></i></td><td><i class="s2"></i></td></tr>
+<tr><td><b>C.</b> Paid membership community</td><td><i class="s0"></i></td><td><i class="s2"></i></td><td><i class="s1"></i></td><td><i class="s3"></i></td><td><i class="s1"></i></td></tr>
+<tr><td><b>D.</b> Fellowship or cohort programme</td><td><i class="s2"></i></td><td><i class="s2"></i></td><td><i class="s3"></i></td><td><i class="s1"></i></td><td><i class="s1"></i></td></tr>
+<tr class="pick"><td><b>E.</b> Front door + metered platform + circles <span class="chosen">Chosen</span></td><td><i class="s3"></i></td><td><i class="s3"></i></td><td><i class="s3"></i></td><td><i class="s2"></i></td><td><i class="s3"></i></td></tr>
+</tbody></table></div>
+<p class="legend"><i class="s3"></i> strong <i class="s2"></i> partial <i class="s1"></i> weak <i class="s0"></i> fails. Scores are our judgement, meant to be argued with.</p>
+</article>
+
+<article>
+<p class="num">4 · Why not the others</p>
+<h3 class="mh">Each option gets one thing right. We kept that part and dropped the rest.</h3>
+<details><summary><b>A. Awards and Summit only.</b> A great moment, then a year of silence.</summary><p><b>What it gets right:</b> prestige and a clear reason to apply. <b>Why not:</b> the relationship ends on awards night, and 99% of applicants get nothing. <b>What we kept:</b> the awards as the front door and the selection engine.</p></details>
+<details><summary><b>B. Open content platform.</b> Big reach, but the best founders drown in the crowd.</summary><p><b>What it gets right:</b> value for everyone, every week. <b>Why not:</b> it pushes us toward engagement numbers and feeds, and gives no way to tell outliers apart. <b>What we kept:</b> Learn, open to all, behind a meter.</p></details>
+<details><summary><b>C. Paid membership.</b> Pays for itself, but selects for money, not merit.</summary><p><b>What it gets right:</b> a clear business model. <b>Why not:</b> the founders we most want often can’t pay yet, and a not-for-profit charging for access sends the wrong signal. <b>What we kept:</b> metered access, but the currency is merit and a profile, not money.</p></details>
+<details><summary><b>D. Fellowship or cohort.</b> Deep help for 20, nothing for anyone else.</summary><p><b>What it gets right:</b> real depth and a tight peer group. <b>Why not:</b> running cohorts is expensive per founder, and it looks like an accelerator next to Accel. <b>What we kept:</b> the inner circle and small rooms of 8–10.</p></details>
+<details open><summary><b>E. What we chose.</b> The awards find them, the platform keeps them, the circles grow them.</summary><p>It is the only option that is strong on finding founders early, on value between events and on signal at once. It costs more to build than A, which is why launch-day scope stays small: the awards site, Learn with a meter, the first second brains and skills, and member profiles. Belong switches on at the awards.</p></details>
+</article>
+
+<article>
+<p class="num">5 · How this could fail</p>
+<h3 class="mh">Turn the plan upside down. If Repo fails in two years, these are the likely reasons.</h3>
+<div class="fails">
+<div><b>It looks like deal-sourcing for Accel.</b><p>Founders hold back. <span>Guard:</span> independent jury, published criteria, a visible wall between Repo data and investing.</p></div>
+<div><b>Second brains stall at consent.</b><p>Build launches empty. <span>Guard:</span> a personal ask, a clear consent email, and founder review before anything goes live.</p></div>
+<div><b>The meter is set wrong.</b><p>Too tight and nobody tastes it, too loose and nobody joins. <span>Guard:</span> start generous, tune monthly with real data.</p></div>
+<div><b>The circles become a status club.</b><p>Members show up for the badge, not the work. <span>Guard:</span> small rooms with a purpose, and membership that renews on contribution.</p></div>
+<div><b>We build before we validate.</b><p>We ship what we imagine, not what founders need. <span>Guard:</span> test this with about 10 founders before build, as Rishi asked.</p></div>
+<div><b>Too much on launch day.</b><p>We miss the awards date. <span>Guard:</span> launch day is the front door and Learn. Everything else follows the calendar.</p></div>
+</div>
+</article>
+
+<article>
+<p class="num">6 · What happens next</p>
+<h3 class="mh">Look past the first effect. Each choice changes who shows up next year.</h3>
+<ul class="why">
+<li><b>First effect:</b> the awards bring in 7–10k applicants and the platform gives each of them something real.</li>
+<li><b>Second effect:</b> warm members apply again next year with better signal, so the shortlist gets stronger with no extra cost.</li>
+<li><b>Third effect:</b> this year’s winners become next year’s second brains, jury and mentors, so the library writes itself.</li>
+</ul>
+</article>
+
+<article>
+<p class="num">7 · What we ask for</p>
+<h3 class="mh">Agree on the shape now. Leave the details open, because most of them can be changed later.</h3>
+<div class="doors">
+<div><p class="lab">Hard to reverse · decide now</p><ul><li>Belong stays shortlist-only, never paid</li><li>Awards as the front door, with an independent jury</li><li>Repo meets founders in their AI assistant first</li></ul></div>
+<div><p class="lab">Easy to change · learn as we go</p><ul><li>Meter size and what sits behind it</li><li>Number of second brains at launch</li><li>Exact circle sizes, ~125 and ~30</li></ul></div>
+</div>
+</article>
+</div>
+<p class="small mute" style="margin-top:22px">Thinking tools used: first principles, inversion, second-order effects, opportunity cost, and one-way versus two-way doors.</p>
+</div>
+</section>
+
+<section class="band" id="funnel">
+<div class="in">
+<h2>How Repo funnels the ecosystem down to 30</h2>
+<p class="mute">Every applicant gets a profile, and from there into Learn and Build. Only selection leads into Belong. Drag the sliders to test the assumptions. The 7–10k applications, the ~125 shortlist and the ~30 inner circle come from the Dec 9 call. Everything else is illustrative.</p>
+<div class="fgrid">
+<div class="fbox"><svg id="fun" viewBox="0 0 900 460" role="img" aria-label="Funnel from ecosystem reach to inner circle"></svg></div>
+<div class="ctl">
+<label for="s_reach">People reached by social and press <b id="v_reach"></b><input type="range" id="s_reach" min="100000" max="2000000" step="50000" value="500000"></label>
+<label for="s_visit">Reached who visit the site <b id="v_visit"></b><input type="range" id="s_visit" min="2" max="30" step="1" value="12"></label>
+<label for="s_prof">Visitors who create a profile <b id="v_prof"></b><input type="range" id="s_prof" min="5" max="60" step="1" value="30"></label>
+<label for="s_app">Profiles that apply to the awards <b id="v_app"></b><input type="range" id="s_app" min="10" max="80" step="1" value="45"></label>
+<label for="s_bld">Profiles that use Build each month <b id="v_bld"></b><input type="range" id="s_bld" min="5" max="60" step="1" value="25"></label>
+<div class="k" id="sel"></div>
+<p class="fnote" id="selt"></p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="circles" style="background:var(--card);border-block:1px solid var(--line)">
+<div class="in">
+<h2>Each circle gets something different</h2>
+<p class="mute">Learn and Build are open to members. Belong is shortlist-only, in two circles. Click a circle to see what changes when someone steps inward.</p>
+<div class="cm"><table><thead id="cmh"></thead><tbody id="cmb"></tbody></table></div>
+<p class="csum" id="csum"></p>
+</div>
+</section>
+
+<section class="band" id="play">
+<div class="in">
+<h2>Play with the website and the app</h2>
+<p class="mute">Each district works on the web and on the phone. Everything here is clickable.</p>
+<div class="ptabs" role="tablist" id="ptabs"></div>
+<div class="dev">
+<div class="browser"><div class="bar"><i></i><i></i><i></i><span id="purl"></span></div><div class="site" id="site"></div></div>
+<div class="phone"><div class="notch"><i></i></div><div class="app" id="app"></div></div>
+</div>
+<p class="samp">The names, questions and answers in these mock-ups are sample content.</p>
+</div>
+</section>
+
+<section class="band" id="whynot" style="background:var(--card);border-top:1px solid var(--line)">
+<div class="in">
+<h2>Every "Why not?", in one place</h2>
+<p class="mute">The objections we expect from Rishi, founders and the team, with our answers. Click a card to reveal the answer.</p>
+<div class="fl"><input type="search" id="wq" placeholder="Search, e.g. courses, WhatsApp, agents" aria-label="Search questions"><div class="chips" id="wf" style="margin:0"></div></div>
+<div class="wl" id="wl"></div>
+</div>
+</section>
+
+<footer class="band mute"><div class="in">Built from the Dec 9 call with Rishi and Mayank's Learn, Build, Belong framing. Companion docs: <a href="https://claude.ai/artifact/7KHm4snvZsRGnhTxRyE9CY">Repo from first principles</a> and <a href="https://claude.ai/artifact/PX44AxbXe1xhqEDNktn1p1">Visual PRD v2</a> (requirements and wireframes).</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={lr:'#4285f4',bd:'#9b72cb',bl:'#d96570',aw:'#f4b400',line:'#3a3f4a',txt:'#e8eaed',mut:'#9aa0a6'};
+const PIL={learn:['Learn',C.lr],build:['Build',C.bd],belong:['Belong',C.bl],awards:['Awards & Summit',C.aw],all:['Repo',C.txt]};
+
+/* ---------- STEPS ---------- */
+const S=[
+{id:'eco',p:'all',crumb:'Ecosystem',vb:[0,0,1600,1000],show:['eco'],t:"India's startup world is huge and noisy. Repo sits in the middle of it.",
+ what:'One place where the most serious founders learn, build and belong. Around it: founders, operators, investors, AI labs, corporates and the curious.',
+ how:'Three districts and one front door. Anyone can see in. Each step inward gives more depth, and the inner steps are earned, not bought.',
+ why:['The founders who will build India’s outlier companies exist, but they are scattered and unseen.','Existing awards and events celebrate people who have already arrived, so they find the best too late.','So whoever finds them early, and gives them tacit knowledge and real peers, gives them a real edge.','That edge is only durable if it compounds every year: a community does, an event does not.','So Repo is built as a world people stay in, not a one-day show.'],
+ no:[['Why not just run the awards?','The awards find people once a year. Without Learn and Build there is nothing to stay for the other 364 days.'],['Why not a LinkedIn for founders?','Rishi: 99% of LinkedIn is noise. We are not selling attention, so we don’t need a feed.'],['Why not open everything to everyone?','A community anyone can walk into is one nobody wants to join. Visibility is open; depth is earned.']]},
+{id:'learn',p:'learn',crumb:'Ecosystem › Learn',vb:[60,250,760,475],show:['eco','learn','src'],t:'Learn: the knowledge that is hard to find, curated into order.',
+ what:'A library of content you can’t easily find elsewhere: the SeedToScale archive, studies, market maps, episodes, and the best of the internet curated into short paths.',
+ how:'We index great sources (founder blogs, podcasts, talks, Reddit threads, papers). AI ranks and summarises them, and editors shape them into paths with checkpoints. We link out to the source.',
+ why:['Founders need the right answer fast, not every answer.','The internet has everything, but no order: Rishi’s example was 65,000 flute videos and no idea where to start.','AI answers what is written down, but it doesn’t know what matters first or which source to trust.','A curated path with checkpoints saves a founder months.','It costs nothing to copy once built, so it can be free and bring people in.'],
+ no:[['Why not courses?','Nobody sits through classes on a platform any more; they ask their AI. Paths are short and skippable.'],['Why not only our own content?','One publisher’s view is narrow. The value is pointing to the best source anywhere.'],['Why not comments on every piece?','Learning and social stay separate. Comments add moderation without adding value.'],['Doesn’t scraping raise rights issues?','We index, summarise and link to the source, and license where needed. Legal review is still open.']]},
+{id:'build',p:'build',crumb:'Ecosystem › Build',vb:[800,290,400,250],show:['eco','build'],t:'Build: the founder OS. AI and tools that help you build the company.',
+ what:'Second brains of great operators, a skills library, agents, and topics and market maps to follow. Designed for doing, not reading.',
+ how:'It works inside the founder’s own AI assistant and on the web. Members get skills and a capped number of second-brain questions. The circles get agents.',
+ why:['Knowing is not doing. Founders need tools that act on what they learn.','Founders already work inside AI tools. Rishi runs his day from one.','Generic AI lacks the tacit knowledge of people who have built companies in India.','Packaged as skills, that knowledge plugs into any assistant at zero marginal cost.','Agents cost money every time they run, so they go to the serious few first.'],
+ no:[['Why not our own AI chat app?','Founders won’t switch assistants. We plug into theirs and keep a web version for discovery.'],['Why not agents for everyone?','Each run costs tokens. Give away what costs nothing; ration what costs money.'],['Why call it an OS?','Because it’s where a founder’s daily work runs: ask, decide, draft, follow up.']]},
+{id:'brains',p:'build',crumb:'Ecosystem › Build › Second brains',vb:[878,366,150,100],show:['eco','build','brains'],t:'Second brains: how great operators think, available whenever you need it.',
+ what:'A model of how 50 to 100 of India’s most experienced founders and operators think, built from their articles, talks and books, and approved by them.',
+ how:'Select people using search and social signals plus how much content they have published. Build a draft that is 70–80% right. Email them to edit and approve. Publish, then remind them to keep it updated.',
+ why:['Founders want to ask someone who has already solved their problem.','Those people’s time doesn’t scale, and a second brain does.','They agree because they keep editorial control, get credit, and pass their thinking on.','Approval comes first because you cannot put someone’s thinking online without consent.','Thinking changes, and stale advice is worse than none, so every second brain shows when it was last updated.'],
+ no:[['Why not just publish transcripts?','Transcripts are long and hard to search. A second brain answers the question you actually have.'],['Why not let anyone create one?','Quality and trust. People are selected by signal and founder validation, and nominations feed the list.'],['What if it says something they wouldn’t?','Answers cite their sources and carry an “approved by” label and a last-updated date. The person can edit at any time.']]},
+{id:'skills',p:'build',crumb:'Ecosystem › Build › Skills & agents',vb:[930,380,170,150],show:['eco','build','skills'],t:'Skills and agents: knowledge that acts.',
+ what:'About 20 fundamental skills, such as term sheets, pricing, hiring, cap tables and go-to-market, plus a few agents that do multi-step work.',
+ how:'Built with operators and the legal team, and packaged to plug into the founder’s AI. Members get skills. Agents go to the circles first.',
+ why:['Skills turn advice into action.','Functional know-how like evaluating a term sheet isn’t well covered online.','Those are the mistakes that cost founders the most.','Twenty first, because each one has to be validated by someone who has done it.','Agents go to the inner circle first: they are the bullseye audience and the best feedback panel.'],
+ no:[['Why not 200 skills?','Depth over breadth. A skill nobody has validated does damage.'],['Why not charge for skills?','There is no copy cost, and we don’t monetise users. Seriousness is the gate, not money.']]},
+{id:'awards',p:'awards',crumb:'Ecosystem › Awards & Summit',vb:[560,40,480,330],show:['eco','gate'],t:'The front door: Awards & Summit.',
+ what:'23–24 award categories with open applications and nominations, independent juries, and a summit day. Rishi hopes for 7,000–10,000 applications.',
+ how:'Marketing drives applications. Every applicant gets a Repo profile with Learn and Build. Juries shortlist about 5 per category for the outer circle, and the winners form the inner circle, unveiled on awards day.',
+ why:['Outliers come forward for recognition from people they respect.','Scouting only finds the people we already know. Open applications and nominations reach further.','It is the moment of maximum attention, the traffic peak of the year.','Giving every applicant a profile turns 10,000 applications into 10,000 members.','Unveiling Belong on awards day, with the juries in the room, makes it aspirational.'],
+ no:[['Why not livestream the summit on the site?','YouTube does it better. The site isn’t where people’s attention is on the day.'],['Why not charge an entry fee?','It would select for money, not merit. Entry is free.']]},
+{id:'outer',p:'belong',crumb:'Ecosystem › Belong › Outer circle',vb:[670,590,260,260],show:['eco','belong'],t:'Belong, outer circle: everyone shortlisted.',
+ what:'Everyone shortlisted from the awards or the summit, about 125 a year (24 categories with about 5 each).',
+ how:'Shortlist only, no self sign-up. Members get “Verified by Repo”, the directory, introductions, deeper Build access, and a say in what we build next.',
+ why:['A circle is only aspirational if there is a bar.','Verification is soft power: in a huge, noisy country it shows someone is real.','It saves everyone time on cold outreach, and vendors and investors trust it.','A directory beats a feed, because people want to find each other, not scroll.','Each year’s shortlist stays in, so the community compounds.'],
+ no:[['Why not let anyone apply to Belong?','Then it’s a forum, not a circle. Learn and Build stay open; Belong is earned.'],['Why no inbox?','Messaging is a separate product. We link out to email and LinkedIn until members ask for more.']]},
+{id:'inner',p:'belong',crumb:'Ecosystem › Belong › Inner circle',vb:[740,660,120,120],show:['eco','belong'],t:'Belong, inner circle: winners, jury picks and people who have made it.',
+ what:'About 30 people: award winners, people the jury refers, and founders who have already made it, as peers and mentors.',
+ how:'Small rooms: sessions with visiting founders, a WhatsApp group, personalised agents, experimental features first, and a monthly “was this useful?” check.',
+ why:['Breakthroughs happen in groups of three or four, not on a stage.','Peers who have solved the problem are the most valuable thing we can offer.','Intimacy lives where people already talk, so it runs on WhatsApp and in person, not on a platform.','They are serious enough to justify the cost of agents, and they give the best feedback.','If 2 of these 30 build outlier companies, Repo has done its job.'],
+ no:[['Why not a big annual event instead?','A founder told Rishi that 100 events produced no mind-blowing moment, and small rooms do.'],['Why not track engagement?','We don’t sell attention. If Repo is useful, they come back.']]},
+{id:'fly',p:'all',crumb:'Ecosystem › The flywheel',vb:[370,120,860,620],show:['eco','learn','build','belong','gate','fly','src','brains','skills'],t:'The flywheel: each district feeds the others.',
+ what:'Applicants become members. Members learn and build. The best join Belong. The inner circle adds second brains, mentoring and nominations, which make Learn and Build better and bring in next year’s applicants.',
+ how:'Phase it. Learn and a taste of Build go live when applications open. Belong is unveiled on awards day. After that, a release every quarter until year 2.',
+ why:['A community compounds; an event doesn’t.','Each year’s cohort makes the knowledge better for the next.','Better knowledge attracts better applicants.','Better applicants make the circles more aspirational.','An event is easy to copy. A flywheel that has run for years is not.'],
+ no:[['Why not launch everything on day one?','Each part needs the one before it. Phase it to match when people are paying attention.'],['What if the flywheel stalls?','Each stop has one metric: Learn on return visits, Build on weekly use, Belong on monthly usefulness. We fix the weakest link first.']]}
+];
+
+/* ---------- MAP ---------- */
+const svg=document.getElementById('map');
+const NS='http://www.w3.org/2000/svg';
+let rnd=7;const R=()=>(rnd=(rnd*16807)%2147483647)/2147483647;
+const cx=800,cy=520,RR=340;
+let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#9b72cb"/></marker><marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#3a3f4a"/></marker></defs>';
+// ecosystem
+const cats=[['Founders',300,110],['AI labs & big tech',1300,110],['Angels & VCs',1400,520],['Operators & corporates',1300,935],['Students & the curious',800,985],['Media & creators',300,935]];
+let dots='';
+for(let i=0;i<720;i++){const a=R()*Math.PI*2,r=RR+40+R()*420,x=cx+Math.cos(a)*r*1.18,y=cy+Math.sin(a)*r*.82;if(x<8||x>1592||y<8||y>992)continue;const k=Math.floor(((a*180/Math.PI+120)%360)/60);dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.6+R()*2.2).toFixed(1)}" fill="${['#5f6f90','#7b8bab','#55678a','#6d7d9d','#4b5a78','#8392b0'][k]}" opacity="${(.45+R()*.5).toFixed(2)}"/>`}
+h+=`<g class="lay" data-g="eco">${dots}${cats.map(c=>{const x=c[1],y=c[2];return `<text x="${x}" y="${y}" text-anchor="middle" font-size="22" fill="#a9b6cf" font-weight="500">${c[0]}</text>`}).join('')}
+<circle cx="${cx}" cy="${cy}" r="${RR}" fill="#0d0f14" stroke="#2a2e38" stroke-width="2"/><text x="${cx}" y="${cy-RR+60}" text-anchor="middle" font-size="16" fill="#6f7d99">REPO</text></g>`;
+// sources
+const src=['Founder blogs','Podcasts','YouTube talks','Reddit threads','Research papers','SeedToScale archive'];
+h+=`<g class="lay" data-g="src">`+src.map((s,i)=>{const y=330+i*66;return `<path d="M232,${y} C340,${y} 380,445 482,445" fill="none" stroke="${C.lr}" stroke-width="1.4" stroke-dasharray="4 5" opacity=".7"/><rect x="88" y="${y-17}" width="144" height="34" rx="8" fill="#0d0f14" stroke="${C.lr}" stroke-width="1.2"/><text x="160" y="${y+5}" text-anchor="middle" font-size="13" fill="#cfe0ff">${s}</text>`}).join('')+`<text x="160" y="300" text-anchor="middle" font-size="14" fill="${C.lr}" font-weight="600">Indexed from the web</text></g>`;
+// districts
+function district(id,x,y,r,col,label,sub){return `<g class="hit" data-go="${id}" tabindex="0" role="button" aria-label="${label}"><circle class="ring" cx="${x}" cy="${y}" r="${r}" fill="${col}" fill-opacity=".08" stroke="${col}" stroke-width="2"/><text x="${x}" y="${y-r+30}" text-anchor="middle" font-size="24" font-weight="600" fill="${col}">${label}</text><text x="${x}" y="${y-r+50}" text-anchor="middle" font-size="13" fill="#a9b6cf">${sub}</text></g>`}
+// learn
+h+=`<g class="lay" data-g="learn">${district('learn',610,440,125,C.lr,'Learn','Hard-to-find knowledge')}`;
+[['Market maps',570,412],['Studies',650,412],['Episodes',570,462],['Reports',650,462]].forEach(t=>{h+=`<rect x="${t[1]-36}" y="${t[2]-19}" width="72" height="38" rx="6" fill="#0d0f14" stroke="${C.lr}" stroke-width="1"/><text x="${t[1]}" y="${t[2]+4}" text-anchor="middle" font-size="11" fill="#cfe0ff">${t[0]}</text>`});
+h+=`<polyline points="545,512 578,512 610,512 642,512 675,512" fill="none" stroke="${C.lr}" stroke-width="2"/>${[545,578,610,642,675].map((x,i)=>`<circle cx="${x}" cy="512" r="5" fill="${i<3?C.lr:'#0d0f14'}" stroke="${C.lr}" stroke-width="1.5"/>`).join('')}<text x="610" y="534" text-anchor="middle" font-size="11" fill="#cfe0ff">Curated paths</text></g>`;
+// build
+h+=`<g class="lay" data-g="build">${district('build',990,440,125,C.bd,'Build','The founder OS')}</g>`;
+const bn=[['D2C founder',0],['SaaS CFO',1],['Fintech CEO',2],['Growth lead',3],['Deep-tech founder',4],['Angel',5],['Ex-unicorn COO',6]];
+let bh=`<g class="lay" data-g="brains"><circle cx="950" cy="420" r="7" fill="${C.bd}"/>`;
+bn.forEach((b,i)=>{const a=i/7*Math.PI*2-Math.PI/2,x=950+Math.cos(a)*30,y=420+Math.sin(a)*26;bh+=`<line x1="950" y1="420" x2="${x}" y2="${y}" stroke="${C.bd}" stroke-width=".7" opacity=".6"/>`;const a2=(i+2)/7*Math.PI*2-Math.PI/2;bh+=`<line x1="${x}" y1="${y}" x2="${950+Math.cos(a2)*30}" y2="${420+Math.sin(a2)*26}" stroke="${C.bd}" stroke-width=".4" opacity=".35"/>`});
+bn.forEach((b,i)=>{const a=i/7*Math.PI*2-Math.PI/2,x=950+Math.cos(a)*30,y=420+Math.sin(a)*26;bh+=`<circle cx="${x}" cy="${y}" r="4.2" fill="#0d0f14" stroke="${C.bd}" stroke-width="1"/><text x="${x}" y="${y+(y<420?-6:9)}" text-anchor="middle" font-size="4" fill="#e2d4f7">${b[0]}</text>`});
+bh+=`<text x="950" y="381" text-anchor="middle" font-size="7" font-weight="600" fill="${C.bd}">Second brains</text><text x="950" y="460" text-anchor="middle" font-size="4.2" fill="#a9b6cf">Approved by each person · updated regularly</text></g>`;
+let sk=`<g class="lay" data-g="skills"><text x="1035" y="392" text-anchor="middle" font-size="7" font-weight="600" fill="${C.bd}">Skills library</text>`;
+['Term sheet','Pricing','Hiring','Cap table','GTM','Board deck','Fundraise','Unit econ','Contracts','ESOP','PR','Hiring plan'].forEach((s,i)=>{const x=1003+(i%3)*22,y=398+Math.floor(i/3)*16;sk+=`<rect x="${x}" y="${y}" width="20" height="13" rx="2" fill="#0d0f14" stroke="${C.bd}" stroke-width=".6"/><text x="${x+10}" y="${y+8}" text-anchor="middle" font-size="3.4" fill="#e2d4f7">${s}</text>`});
+sk+=`<text x="1035" y="474" text-anchor="middle" font-size="4.2" fill="#a9b6cf">~20 skills · plug into your own AI</text><text x="995" y="489" text-anchor="middle" font-size="6.5" font-weight="600" fill="${C.bd}">Agents</text>`;
+[['Fundraise',960],['Hiring',995],['Market map',1030]].forEach(a=>{sk+=`<polygon points="${a[1]},${498} ${a[1]+9},${503} ${a[1]+9},${513} ${a[1]},${518} ${a[1]-9},${513} ${a[1]-9},${503}" fill="#0d0f14" stroke="${C.bd}" stroke-width=".8"/><text x="${a[1]}" y="${510}" text-anchor="middle" font-size="3.4" fill="#e2d4f7">${a[0]}</text>`});
+sk+=`<text x="995" y="526" text-anchor="middle" font-size="4" fill="#a9b6cf">Inner circle first: they cost tokens</text></g>`;
+h+=bh+sk;
+// belong
+let bl=`<g class="lay" data-g="belong">${district('outer',800,720,108,C.bl,'Belong','Shortlist only')}<circle cx="800" cy="720" r="48" fill="${C.bl}" fill-opacity=".18" stroke="${C.bl}" stroke-width="1.5"/>`;
+for(let i=0;i<125;i++){const a=R()*Math.PI*2,r=56+R()*40;bl+=`<circle cx="${(800+Math.cos(a)*r).toFixed(1)}" cy="${(735+Math.sin(a)*r*.82).toFixed(1)}" r="1.6" fill="#ff9fbb" opacity=".8"/>`}
+for(let i=0;i<30;i++){const a=R()*Math.PI*2,r=6+R()*32;bl+=`<circle cx="${(800+Math.cos(a)*r).toFixed(1)}" cy="${(722+Math.sin(a)*r*.9).toFixed(1)}" r="2.2" fill="#fff"/>`}
+bl+=`<g class="hit" data-go="inner" tabindex="0" role="button" aria-label="Inner circle"><circle cx="800" cy="720" r="48" fill="transparent"/></g><text x="800" y="668" text-anchor="middle" font-size="6.5" font-weight="600" fill="#fff">Inner circle · ~30</text><text x="800" y="790" text-anchor="middle" font-size="8" fill="#ffc2d3">Outer circle · ~125 shortlisted</text><text x="800" y="776" text-anchor="middle" font-size="4.5" fill="#ffc2d3">Winners · jury picks · people who have made it</text></g>`;
+h+=bl;
+// gate
+h+=`<g class="lay" data-g="gate"><path d="M700,130 Q700,60 800,60 Q900,60 900,130" fill="none" stroke="${C.aw}" stroke-width="4"/><line x1="700" y1="130" x2="700" y2="205" stroke="${C.aw}" stroke-width="4"/><line x1="900" y1="130" x2="900" y2="205" stroke="${C.aw}" stroke-width="4"/>
+<g class="hit" data-go="awards" tabindex="0" role="button" aria-label="Awards and Summit"><rect class="ring" x="705" y="92" width="190" height="80" rx="10" fill="#1a1708" stroke="${C.aw}" stroke-width="1"/><text x="800" y="124" text-anchor="middle" font-size="19" font-weight="600" fill="${C.aw}">Awards & Summit</text><text x="800" y="146" text-anchor="middle" font-size="11" fill="#f1e2a0">23–24 categories · juries</text><text x="800" y="162" text-anchor="middle" font-size="11" fill="#f1e2a0">7–10k applications hoped</text></g>
+<path d="M800,205 L800,600" stroke="${C.aw}" stroke-width="2" stroke-dasharray="6 6" fill="none" marker-end="url(#ah)"/>
+<polygon points="770,300 830,300 812,360 788,360" fill="none" stroke="${C.aw}" stroke-width="1.5"/><text x="840" y="334" font-size="11" fill="#f1e2a0">Jury selection</text><text x="760" y="235" text-anchor="end" font-size="11" fill="#f1e2a0">Every applicant gets a profile →</text></g>`;
+// flywheel
+const fl=[['M760,640 C700,600 640,600 620,570','Members apply'],['M880,660 C940,640 980,600 990,570','Inner circle adds second brains'],['M880,330 C850,290 760,290 730,330','Build feeds Learn'],['M520,340 C540,250 620,200 700,170','Learners apply next year']];
+h+=`<g class="lay" data-g="fly">`+fl.map((f,i)=>`<path id="fp${i}" d="${f[0]}" fill="none" stroke="#9b72cb" stroke-width="3" marker-end="url(#ah)"/><text font-size="13" fill="#e2d4f7" font-weight="600"><textPath href="#fp${i}" startOffset="8%">${f[1]}</textPath></text>`).join('')+`</g>`;
+// particle paths
+const pp=[];for(let i=0;i<3;i++)pp.push(`M${[420,800,1180][i]},${[40,8,40][i]} Q${[650,800,950][i]},90 800,150 L800,600`);
+src.forEach((s,i)=>{const y=330+i*66;pp.push(`M232,${y} C340,${y} 380,445 482,445`)});
+h+=`<g id="pp" style="display:none">${pp.map((d,i)=>`<path id="pq${i}" d="${d}"/>`).join('')}</g><g id="parts"></g>`;
+svg.innerHTML=h;
+
+/* particles */
+const parts=document.getElementById('parts');const PL=[...document.querySelectorAll('#pp path')];const P=[];
+for(let i=0;i<54;i++){const k=i%PL.length,c=document.createElementNS(NS,'circle');c.setAttribute('r',k<3?3:2.4);c.setAttribute('fill',k<3?C.aw:C.lr);parts.appendChild(c);P.push({c,k,t:R(),v:.0011+R()*.0016})}
+const PLL=PL.map(p=>p.getTotalLength());
+let visible={};
+function tick(){for(const p of P){const on=p.k<3?visible.gate:visible.src;p.c.style.display=on?'':'none';if(!on)continue;p.t=(p.t+p.v)%1;const pt=PL[p.k].getPointAtLength(p.t*PLL[p.k]);p.c.setAttribute('cx',pt.x);p.c.setAttribute('cy',pt.y);p.c.setAttribute('opacity',Math.sin(p.t*Math.PI).toFixed(2))}if(!RM)requestAnimationFrame(tick)}
+
+/* zoom */
+let vb=[0,0,1600,1000],anim=0;
+function zoomTo(t){cancelAnimationFrame(anim);if(RM){vb=t.slice();svg.setAttribute('viewBox',vb.join(' '));return}const f=vb.slice(),t0=performance.now(),D=900;const step=n=>{let k=Math.min(1,(n-t0)/D);k=k<.5?4*k*k*k:1-((-2*k+2)**3)/2;vb=f.map((v,i)=>v+(t[i]-v)*k);svg.setAttribute('viewBox',vb.join(' '));if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+
+/* reveal state */
+const seen=new Set(['eco']);let revealAll=false;
+function applyLayers(st){const focus=new Set(st.show);if(st.id!=='eco')st.show.forEach(g=>seen.add(g));
+ svg.querySelectorAll('.lay').forEach(g=>{const n=g.dataset.g;const shown=revealAll||seen.has(n)||focus.has(n);g.classList.toggle('hide',!shown);g.classList.toggle('dim',shown&&!focus.has(n)&&!revealAll&&n!=='eco')});
+ visible={gate:revealAll||seen.has('gate'),src:revealAll||seen.has('src')};
+ if(st.id==='eco'&&!revealAll){/* at the start, show the district rings faintly so there is something to click */['learn','build','belong','gate'].forEach(n=>{const g=svg.querySelector(`[data-g="${n}"]`);if(!seen.has(n)){g.classList.remove('hide');g.classList.add('dim')}})}
+ if(RM)tick();}
+
+/* story */
+let si=0,wd=0,nd=0,hw=false;
+const story=document.getElementById('story');
+function drawStory(){const s=S[si],pl=PIL[s.p];
+ let x=`<p class="kick"><i style="background:${pl[1]}"></i>${esc(pl[0])} · stop ${si+1} of ${S.length}</p><h3>${esc(s.t)}</h3><p class="what">${esc(s.what)}</p>`;
+ x+=`<div class="acts"><button type="button" class="pri" id="bwhy" ${wd>=s.why.length?'disabled':''}>${wd===0?'Why?':wd>=s.why.length?'That’s the root':'Why? ('+(wd+1)+' of '+s.why.length+')'}</button><button type="button" id="bhow" aria-expanded="${hw}">How it works</button><button type="button" id="bno" ${nd>=s.no.length?'disabled':''}>Why not…? ${nd? '('+nd+'/'+s.no.length+')':''}</button></div>`;
+ if(hw)x+=`<div class="box"><b>How</b>${esc(s.how)}</div>`;
+ if(wd)x+=`<ol class="ladder">${s.why.slice(0,wd).map((w,i)=>`<li><b>${'Why? '.repeat(i+1).trim()}</b><span>${esc(w)}</span></li>`).join('')}</ol>`;
+ x+=s.no.slice(0,nd).map(n=>`<div class="wn"><b>${esc(n[0])}</b><span>${esc(n[1])}</span></div>`).join('');
+ x+=`<div class="stepper"><button type="button" class="nb" id="prev" ${si===0?'disabled style="opacity:.4"':''}>Back</button><div class="dots">${S.map((q,i)=>`<button type="button" data-s="${i}" aria-current="${i===si}" aria-label="Stop ${i+1}: ${esc(q.crumb)}"><i></i></button>`).join('')}</div><button type="button" class="nb go" id="next">${si===S.length-1?'Start again':'Next stop'}</button></div>`;
+ story.innerHTML=x;document.getElementById('crumb').textContent=s.crumb;}
+function go(i){si=(i+S.length)%S.length;wd=0;nd=0;hw=false;const s=S[si];zoomTo(s.vb);applyLayers(s);drawStory()}
+story.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='bwhy'){wd=Math.min(wd+1,S[si].why.length);drawStory();document.getElementById('bwhy')?.focus()}
+ else if(b.id==='bhow'){hw=!hw;drawStory();document.getElementById('bhow').focus()}
+ else if(b.id==='bno'){nd=Math.min(nd+1,S[si].no.length);drawStory();document.getElementById('bno')?.focus()}
+ else if(b.id==='next'){go(si+1);document.getElementById('next').focus()}
+ else if(b.id==='prev'&&si>0){go(si-1);document.getElementById('prev').focus()}
+ else if(b.dataset.s){go(+b.dataset.s)}});
+const idx=id=>S.findIndex(s=>s.id===id);
+svg.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;let id=g.dataset.go;if(id==='build'&&si===idx('build'))id='brains';if(id==='outer'&&si===idx('outer'))id='inner';go(idx(id))});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('[data-go]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(idx(g.dataset.go))}});
+document.getElementById('zout').addEventListener('click',()=>{zoomTo([0,0,1600,1000]);document.getElementById('crumb').textContent='Ecosystem (zoomed out)'});
+document.getElementById('rvall').addEventListener('click',e=>{revealAll=!revealAll;e.target.textContent=revealAll?'Back to guided view':'Reveal everything';if(revealAll)zoomTo([0,0,1600,1000]);applyLayers(S[si])});
+go(0);if(!RM)requestAnimationFrame(tick);
+
+/* golden circle */
+const GC=[['why','Why',"India's next outlier companies will come from a few serious founders who are scattered and unseen today. Finding them early, and giving them tacit knowledge and real peers, is the highest-leverage thing we can do for the ecosystem.",44,'#4285f4'],['how','How','Open the front door wide (Awards & Summit), give knowledge freely (Learn), give tools that act (Build), and keep the depth for those selected (Belong). Each circle feeds the next.',78,'#9b72cb'],['what','What','A platform with three districts (Learn, Build and Belong) plus an annual awards and summit, on the web and in the founder’s own AI tools.',112,'#d96570']];
+let gsel='why';const gs=document.getElementById('golden');
+function drawG(){gs.innerHTML=GC.slice().sort((a,b)=>b[3]-a[3]).map(g=>`<g data-g="${g[0]}" tabindex="0" role="button" aria-pressed="${gsel===g[0]}" aria-label="${g[1]}"><circle cx="150" cy="150" r="${g[3]+34}" fill="${gsel===g[0]?g[4]:'#16223a'}" fill-opacity="${gsel===g[0]?.9:1}" stroke="#2b3956" stroke-width="2"/></g>`).join('')+GC.map(g=>`<text x="150" y="${g[0]==='why'?156:150-g[3]-12}" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">${g[1]}</text>`).join('');
+ const g=GC.find(x=>x[0]===gsel);document.getElementById('gtext').innerHTML=`<b>The golden circle: ${esc(g[1])}</b><p>${esc(g[2])}</p><p class="small mute">Click the rings. Start with Why at the centre, as Simon Sinek suggests.</p>`}
+gs.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){gsel=g.dataset.g;drawG()}});
+gs.addEventListener('keydown',e=>{const g=e.target.closest('[data-g]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();gsel=g.dataset.g;drawG();gs.querySelector(`[data-g="${gsel}"]`).focus()}});
+drawG();
+
+/* ---------- FUNNEL ---------- */
+const fs=document.getElementById('fun');const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':String(Math.round(n));
+const sl=id=>document.getElementById(id);
+let fparts=[];
+function drawF(){
+ const reach=+sl('s_reach').value,vis=reach*sl('s_visit').value/100,prof=vis*sl('s_prof').value/100,app=prof*sl('s_app').value/100,bld=prof*sl('s_bld').value/100,out=125,inn=30;
+ sl('v_reach').textContent=fmt(reach);sl('v_visit').textContent=sl('s_visit').value+'% · '+fmt(vis);sl('v_prof').textContent=sl('s_prof').value+'% · '+fmt(prof);sl('v_app').textContent=sl('s_app').value+'% · '+fmt(app);sl('v_bld').textContent=sl('s_bld').value+'% · '+fmt(bld);
+ sl('sel').textContent='1 in '+fmt(Math.round(app/inn));sl('selt').textContent=`of awards applicants reaches the inner circle. Applications come to ${fmt(app)}, ${app>=7000&&app<=10000?'inside':'outside'} Rishi’s 7–10k hope.`;
+ const st=[['Reached',reach,'#9aa0a6','Social, press, word of mouth'],['Visit',vis,'#9aa0a6','Explainer, demo mode'],['Profile',prof,C.lr,'Learn opens up'],['Apply',app,C.aw,'Awards & Summit'],['Outer circle',out,C.bl,'Shortlisted'],['Inner circle',inn,'#ff2d6b','Winners and jury picks']];
+ const W=900,top=60,Hm=300,x0=40,gap=(W-80)/(st.length-1),hh=v=>Math.max(6,Hm*Math.log10(v)/Math.log10(2000000)),mid=top+Hm/2;
+ let s='<defs><linearGradient id="gem" gradientUnits="userSpaceOnUse" x1="40" x2="860" y1="0" y2="0"><stop offset="0" stop-color="#4285f4"/><stop offset=".45" stop-color="#9b72cb"/><stop offset=".8" stop-color="#d96570"/><stop offset="1" stop-color="#9b72cb"/></linearGradient></defs>';
+ for(let i=0;i<st.length-1;i++){const a=st[i],b=st[i+1],xa=x0+i*gap+14,xb=x0+(i+1)*gap-14,ha=hh(a[1]),hb=hh(b[1]);s+=`<path d="M${xa},${mid-ha/2} C${(xa+xb)/2},${mid-ha/2} ${(xa+xb)/2},${mid-hb/2} ${xb},${mid-hb/2} L${xb},${mid+hb/2} C${(xa+xb)/2},${mid+hb/2} ${(xa+xb)/2},${mid+ha/2} ${xa},${mid+ha/2}Z" fill="url(#gem)" opacity=".28"/>`;
+  s+=`<path d="M${xa+4},${mid+ha/2-2} C${xa+30},${mid+ha/2+30} ${xa+40},${top+Hm+40} ${xa+60},${top+Hm+52}" fill="none" stroke="#9a9ca3" stroke-width="1.2" stroke-dasharray="3 4"/><text x="${xa+64}" y="${top+Hm+56}" font-size="12" fill="var(--mute)">−${fmt(a[1]-b[1])}</text>`}
+ // build branch
+ const xp=x0+2*gap,hp=hh(prof),hbld=hh(bld);
+ s+=`<path d="M${xp+14},${mid-hp/2+4} C${xp+80},${mid-hp/2} ${xp+90},${top-30} ${xp+160},${top-34}" fill="none" stroke="${C.bd}" stroke-width="${Math.max(2,hbld/6)}" opacity=".85"/><rect x="${xp+160}" y="${top-52}" width="150" height="36" rx="8" fill="${C.bd}"/><text x="${xp+235}" y="${top-29}" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">Build users ${fmt(bld)}/mo</text>`;
+ st.forEach((d,i)=>{const x=x0+i*gap,hv=hh(d[1]);s+=`<rect x="${x-14}" y="${mid-hv/2}" width="28" height="${hv}" rx="4" fill="${d[2]}"/><text x="${x}" y="${mid+Hm/2+24}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">${fmt(d[1])}</text><text x="${x}" y="${mid+Hm/2+42}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${d[0]}</text><text x="${x}" y="${mid+Hm/2+58}" text-anchor="middle" font-size="11" fill="var(--mute)">${d[3]}</text>`});
+ s+=`<g id="fp"></g>`;fs.innerHTML=s;
+ const g=document.getElementById('fp');fparts=[];for(let i=0;i<40;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',2.6);g.appendChild(c);fparts.push({c,t:Math.random()*(st.length-1),v:.006+Math.random()*.006,y:Math.random()-.5})}
+ fparts.st=st;fparts.f={x0,gap,hh,mid};if(RM)ftick();}
+function ftick(){const st=fparts.st,f=fparts.f;if(st)for(const p of fparts){p.t+=p.v;const max=p.y<-.35?5:p.y<-.2?4:3.4;if(p.t>max||p.t>st.length-1){p.t=0}const i=Math.floor(p.t),k=p.t-i,ha=f.hh(st[i][1]),hb=f.hh(st[Math.min(i+1,st.length-1)][1]),hcur=ha+(hb-ha)*k;p.c.setAttribute('cx',f.x0+p.t*f.gap);p.c.setAttribute('cy',f.mid+p.y*hcur*.8);p.c.setAttribute('fill',st[Math.min(i+1,st.length-1)][2]);p.c.setAttribute('opacity',(1-p.t/(st.length)).toFixed(2))}if(!RM)requestAnimationFrame(ftick)}
+['s_reach','s_visit','s_prof','s_app','s_bld'].forEach(id=>sl(id).addEventListener('input',drawF));
+drawF();if(!RM)requestAnimationFrame(ftick);
+
+/* ---------- CIRCLES MATRIX ---------- */
+const CC=['Everyone','Member','Outer circle','Inner circle'];
+const CS=['Anyone online. No sign-up. Sees snippets, the explainer, demo mode and the awards.','Anyone with a free profile, including every awards applicant. Learn opens fully and Build’s skills switch on.','About 125 shortlisted each year. Verified by Repo, the directory, introductions, and deeper Build.','About 30: winners, jury picks and people who have made it. Small rooms, agents, mentors, and experimental features first.'];
+const CM=[['Learn',[['Snippets and teaser content',[2,2,2,2]],['Full library: market maps, studies, episodes',[0,2,2,2]],['Curated paths with checkpoints',[0,2,2,2]],['Suggest what we build next',[0,0,2,2]]]],['Build',[['Demo mode',[2,2,2,2]],['Skills library inside your own AI',[1,2,2,2]],['Second-brain questions',[1,1,2,2]],['Personalised agents',[0,0,1,2]],['Experimental features',[0,0,0,2]]]],['Belong',[['Verified by Repo',[0,0,2,2]],['Directory and introductions',[0,0,2,2]],['Sessions with visiting founders',[0,0,1,2]],['WhatsApp group and gatherings',[0,0,0,2]],['Monthly usefulness check',[0,0,0,2]]]]];
+let csel=3;const lvT=['None','A taste','Full'];const lvC=[null,'#9a9ca3','var(--or)'];
+function drawCM(){document.getElementById('cmh').innerHTML=`<tr><th>What they get</th>${CC.map((c,i)=>`<th class="${i===csel?'sel':''}"><button type="button" data-c="${i}" aria-pressed="${i===csel}">${c}</button></th>`).join('')}</tr>`;
+ document.getElementById('cmb').innerHTML=CM.map(g=>`<tr class="grp"><td colspan="5" style="color:${{Learn:C.lr,Build:C.bd,Belong:C.bl}[g[0]]}">${g[0]}</td></tr>`+g[1].map(r=>`<tr><td>${esc(r[0])}</td>${r[1].map((v,i)=>`<td class="c ${i===csel?'sel':''}"><span class="lv" title="${lvT[v]}" aria-label="${lvT[v]}">${v?`<i style="width:${v*50}%;background:${lvC[v]}"></i>`:''}</span></td>`).join('')}</tr>`).join('')).join('');
+ const prev=csel>0?CM.flatMap(g=>g[1]).filter(r=>r[1][csel]>r[1][csel-1]).map(r=>r[0]):[];
+ document.getElementById('csum').innerHTML=`<b>${CC[csel]}.</b> ${esc(CS[csel])}${prev.length?` <span class="mute">Compared with the circle outside it, they gain: ${esc(prev.join(', '))}.</span>`:''}`}
+document.getElementById('cmh').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){csel=+b.dataset.c;drawCM();document.querySelector(`#cmh [data-c="${csel}"]`).focus()}});
+drawCM();
+
+/* ---------- WEBSITE + APP ---------- */
+const PT=[['learn','Learn',C.lr],['build','Build',C.bd],['belong','Belong',C.bl]];let pt='learn';
+const st={lf:'All',path:[1,1,0,0,0,0],bt:'brains',brain:0,added:new Set(['Evaluate a term sheet']),chat:-1,circle:'outer',rsvp:new Set(),pulse:''};
+const LC=[['Market map','AI in Indian healthcare, 2026','Repo research'],['Study','Why Indian SaaS churns in year two','Repo archive'],['Episode','Pricing your first enterprise deal','Episode 14'],['Web pick','The best thread on hiring a first sales lead','Reddit, summarised'],['Market map','Climate tech: who is building what','Repo research'],['Web pick','A founder’s guide to ESOPs in India','Founder blog'],['Study','Seed to Series A: what changed in 2026','Repo archive'],['Episode','Building in public without the noise','Episode 9']];
+const BR=[['D2C founder','Built two consumer brands',[['How do I know if my CAC is sustainable?','Look at payback, not CAC alone. If you recover it inside 6 months on contribution margin, you can scale. Past 12 months, fix retention before you spend more.']]],['SaaS CFO','Took a SaaS company through Series C',[['When should I hire a CFO?','Not before you need a fundraise model that investors poke at. Until then, a fractional finance lead and clean monthly closes are enough.']]],['Fintech CEO','Built through two rounds of regulation changes',[['How do I talk to regulators early?','Go before you need anything. Bring a one-page note on the risk you are solving and ask what they worry about.']]]];
+const SK=['Evaluate a term sheet','Price for India','Hire your first 10','Cap table hygiene','Board deck','Unit economics review'];
+const PS=[['Know your number','What runway and milestones the round must buy'],['Build the list','30 investors, ranked by fit'],['Craft the story','The one-page memo'],['Run the process','Two weeks, all meetings'],['Read the term sheet','Use the term sheet skill'],['Close','Docs, diligence, wire']];
+function site(){
+ if(pt==='learn')return [`repo.in/learn`,`<div class="snav"><b>Repo</b><span class="on">Learn</span><span>Build</span><span>Belong</span></div><div class="sbody"><div class="chips">${['All','Market map','Study','Episode','Web pick'].map(c=>`<button type="button" data-a="lf" data-v="${c}" aria-pressed="${st.lf===c}">${c==='All'?'All':c==='Study'?'Studies':c+'s'}</button>`).join('')}</div><div class="cards">${LC.filter(c=>st.lf==='All'||c[0]===st.lf).map(c=>`<div class="card"><span class="t" style="color:${C.lr}">${c[0]}</span><b>${esc(c[1])}</b><span>${esc(c[2])}</span></div>`).join('')}</div></div>`];
+ if(pt==='build'){const b=BR[st.brain];let pane='';
+  if(st.bt==='brains')pane=`<div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">${esc(b[0])}</b><span class="ok">Approved</span><span style="font-size:12px;color:var(--mute)">Updated 3 weeks ago</span></div><p style="font-size:13px;color:var(--mute);margin:2px 0 8px">${esc(b[1])}</p>${b[2].map(q=>`<div class="msg u">${esc(q[0])}</div><div class="msg a">${esc(q[1])}<div class="src"><span>Talk, 2024</span><span>Article, 2025</span></div></div>`).join('')}<div style="border:1px solid var(--wf3);border-radius:10px;padding:8px 10px;color:var(--mute);font-size:13px;margin-top:10px">Ask ${esc(b[0])} anything</div>`;
+  if(st.bt==='skills')pane=`<div class="skl">${SK.map(s=>`<div><b>${s}</b><button type="button" class="sb ${st.added.has(s)?'on':''}" data-a="add" data-v="${s}">${st.added.has(s)?'Added to my AI':'Add to my AI'}</button></div>`).join('')}</div>`;
+  if(st.bt==='agents')pane=`${['Fundraise agent','Hiring agent','Market map agent'].map(a=>`<div class="ev"><b>${a}</b><span class="lockd">Inner circle first. These cost tokens to run.</span></div>`).join('')}`;
+  return [`repo.in/build`,`<div class="snav"><b>Repo</b><span>Learn</span><span class="on">Build</span><span>Belong</span></div><div class="os"><div class="side">${[['brains','Second brains'],['skills','Skills library'],['agents','Agents']].map(t=>`<button type="button" data-a="bt" data-v="${t[0]}" aria-pressed="${st.bt===t[0]}">${t[1]}</button>`).join('')}${st.bt==='brains'?`<small>Second brains</small>${BR.map((x,i)=>`<button type="button" data-a="brain" data-v="${i}" aria-pressed="${st.brain===i}">${esc(x[0])}</button>`).join('')}`:''}</div><div class="pane">${pane}</div></div>`]}
+ const O=st.circle==='outer';
+ return [`repo.in/belong`,`<div class="snav"><b>Repo</b><span>Learn</span><span>Build</span><span class="on">Belong</span></div><div class="sbody"><div class="chips"><button type="button" data-a="circ" data-v="outer" aria-pressed="${O}">Outer circle · ~125</button><button type="button" data-a="circ" data-v="inner" aria-pressed="${!O}">Inner circle · ~30</button></div>
+ <div class="circ"><div><svg viewBox="0 0 200 200" style="width:100%;max-width:240px;display:block;margin:auto">${Array.from({length:O?125:30},(_, i)=>{const a=i*2.399,r=(O?14:8)*Math.sqrt(i+1)*(O?.82:1.4);return `<circle cx="${100+Math.cos(a)*r}" cy="${100+Math.sin(a)*r}" r="${O?3.2:5}" fill="${O?'#ff9fbb':C.bl}"/>`}).join('')}</svg></div>
+ <div><b>${O?'Everyone shortlisted from the awards and summit':'Winners, jury picks, people who have made it'}</b><ul>${(O?['Verified by Repo','Directory with links out','Introductions on request','Deeper Build access']:['Small-room sessions','WhatsApp group','Personalised agents','Experimental features first']).map(x=>`<li>${x}</li>`).join('')}</ul><p style="font-size:12px;color:var(--mute);margin-top:8px">Shortlist only. No self sign-up.</p></div></div></div>`]}
+function app(){
+ if(pt==='learn'){const n=st.path.filter(Boolean).length;return `<h4>Your path</h4><div style="font-size:13px;color:var(--mute)">Raising your seed round · ${n} of 6</div><div class="pr"><i style="width:${n/6*100}%;background:${C.lr}"></i></div>${PS.map((p,i)=>`<button type="button" class="stp ${st.path[i]?'on':''}" data-a="path" data-v="${i}"><i></i><span>${esc(p[0])}<small>${esc(p[1])}</small></span></button>`).join('')}`}
+ if(pt==='build'){const qs=[['What should a seed term sheet never have?','Avoid full-ratchet anti-dilution, participating preferred, and board control at seed. A 1x non-participating preference is the norm.'],['How many people should I hire before PMF?','As few as you can: usually under 10. Hire people who can do the work, not people who manage it.'],['Draft my investor update','Here is a 5-part draft: highlights, metrics, lowlights, asks, thanks. Your MRR line is filled in from your data.']];
+  return `<h4>Ask Repo</h4><div style="font-size:12px;color:var(--mute)">Using second brains and the skills you added</div>${st.chat>=0?`<div class="msg u">${esc(qs[st.chat][0])}</div><div class="msg a">${esc(qs[st.chat][1])}<div class="src"><span>SaaS CFO</span><span>Term sheet skill</span></div></div>`:''}<div class="sug">${qs.map((q,i)=>`<button type="button" data-a="chat" data-v="${i}">${esc(q[0])}</button>`).join('')}</div>`}
+ return `<h4>Inner circle</h4><div style="font-size:12px;color:var(--mute)">2027 cohort · 30 people</div>${[['Dinner with a visiting founder','Feb 12 · 6 seats'],['Pricing teardown, 4 founders','Mar 3 · 4 seats']].map((e,i)=>`<div class="ev"><b>${e[0]}</b><span>${e[1]}</span><div style="margin-top:8px"><button type="button" class="sb ${st.rsvp.has(i)?'on':''}" data-a="rsvp" data-v="${i}">${st.rsvp.has(i)?'Going':'RSVP'}</button></div></div>`).join('')}<div class="ev" style="border-color:${C.bl}"><b>Was Repo useful this month?</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${['Very','Somewhat','Not really'].map(v=>`<button type="button" class="sb ${st.pulse===v?'on':''}" data-a="pulse" data-v="${v}">${v}</button>`).join('')}</div>${st.pulse?`<span style="display:block;margin-top:6px">Thanks. This is the only metric we track.</span>`:''}</div><div class="ev"><b>WhatsApp group</b><span>Where the cohort actually talks</span></div>`}
+function drawP(){document.getElementById('ptabs').innerHTML=PT.map(t=>`<button type="button" role="tab" data-p="${t[0]}" aria-selected="${pt===t[0]}"><i style="background:${t[2]}"></i>${t[1]}</button>`).join('');const s=site();document.getElementById('purl').textContent=s[0];document.getElementById('site').innerHTML=s[1];document.getElementById('app').innerHTML=app()}
+document.getElementById('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){pt=b.dataset.p;drawP()}});
+function act(e){const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='lf')st.lf=v;if(a==='bt')st.bt=v;if(a==='brain')st.brain=+v;if(a==='add'){st.added.has(v)?st.added.delete(v):st.added.add(v)}if(a==='circ')st.circle=v;if(a==='path')st.path[+v]=st.path[+v]?0:1;if(a==='chat')st.chat=+v;if(a==='rsvp'){const n=+v;st.rsvp.has(n)?st.rsvp.delete(n):st.rsvp.add(n)}if(a==='pulse')st.pulse=v;
+ drawP();const sel=`[data-a="${a}"][data-v="${CSS.escape(v)}"]`;document.querySelector('#site '+sel+',#app '+sel)?.focus()}
+document.getElementById('site').addEventListener('click',act);document.getElementById('app').addEventListener('click',act);
+drawP();
+
+/* ---------- WHY NOT LIST ---------- */
+const WL=S.flatMap(s=>s.no.map(n=>({q:n[0],a:n[1],p:s.p,stop:s.crumb.split(' › ').pop()})));
+let wf='all';const opened=new Set();
+document.getElementById('wf').innerHTML=['all','learn','build','belong','awards'].map(k=>`<button type="button" data-f="${k}" aria-pressed="${wf===k}">${k==='all'?'All':PIL[k][0]}</button>`).join('');
+function drawW(){const q=document.getElementById('wq').value.toLowerCase();document.querySelectorAll('#wf button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===wf));
+ document.getElementById('wl').innerHTML=WL.map((w,i)=>({...w,i})).filter(w=>(wf==='all'||w.p===wf)&&(w.q+w.a).toLowerCase().includes(q)).map(w=>`<button type="button" class="wq" data-i="${w.i}" aria-expanded="${opened.has(w.i)}"><span class="tg" style="color:${PIL[w.p][1]==='#e8eaed'?'var(--mute)':PIL[w.p][1]}">${esc(w.stop)}</span><b>${esc(w.q)}</b>${opened.has(w.i)?`<span class="a">${esc(w.a)}</span>`:'<em>Reveal the answer</em>'}</button>`).join('')||'<p class="mute">No questions match.</p>'}
+document.getElementById('wf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){wf=b.dataset.f;drawW()}});
+document.getElementById('wq').addEventListener('input',drawW);
+document.getElementById('wl').addEventListener('click',e=>{const b=e.target.closest('.wq');if(!b)return;const i=+b.dataset.i;opened.has(i)?opened.delete(i):opened.add(i);drawW();document.querySelector(`.wq[data-i="${i}"]`)?.focus()});
+drawW();
+}
+</script>
+</body>
+</html>

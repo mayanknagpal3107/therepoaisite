@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repo visual PRD</title>
+<meta name="claude:search" content="An interactive product requirements page for a founder community platform. Click the concentric access circles, move through release stages on a timeline, filter the feature roadmap by first principles, and tick off decisions for sign-off. Styled like a precision instrument in aluminium grey, black and orange.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#ececee);--mute:light-dark(#5d6067,#9a9ca3);--line:light-dark(#c9cbd0,#2c2e33);--card:light-dark(#f6f6f7,#1c1d21);--or:#ff4f00;--orsoft:light-dark(#ffe2d4,#3a1d0f);--r1:light-dark(#d6d8dc,#24262b);--r2:light-dark(#bfc2c8,#30333a);--r3:light-dark(#2a2c31,#cfd1d6);--r3ink:light-dark(#f3f3f4,#111214)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Google Sans',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:600;margin:0 0 14px;letter-spacing:-.02em;max-width:22ch}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.1;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;color:var(--mute);max-width:62ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:99px;border:1px solid var(--line)}
+nav a:hover,nav a:focus-visible{border-color:var(--or);outline:none}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;border-top:1px solid var(--ink);margin-top:22px}
+.figs div{padding:12px 14px 0 0}
+.figs b{display:block;font-size:30px;font-weight:600;line-height:1.1}
+.figs span{font-size:14px;color:var(--mute)}
+.note{margin-top:14px;font-size:14px;padding:10px 14px;border-left:3px solid var(--or);background:var(--card);max-width:80ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:10px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+svg.rings{width:100%;max-width:560px;display:block;margin:0 auto}
+svg.rings .ring{cursor:pointer;transition:opacity .2s}
+svg.rings .ring:focus{outline:none}
+svg.rings .ring:focus-visible circle{stroke:var(--or);stroke-width:3}
+svg text{font-family:'Google Sans',system-ui,sans-serif;pointer-events:none}
+.scale{margin:18px 0 6px}
+.scale .track{position:relative;height:2px;background:var(--ink);margin:26px 8px 0}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:-14px}
+.stages button{all:unset;cursor:pointer;text-align:center;font-size:13px;padding:6px 2px;min-height:44px;color:var(--mute)}
+.stages button i{display:block;width:14px;height:14px;border-radius:50%;margin:0 auto 6px;background:var(--bg);border:2px solid var(--ink)}
+.stages button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.stages button[aria-pressed=true] i{background:var(--or);border-color:var(--or)}
+.stages button:focus-visible{outline:2px solid var(--or);border-radius:6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;margin:12px 0;font-size:15px}
+.panel dt{color:var(--mute)}
+.panel dd{margin:0}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip.agreed{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.prop{background:var(--orsoft);color:light-dark(#9a2f00,#ffb08a);border-color:transparent}
+.chip.open{border-style:dashed}
+ul.fl{list-style:none;padding:0;margin:8px 0 0}
+ul.fl li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+ul.fl li .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--or);transform:translateY(-1px)}
+ul.fl li.later{color:var(--mute)}
+ul.fl li.later .dot{background:transparent;border:1.5px solid var(--mute)}
+ul.fl li em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}
+.alt{background:var(--card);border-block:1px solid var(--line)}
+.dark{background:light-dark(#111214,#0b0c0e);color:#ececee}
+.dark .mute,.dark .lead{color:#9a9ca3}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:20px}
+.pc{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:16px;border-radius:12px;border:1px solid #2c2e33;background:#18191d;color:#ececee}
+.pc:hover{border-color:#55575e}
+.pc:focus-visible{outline:2px solid var(--or)}
+.pc[aria-pressed=true]{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
+.pc b{display:block;font-size:17px;line-height:1.25;margin-bottom:6px;font-weight:600}
+.pc .k{color:var(--or);font-size:13px;font-weight:600}
+.pc p{font-size:14px;color:#b5b7bd;margin:0 0 8px}
+.pc .so{font-size:14px;color:#ececee;margin:0}
+.pc .src{font-size:12px;color:#8a8c93;margin-top:8px}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px;font-size:15px}
+.chain span{padding:8px 12px;border:1px solid #2c2e33;border-radius:8px}
+.chain span.g{border-color:var(--or);color:#fff}
+.chain s{text-decoration:none;color:var(--or)}
+.road{margin-top:16px}
+.rh,.rr{display:grid;grid-template-columns:minmax(150px,34%) minmax(0,1fr);gap:12px;align-items:center}
+.rh{font-size:12px;color:var(--mute);padding-bottom:6px;border-bottom:1px solid var(--ink)}
+.rh .cols,.rr .bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.rh .cols span{padding-left:4px;border-left:1px solid var(--line)}
+.rr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(150px,34%) minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px;transition:opacity .2s}
+.rr:focus-visible{outline:2px solid var(--or)}
+.rr.dim{opacity:.22}
+.rr .bar{position:relative;height:16px}
+.rr .bar i{position:absolute;top:3px;height:10px;border-radius:5px}
+.rr[aria-expanded=true]{background:var(--card)}
+.why{grid-column:1/-1;font-size:14px;color:var(--mute);padding:4px 0 2px}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
+.leg i{display:inline-block;width:18px;height:8px;border-radius:4px;margin-right:6px;vertical-align:middle}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.cols2{grid-template-columns:minmax(0,1fr)}}
+.journey{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:18px;counter-reset:j}
+.journey div{padding:14px 14px 14px 0;border-top:3px solid var(--line);position:relative}
+.journey div.c{border-top-color:var(--or)}
+.journey b{display:block;font-size:16px}
+.journey span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.journey small{display:block;font-size:13px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+tr.rec td{background:var(--orsoft)}
+.dots{letter-spacing:2px;color:var(--or);white-space:nowrap}
+.dots u{text-decoration:none;color:var(--line)}
+.drop{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px}
+.drop div{padding:12px 14px;border:1px dashed var(--line);border-radius:10px;font-size:14px}
+.drop b{display:block;text-decoration:line-through;text-decoration-color:var(--or);font-size:15px}
+.sprint .rw{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sprint .rw b{font-size:15px}
+.sprint .rw p{font-size:15px;margin:0 0 4px}
+.sprint .rw .rv{font-size:14px;color:var(--mute)}
+.sprint .rw .rv::before{content:"Rishi sees: ";color:var(--or);font-weight:600}
+.sign label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.sign input{width:20px;height:20px;accent-color:var(--or);flex:none;margin-top:2px}
+.sign label span{flex:1}
+.sign label small{display:block;color:var(--mute);font-size:14px}
+.prog{height:6px;background:var(--line);border-radius:3px;margin:10px 0 4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--or);width:0;transition:width .3s}
+footer{font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.rr,.rh{grid-template-columns:minmax(0,1fr)}.rh>span:first-child{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="/kit/tokens.css">
+<link rel="stylesheet" href="/kit/kit.css">
+<link rel="stylesheet" href="/kit/repo-skin.css">
+<link rel="stylesheet" href="/work/visual-prd-v1/page.css">
+</head>
+<body>
+<div class="rp-bar"><a class="k-brand" href="/work/"><b>Repo<em class="k-live"></em></b><span>Working files</span></a><span class="rp-crumb">Visual PRD v1</span><span class="rp-sp"></span><a class="k-btn sm ghost" href="/work/">All work</a></div>
+
+<header class="band" style="padding-bottom:0">
+<div class="in">
+<p class="small mute" style="margin-bottom:10px">Repo platform · visual PRD v1 · draft for Rishi's review · 16 Dec 2026</p>
+<h1>Build for the 25 at the core. Give everyone else what costs nothing.</h1>
+<p class="lead">Repo is four circles. Anyone can look in, members get the knowledge for free, the ~125 shortlisted get the community, and the 20–25 winners get people, labs and agents. The site opens wide when entries open and unveils the inner circles at the Summit.</p>
+<div class="figs">
+<div><b>~125</b><span>shortlisted each year</span></div>
+<div><b>20–25</b><span>winners in the Repo Circle</span></div>
+<div><b>~50</b><span>second brains in year one</span></div>
+<div><b>Mid-2027</b><span>Summit, Bengaluru, ~300 people</span></div>
+</div>
+<p class="note">Two numbers disagree between sources. Second brains: about 50 in the partner documents, about 100 on the Dec 9 call. Award categories: 5 families with 15–20 sub-categories in the documents, 23–24 on the call. This page uses the documents' figures until we confirm.</p>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#circles">Circles</a><a href="#principles">First principles</a><a href="#roadmap">Feature roadmap</a><a href="#journey">Journey</a><a href="#gating">Open vs gated</a><a href="#dropped">What we cut</a><a href="#sprint">January sprint</a><a href="#signoff">Sign-off</a>
+</nav>
+
+<section class="band" id="circles">
+<div class="in">
+<h2>Who gets what, and when</h2>
+<p class="mute">Click a circle to see who is in it and what they get. Move along the scale to see what is live at each release.</p>
+<div class="hero">
+<div>
+<svg class="rings" id="rings" viewBox="0 0 400 400" role="group" aria-label="Access circles"></svg>
+<div class="scale">
+<div class="track"></div>
+<div class="stages" id="stages" role="group" aria-label="Release stage"></div>
+</div>
+</div>
+<div class="panel" id="panel" aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section class="band dark" id="principles">
+<div class="in">
+<h2>The reasoning, from first principles</h2>
+<p class="lead">Every feature below follows from one of these nine truths. Click one to light up the features it justifies in the roadmap. Anything no principle supports was cut.</p>
+<div class="chain" aria-label="Core logic">
+<span>Find outliers early</span><s>→</s><span>Recognition brings them forward</span><s>→</s><span>Select, don't sign up</span><s>→</s><span>Give them what they can't get elsewhere</span><s>→</s><span class="g">2 of 25 build companies that matter</span>
+</div>
+<div class="pgrid" id="pgrid"></div>
+</div>
+</section>
+
+<section class="band" id="roadmap">
+<div class="in">
+<h2>Feature roadmap by circle</h2>
+<p class="mute" id="rfilter">Showing all features. Click a feature to see why it exists.</p>
+<div class="road" id="road"></div>
+<div class="leg" id="leg"></div>
+</div>
+</section>
+
+<section class="band alt" id="journey">
+<div class="in">
+<h2>One founder's path, outside in</h2>
+<p class="mute">Each step has one obvious next step, which is the question Rishi keeps asking.</p>
+<div class="journey" id="jr"></div>
+</div>
+</section>
+
+<section class="band" id="gating">
+<div class="in cols2">
+<div>
+<h2>Open vs gated: go metered</h2>
+<p>Snippets and the demo are open to everyone. A free profile unlocks the archive, skills and second-brain queries. The community and circle are by selection only.</p>
+<p class="mute small">Why: open content builds the “known by all” half, the profile tells us who is building, and selection keeps the inner circles aspirational. A waitlist adds delay without adding exclusivity, so we drop it.</p>
+</div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Model</th><th>Reach</th><th>Know who's building</th><th>Feels exclusive</th><th>Cost to serve</th></tr></thead>
+<tbody id="gt"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="dropped">
+<div class="in">
+<h2>What we cut, and why</h2>
+<p class="mute">Each was considered and rejected against the principles above.</p>
+<div class="drop" id="drop"></div>
+</div>
+</section>
+
+<section class="band" id="sprint">
+<div class="in cols2">
+<div>
+<h2>January sprint: lock, build, show, launch-ready</h2>
+<p class="mute">Entries open 60 days after partner alignment, so January locks scope and builds the entry-day site. Each Friday Rishi sees something working that founders have already seen.</p>
+</div>
+<div class="sprint" id="sp"></div>
+</div>
+</section>
+
+<section class="band dark" id="signoff">
+<div class="in cols2">
+<div>
+<h2>Nine decisions to sign off</h2>
+<p class="lead">Once these are agreed, this is what we build until the Summit. New ideas go to the quarterly release after it.</p>
+<div class="prog"><i id="pb"></i></div>
+<p class="small mute" id="pc">0 of 9 agreed</p>
+<p class="small mute">Ticks are saved in this browser only.</p>
+</div>
+<div class="sign" id="sg"></div>
+</div>
+</section>
+
+<footer class="band mute">
+<div class="in">Sources: Dec 9 call with Rishi, Mayank and Surbhi; The Repo partner note and FAQ (vF). Items marked proposed are the product team's recommendations, not yet agreed.</div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stages=['January build','Entries open','Summit','+3 months','Year 2'];
+const stageWhen=['Jan 2027','~Feb–Mar 2027','Mid-2027','Late 2027','2028'];
+const tiers={
+ open:{name:'Everyone',size:'Open',r:190,who:'Anyone curious about startups, including people who never sign up.',entry:'None. Arrives from social posts, press, or the awards.',cost:'Zero. Static content and a demo.',status:['prop','Proposed']},
+ member:{name:'Members',size:'Free profile',r:142,who:'Anyone who creates a profile and says what they are building. Builders are flagged automatically from their answers.',entry:'Email plus a short profile, checked by rules, no human review.',cost:'Near zero. Content and skills cost nothing to copy; second-brain queries are capped.',status:['prop','Proposed: merges Rishi’s profile and builder layers']},
+ community:{name:'Community',size:'~125 a year',r:96,who:'Each year’s shortlist, plus invited angels, VCs and mentors.',entry:'Jury shortlist or nomination. Never self sign-up.',cost:'Team time: one person making introductions.',status:['agreed','Agreed in partner documents']},
+ circle:{name:'Repo Circle',size:'20–25',r:50,who:'That year’s award winners, picked by the juries.',entry:'Winning, or a jury pick.',cost:'Highest: mentors, labs, gatherings and token-cost agents.',status:['agreed','Agreed in partner documents']}
+};
+const tk=Object.keys(tiers);
+const P=[
+ {id:'P1',t:'The job is to find the 25, not the 30,000.',w:'If two of ~25 build companies that create jobs and earn abroad, Repo has done its work. Traffic is not the goal.',so:'Every feature must be useful to the bullseye founder. Vanity metrics are cut.',src:'Rishi, Dec 9'},
+ {id:'P2',t:'Outliers come forward for recognition from people they respect.',w:'You cannot reach them by publishing at them. A respected jury and a fair process give them a reason to show up.',so:'Awards are the way in. Nominations catch the ones who never apply.',src:'Partner note'},
+ {id:'P3',t:'Known by all, aspirational for a few.',w:'A community everyone can join is one nobody wants. One nobody has heard of cannot attract the best.',so:'Wide visibility through open content and social. Narrow access through selection.',src:'Rishi, Dec 9'},
+ {id:'P4',t:'Give away what costs nothing to copy. Ration what costs tokens or time.',w:'Content and a skills library cost the same for 10 or 10,000 people. Agents, mentors and lab time do not.',so:'Knowledge goes to every member. People, agents and labs go to the circle.',src:'Rishi, Dec 9'},
+ {id:'P5',t:'Meet founders where they already work.',w:'Founders now ask their AI assistant first. Nobody wants to learn on yet another site.',so:'Second brain and skills plug into the founder’s own AI tools. No course platform.',src:'Partner FAQ; Rishi, Dec 9'},
+ {id:'P6',t:'What the best learned by doing was never written down.',w:'Anything already online, AI can already answer. The moat is tacit knowledge from people who have built.',so:'Second brains from ~50 operators and founder skills are the core asset.',src:'Partner FAQ'},
+ {id:'P7',t:'We don’t sell attention, so we don’t farm it.',w:'Repo makes no money from time spent. The best founders do not want to be engaged, they want resources and peers.',so:'No feed or inbox. Links out, small rooms, WhatsApp, and a monthly “is this useful?” check.',src:'Rishi, Dec 9'},
+ {id:'P8',t:'Reveal when attention peaks.',w:'Traffic peaks when entries open. The ecosystem is in one room at the Summit.',so:'Show what Repo is and a taste at entry. Unveil the community and circle at the Summit.',src:'Rishi, Dec 9'},
+ {id:'P9',t:'Trust is the product.',w:'Labs, other firms and founders will only join something fair and open to all.',so:'Independent juries, published criteria, consent for every second brain, clear use of entry data.',src:'Partner note'}
+];
+const F=[
+ ['Contributor portal: review, edit, approve second brain, refresh reminders','member',0,['P6','P9'],'prop','No second brain goes public before its owner has edited and approved it. The portal pings them to keep it current.'],
+ ['Awards entry and nomination flow','open',1,['P2','P9'],'agreed','Scope locked. The awards are how outliers come forward, so this is the front door on launch day.'],
+ ['Summit registration and meeting planner','community',1,['P2'],'agreed','Scope locked. Shortlisted founders and guests plan who to meet before the day.'],
+ ['What Repo is: explainer and circles','open',1,['P3','P8'],'prop','Entries open is the traffic peak, so every visitor should leave knowing there is a community worth getting into.'],
+ ['Demo mode: ask a question, watch Repo answer','open',1,['P5','P8'],'prop','Replaces a generic explainer video. The site runs a live demo from the visitor’s own question.'],
+ ['Second-brain previews of 2–3 consented people','open',1,['P6','P8'],'prop','A taste of the core asset, using only people who have approved their profile.'],
+ ['Open snippets and automatic social cuts','open',1,['P3'],'prop','Post once, AI cuts it for Instagram and X. Builds the “known by all” half at no extra effort.'],
+ ['Member profile with “what are you building”','member',1,['P1','P3'],'prop','Tells us who is serious and personalises what they see. No waitlist: sign up and use it.'],
+ ['Archive: SeedToScale, studies, market maps','member',1,['P4'],'prop','Zero copy cost, so every member gets it.'],
+ ['Skills library glimpse (3–5 skills)','member',1,['P4','P5'],'prop','Shows the direction at launch without waiting for the full library.'],
+ ['Nominate a founder or a second brain','member',1,['P2'],'prop','Catches outliers who never apply and people whose knowledge should be captured.'],
+ ['Skills library v1 (~20 skills)','member',2,['P4','P6'],'prop','The 20 fundamentals founders ask for most, for example evaluating a term sheet. Built with the founder panel.'],
+ ['Second brain inside your own AI assistant','member',2,['P5','P6'],'prop','Founders query it from the tools they already use. Capped for members, full for the circle.'],
+ ['Shortlist listing and write-up','community',2,['P2','P3'],'agreed','Public shortlist builds trust and gives each person a record of their work.'],
+ ['Verified by Repo signal','community',2,['P3','P9'],'prop','Like a16z Cosign: a trusted signal in a noisy ecosystem, useful when reaching out to strangers.'],
+ ['Directory that links out (no inbox)','community',2,['P7'],'prop','Find who is in the room and reach them on email or LinkedIn. We do not build messaging.'],
+ ['Introductions through one team member','community',2,['P1','P7'],'agreed','A person, not an algorithm, makes the right connections.'],
+ ['Problem groups, mentors and three gatherings','circle',2,['P1','P7'],'agreed','Five or six hard problems for a year with about a dozen mentors. WhatsApp plus a light group page.'],
+ ['Named contact at each partner lab','circle',2,['P1'],'agreed','Direct access to the AI labs as they sign on.'],
+ ['Personalised agents','circle',3,['P4','P1'],'prop','These carry a token cost per use, so they go to the circle first.'],
+ ['Monthly “is this useful?” pulse','circle',3,['P7','P1'],'prop','The only engagement metric we track.'],
+ ['Experimental features first','circle',3,['P1'],'prop','The circle tries everything new and is the main feedback panel.'],
+ ['Cohort nominates the next year','community',4,['P2'],'agreed','Each cohort extends the search beyond our own network.'],
+ ['Newsroom, press releases, startup profiles','community',4,['P7'],'open','Useful later, not critical to start.']
+];
+const tcol={open:'var(--r2)',member:'light-dark(#8e929a,#5a5d65)',community:'var(--r3)',circle:'var(--or)'};
+let sel='circle',stage=1,pf=null,open=-1;
+
+const rings=document.getElementById('rings');
+function drawRings(){
+ const fills={open:'var(--r1)',member:'var(--r2)',community:'var(--r3)',circle:'var(--or)'};
+ const ink={open:'var(--ink)',member:'var(--ink)',community:'var(--r3ink)',circle:'#fff'};
+ let s='';
+ tk.forEach((k,i)=>{
+  const t=tiers[k],inner=i<3?tiers[tk[i+1]].r:0,ly=k==='circle'?200:200-(t.r+inner)/2;
+  const live=F.filter(f=>f[1]===k&&f[2]<=stage).length;
+  s+=`<g class="ring" data-k="${k}" tabindex="0" role="button" aria-pressed="${sel===k}" aria-label="${esc(t.name)}"><circle cx="200" cy="200" r="${t.r}" fill="${fills[k]}" stroke="${sel===k?'var(--or)':'var(--bg)'}" stroke-width="${sel===k?4:2}"/>`+
+   `<text x="200" y="${ly-4}" text-anchor="middle" font-size="${k==='circle'?15:14}" font-weight="600" fill="${ink[k]}">${esc(t.name)}</text>`+
+   `<text x="200" y="${ly+13}" text-anchor="middle" font-size="11.5" fill="${ink[k]}" opacity=".8">${esc(t.size)} · ${live} live</text></g>`;
+ });
+ rings.innerHTML=s;
+}
+rings.addEventListener('click',e=>{const g=e.target.closest('.ring');if(g){sel=g.dataset.k;render()}});
+rings.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.ring')){e.preventDefault();sel=e.target.closest('.ring').dataset.k;render();rings.querySelector(`[data-k="${sel}"]`).focus()}});
+
+const st=document.getElementById('stages');
+function drawStages(){st.innerHTML=stages.map((n,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===stage}"><i></i>${esc(n)}<br><span style="font-weight:400;color:var(--mute)">${esc(stageWhen[i])}</span></button>`).join('')}
+st.addEventListener('click',e=>{const b=e.target.closest('button');if(b){stage=+b.dataset.i;render()}});
+
+function drawPanel(){
+ const t=tiers[sel],fs=F.filter(f=>f[1]===sel).sort((a,b)=>a[2]-b[2]);
+ document.getElementById('panel').innerHTML=`<p class="small mute" style="margin:0 0 4px">${esc(t.size)}</p><h3 style="font-size:24px">${esc(t.name)}</h3><span class="chip ${t.status[0]}">${esc(t.status[1])}</span>
+ <dl><dt>Who</dt><dd>${esc(t.who)}</dd><dt>How they get in</dt><dd>${esc(t.entry)}</dd><dt>Cost to serve</dt><dd>${esc(t.cost)}</dd></dl>
+ <p class="small" style="margin:14px 0 0;font-weight:600">What they get at “${esc(stages[stage])}”</p>
+ <ul class="fl">${fs.map(f=>`<li class="${f[2]>stage?'later':''}"><span class="dot"></span><span>${esc(f[0])}</span><em>${f[2]>stage?esc(stages[f[2]]):'live'}</em></li>`).join('')}</ul>
+ <p class="small mute" style="margin:10px 0 0">Each inner circle also gets everything in the circles outside it.</p>`;
+}
+
+const pg=document.getElementById('pgrid');
+pg.innerHTML=P.map(p=>`<button type="button" class="pc" data-p="${p.id}" aria-pressed="false"><span class="k">${p.id}</span><b>${esc(p.t)}</b><p>${esc(p.w)}</p><p class="so"><span style="color:var(--or)">So:</span> ${esc(p.so)}</p><div class="src">${esc(p.src)} · ${F.filter(f=>f[3].includes(p.id)).length} features</div></button>`).join('');
+pg.addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;pf=pf===b.dataset.p?null:b.dataset.p;drawRoad();pg.querySelectorAll('.pc').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===pf));if(pf)document.getElementById('roadmap').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+
+const road=document.getElementById('road');
+function drawRoad(){
+ const sl={agreed:'Agreed',prop:'Proposed',open:'Later'};
+ let h=`<div class="rh"><span>Feature</span><div class="cols">${stages.map(s=>`<span>${esc(s)}</span>`).join('')}</div></div>`;
+ tk.forEach(k=>{
+  h+=`<div style="padding:12px 0 4px;font-weight:600;font-size:15px">${esc(tiers[k].name)} <span class="mute small" style="font-weight:400">${esc(tiers[k].size)}</span></div>`;
+  F.forEach((f,i)=>{if(f[1]!==k)return;
+   const dim=pf&&!f[3].includes(pf);
+   h+=`<button type="button" class="rr${dim?' dim':''}" data-i="${i}" aria-expanded="${open===i}"><span>${esc(f[0])} <span class="chip ${f[4]}">${sl[f[4]]}</span></span><div class="bar"><i style="left:${f[2]*20}%;right:0;background:${tcol[k]}${f[4]==='open'?';opacity:.45':''}"></i></div>${open===i?`<span class="why">${esc(f[5])} <b style="color:var(--ink)">${f[3].map(x=>esc(x+': '+P.find(p=>p.id===x).t)).join(' ')}</b></span>`:''}</button>`;
+  });
+ });
+ road.innerHTML=h;
+ const p=pf&&P.find(x=>x.id===pf);
+ document.getElementById('rfilter').innerHTML=p?`Showing features justified by <b>${esc(p.id)}: ${esc(p.t)}</b> <button type="button" id="clr" style="all:unset;cursor:pointer;color:var(--or);margin-left:6px;text-decoration:underline">Show all</button>`:'Showing all features. Click a feature to see why it exists, or pick a principle above to filter.';
+}
+road.addEventListener('click',e=>{const b=e.target.closest('.rr');if(b){open=open===+b.dataset.i?-1:+b.dataset.i;drawRoad()}});
+document.getElementById('rfilter').addEventListener('click',e=>{if(e.target.id==='clr'){pf=null;pg.querySelectorAll('.pc').forEach(x=>x.setAttribute('aria-pressed','false'));drawRoad()}});
+document.getElementById('leg').innerHTML=tk.map(k=>`<span><i style="background:${tcol[k]}"></i>${esc(tiers[k].name)}</span>`).join('')+'<span>Bar starts at the release where the feature goes live</span>';
+
+const J=[
+ ['Hears about Repo','Social cuts, awards press, word of mouth','Visits the site','open'],
+ ['Tries the demo','Asks a question, sees a second brain answer','Creates a free profile','open'],
+ ['Becomes a member','Archive, skills, capped second-brain queries','Enters the awards or gets nominated','member'],
+ ['Enters the awards','Free entry, published criteria','Juries review the work','member'],
+ ['Shortlisted','Listing, write-up, Summit seat, introductions','Wins or is picked by a jury','community'],
+ ['Joins the Repo Circle','Problem groups, mentors, labs, agents','Nominates next year’s outliers','circle']
+];
+document.getElementById('jr').innerHTML=J.map(j=>`<div class="${j[3]==='circle'?'c':''}"><b>${esc(j[0])}</b><span>${esc(j[1])}</span><small><span style="color:var(--or)">Next:</span> ${esc(j[2])}</small></div>`).join('');
+
+const d=n=>'<span class="dots">'+'●'.repeat(n)+'<u>'+'●'.repeat(3-n)+'</u></span>';
+const G=[['Fully open',3,1,1,1,0],['Metered: snippets open, profile for more',3,3,2,1,1],['Profile wall for everything',2,3,2,2,0],['Apply-only, invite to see anything',1,2,3,3,0]];
+document.getElementById('gt').innerHTML=G.map(g=>`<tr class="${g[5]?'rec':''}"><td>${esc(g[0])}${g[5]?' <span class="chip prop">Recommended</span>':''}</td><td>${d(g[1])}</td><td>${d(g[2])}</td><td>${d(g[3])}</td><td>${d(4-g[4])}</td></tr>`).join('');
+
+const D=[['Feeds, likes and comments','P7: we don’t monetise attention, and the best founders don’t want it.'],['On-platform messaging','P7: costly to build and moderate. The directory links out instead.'],['Course or syllabus platform','P5: founders learn inside their own AI tools now.'],['Waitlist','P3: exclusivity comes from selection, not delay.'],['Paid tiers','P9: open to all, funded by Accel and sponsors.'],['Second brains without consent','P9: every profile is edited and approved by its owner first.'],['Leaderboards and badges for activity','P1: rewards noise, not building.'],['Separate builder tier','Rishi sketched it as its own layer. It unlocks nothing extra, so it becomes an automatic flag on members.']];
+document.getElementById('drop').innerHTML=D.map(x=>`<div><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join('');
+
+const S=[['Dec 16–24','Agree the circles, gating and roadmap internally. Start recruiting the 8–10 founder council.','This page, async, for sign-off'],['Jan 4–8','Lock scope. Content inventory, skills v1 list, second-brain ranking and consent emails.','Signed-off PRD and a clickable entry-day prototype'],['Jan 11–15','Build the entry-day site: explainer, archive, profile, skills glimpse, second-brain previews, nominations.','Prototype after 4–5 founder walkthroughs'],['Jan 18–22','Demo mode with the creative team, social cuts pipeline, tie-in with the awards flow.','Demo mode and the full journey end to end'],['Jan 25–29','Polish and launch readiness. Plan the Summit unveil: community, circle, verification.','Go or no-go for entries opening, and the Summit plan']];
+document.getElementById('sp').innerHTML=S.map(s=>`<div class="rw"><b>${esc(s[0])}</b><div><p>${esc(s[1])}</p><div class="rv">${esc(s[2])}</div></div></div>`).join('');
+
+const Q=[['Four circles: Everyone, Members, Community, Repo Circle','Merges the profile and builder layers from the Dec 9 call.'],['Metered access, no waitlist','Snippets open, free profile for more, selection for the inner circles.'],['Second brain and skills live in founders’ own AI tools','Not a learning site or syllabus.'],['Second brains in year one: 50 or 100?','The documents say about 50; the call said about 100 identified.'],['Award categories: 15–20 or 23–24?','Needs one number before entries open.'],['Inner-circle communication on WhatsApp plus gatherings','The platform only lists, links and introduces.'],['What is live on entry day versus Summit day','As shown on the roadmap.'],['Who sees entry data, and can the deal team use it?','Still open in the partner FAQ.'],['Inactive accounts','Rishi suggested deleting logins unused for 2 months. Recommend a reminder first.']];
+const sg=document.getElementById('sg');
+let ok=[];try{ok=JSON.parse(localStorage.getItem('repo-prd-sign')||'[]')}catch(e){}
+sg.innerHTML=Q.map((q,i)=>`<label for="q${i}"><input type="checkbox" id="q${i}" ${ok.includes(i)?'checked':''}><span>${esc(q[0])}<small>${esc(q[1])}</small></span></label>`).join('');
+function prog(){const n=sg.querySelectorAll('input:checked').length;document.getElementById('pb').style.width=(n/Q.length*100)+'%';document.getElementById('pc').textContent=`${n} of ${Q.length} agreed`}
+sg.addEventListener('change',()=>{const v=[...sg.querySelectorAll('input')].map((x,i)=>x.checked?i:-1).filter(i=>i>=0);try{localStorage.setItem('repo-prd-sign',JSON.stringify(v))}catch(e){}prog()});
+
+function render(){drawRings();drawStages();drawPanel()}
+render();drawRoad();prog();
+}
+</script>
+</body>
+</html>
