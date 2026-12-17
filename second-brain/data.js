@@ -446,10 +446,13 @@ const ALL = P.map(p => ({ ...p, pv: (p.pv || []).map(([t, q, h]) => ({ t, q, h, 
 const byId = Object.fromEntries(ALL.map(p => [p.id, p]));
 
 const QUICK = [
-  ['Starting a company', 'start', 'paul-graham'], ['Raising your first round', 'raise', 'sajith-pai'], ['Finding product-market fit', 'pmf', 'steve-blank'],
-  ['Bootstrapping to profit', 'boot', 'nithin-kamath'], ['Selling SaaS to the world from India', 'saas', 'girish-mathrubootham'], ['Charging what you are worth', 'price', 'patrick-mckenzie'],
-  ['Building AI-native products', 'ai', 'aravind-srinivas'], ['Hiring your first ten', 'hire', 'joel-spolsky'], ['Building for Bharat', 'bharat', 'nandan-nilekani'],
-  ['Surviving the near-death moment', 'mind', 'vani-kola'], ['Your first marketing channel', 'gtm', 'rob-walling'], ['Scaling without losing speed', 'scale', 'patrick-collison']
+  ['Starting a company', 'start', 'falguni-nayar'], ['Raising your first round', 'raise', 'sajith-pai'], ['Finding product-market fit', 'pmf', 'kunal-shah'],
+  ['Bootstrapping to profit', 'boot', 'nithin-kamath'], ['Selling SaaS to the world from India', 'saas', 'prukalpa-sankar'], ['Charging what you are worth', 'price', 'patrick-mckenzie'],
+  ['Building AI-native products', 'ai', 'aravind-srinivas'], ['Hiring your first ten', 'hire', 'harshil-mathur'], ['Building for Bharat', 'bharat', 'nandan-nilekani'],
+  ['Surviving the near-death moment', 'mind', 'vani-kola'], ['Your first marketing channel', 'gtm', 'rob-walling'], ['Scaling without losing speed', 'scale', 'deepinder-goyal'],
+  ['Finding a co-founder', 'start', 'harshil-mathur'], ['Pivoting without losing the team', 'pmf', 'khadim-batti'], ['Raising a Series A', 'raise', 'rajan-anandan'],
+  ['Saying no to VC money', 'boot', 'sridhar-vembu'], ['Building deep tech from India', 'start', 'pawan-kumar-chandana'], ['Selling to large enterprises', 'gtm', 'girish-mathrubootham'],
+  ['Building on India Stack', 'bharat', 'pramod-varma'], ['Taking a company public', 'scale', 'falguni-nayar'], ['Selling your company', 'scale', 'jyoti-bansal']
 ];
 const DEEP = [
   ['Founders who <mark class="hl">bootstrapped to scale</mark>, what would you do differently?', 'boot', ['sridhar-vembu', 'nithin-kamath', 'paras-chopra', 'ritesh-arora']],
@@ -462,5 +465,7 @@ const DEEP = [
   ['How did you keep going after a <mark class="hl">failed startup</mark>?', 'mind', ['ankur-warikoo', 'vani-kola', 'derek-sivers']]
 ];
 const STARTERS = ['What would you do in my first 90 days?', 'How did you find your first 10 customers?', 'What is your biggest mistake as a founder?', 'How do you think about fundraising?'];
-return { GROUPS, TOPICS, ALL, byId, QUICK, DEEP, STARTERS };
+/* home page faces: builders of startups, institutions, AI and global companies first; about 30% women */
+const FEATURED = ['nandan-nilekani', 'falguni-nayar', 'aravind-srinivas', 'sridhar-vembu', 'prukalpa-sankar', 'nithin-kamath', 'girish-mathrubootham', 'vani-kola', 'harshil-mathur', 'deepinder-goyal', 'shradha-sharma', 'anand-mahindra', 'tarun-mehta', 'pawan-kumar-chandana', 'kunal-shah'];
+return { GROUPS, TOPICS, ALL, byId, QUICK, DEEP, STARTERS, FEATURED };
 })();

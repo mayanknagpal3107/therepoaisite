@@ -17,6 +17,7 @@
 <button class="fab" data-act="perspective" aria-label="Add your perspective"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button>
 
 <script src="/second-brain/data.js"></script>
+<script src="/second-brain/kb-india.js"></script><script src="/second-brain/kb-saas.js"></script><script src="/second-brain/kb-investors.js"></script><script src="/second-brain/kb-global.js"></script>
 <script src="/second-brain/app.js"></script>
 <script>
 (() => {
@@ -34,8 +35,8 @@ function shell(on, mid) {
 window.addEventListener('twin:header', () => route());
 const go = h => { location.hash = h; };
 const allPv = () => D.ALL.flatMap(p => p.pv);
-const pvOf = t => { const l = t === 'all' ? allPv() : allPv().filter(v => v.t === t); const rk = v => D.ALL.findIndex(p => p.id === v.by), ix = v => P[v.by].pv.indexOf(v); return l.sort((a, b) => ix(a) - ix(b) || rk(a) - rk(b)); };
-const hl = v => esc(v.q).replace(esc(v.h), `<mark class="hl">${esc(v.h)}</mark>`);
+const pvOf = t => { const l = t === 'all' ? allPv() : allPv().filter(v => v.t === t); const rk = v => D.ALL.findIndex(p => p.id === v.by), ix = v => P[v.by].pv.indexOf(v); const fi = v => { const i = D.FEATURED.indexOf(v.by); return i < 0 ? 99 : i; }; return l.sort((a, b) => ix(a) - ix(b) || fi(a) - fi(b) || rk(a) - rk(b)); };
+const hl = v => !v.h ? esc(v.q) : esc(v.q).replace(esc(v.h), `<mark class="hl">${esc(v.h)}</mark>`);
 const pick = (arr, n, seed) => { const a = arr.slice(); let h = seed; for (let i = a.length - 1; i > 0; i--) { h = (h * 9301 + 49297) % 233280; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
 
 function pvCard(v, i = 0) {
@@ -43,7 +44,7 @@ function pvCard(v, i = 0) {
   const n = 6 + (T.hash(v.q) % 22);
   const others = pick(D.ALL.filter(x => x.id !== p.id && x.pv.some(y => y.t === v.t)), 3, T.hash(v.h));
   return `<article class="pv" style="animation-delay:${i * 40}ms">
-    <div class="topic"><span class="tag">${esc(topicName(v.t))}</span> <span class="tag" title="Paraphrased from public talks and writing">Sample</span></div>
+    <div class="topic"><span class="tag">${esc(topicName(v.t))}</span> <span class="tag" title="Paraphrased from public talks and writing">${v.src ? ic('book') + esc(v.src) : 'Sample'}</span></div>
     <a class="head" href="${BASE}profile/?u=${p.id}">${av(p, 42)}<span><b>${esc(p.n)} ${vf}</b><small>${esc(p.im || p.role)}</small></span></a>
     <div class="body">${hl(v)}</div>
     <div class="acts">
@@ -69,6 +70,7 @@ function home() {
   const qsCards = D.QUICK.filter(q => topic === 'all' || q[1] === topic);
   const ddCards = D.DEEP.filter(q => topic === 'all' || q[1] === topic);
   const brains = D.ALL.filter(p => !p.owner && (topic === 'all' || p.pv.some(v => v.t === topic)));
+  if (topic === 'all') { const fi = id => { const i = D.FEATURED.indexOf(id); return i < 0 ? 99 : i; }; brains.sort((a, b) => fi(a.id) - fi(b.id)); }
   const feed = pvOf(topic);
   $('#view').innerHTML = `
   <section class="hero">
@@ -128,8 +130,10 @@ function results(q, t) {
   const qt = T.toks(q);
   const tw = {}; Object.entries(T.TOPIC_WORDS).forEach(([k, w]) => { const ws = w.split(' '); tw[k] = qt.filter(x => ws.includes(x)).length; });
   const best = Object.keys(tw).sort((a, b) => tw[b] - tw[a])[0]; if (!t && tw[best] > 0) t = best;
+  const topicOf = k => { const kt = T.toks(k); let b = null, bn = 0; Object.entries(T.TOPIC_WORDS).forEach(([id, w]) => { const n = kt.filter(x => w.split(' ').includes(x)).length; if (n > bn) { bn = n; b = id; } }); return b || t || 'start'; };
+  const kbHits = D.ALL.flatMap(p => (p.kb || []).filter(([k, a]) => !T.forgotten(p.id, 'note', a)).map(([k, a, src]) => { const kt = T.toks(k + ' ' + a); const s = qt.reduce((n, w) => n + (T.toks(k).some(x => x === w || (x.length > 4 && (x.startsWith(w) || w.startsWith(x)))) ? 2 : kt.includes(w) ? 1 : 0), 0); return [s + (s ? 1 : 0), { t: topicOf(k), q: a, h: '', by: p.id, src }]; })).filter(x => x[0] >= 2);
   const scored = allPv().map(v => { const p = P[v.by]; const txt = T.toks(v.q + ' ' + topicName(v.t) + ' ' + p.ab.join(' ')); let s = qt.reduce((a, w) => a + (txt.some(x => x === w || (x.length > 4 && x.startsWith(w))) ? 1 : 0), 0); if (t && v.t === t) s += 2; return [s, v]; })
-    .filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+    .filter(x => x[0] > 0).concat(kbHits).sort((a, b) => b[0] - a[0]).map(x => x[1]);
   const top = scored.slice(0, 12);
   const people = [...new Set(top.map(v => v.by))].slice(0, 4).map(id => P[id]);
   $('#view').innerHTML = `<div class="narrow" style="padding:0">
@@ -147,7 +151,7 @@ function summary(top) {
   const t = {}; top.forEach(v => t[v.t] = (t[v.t] || 0) + 1);
   const main = Object.keys(t).sort((a, b) => t[b] - t[a])[0];
   const names = [...new Set(top.map(v => P[v.by].n.split(' ')[0]))].slice(0, 3);
-  return `Most answers here are about ${topicName(main).toLowerCase()}. ${names.join(', ')} and others keep coming back to one idea: ${top[0].h.toLowerCase()}. Tap a founder to go deeper with their second brain.`;
+  return `Most answers here are about ${topicName(main).toLowerCase()}. ${names.join(', ')} and others keep coming back to one idea: ${(top[0].h || top[0].q.split('. ')[0]).replace(/\.$/, '').replace(/^./, c => c.toLowerCase())}. Tap a founder to go deeper with their second brain.`;
 }
 
 /* ---------- people directory ---------- */
