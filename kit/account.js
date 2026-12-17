@@ -36,7 +36,7 @@ const APPS = [
   { id: 'brain', name: 'Second Brain', href: '/second-brain/', sub: 'Ask founders\u2019 second brains', icon: 'brain', group: 'Build' },
   { id: 'circle', name: 'Wisdom Circle', href: '/wisdom-circle/', sub: 'A council on one hard decision', icon: 'circle', group: 'Build' },
   { id: 'skills', name: 'Skills', href: '/skills/', sub: 'Founder skills and connectors', icon: 'skills', group: 'Build' },
-  { id: 'awards', name: 'Awards', href: '/awards/', sub: 'Nominations close 8 February', icon: 'trophy', group: 'Belong' },
+  { id: 'awards', name: 'Awards', href: '/awards/', sub: 'Apply with your work', icon: 'trophy', group: 'Belong' },
   { id: 'summit', name: 'Summit', href: '/summit/', sub: 'April–May 2027, Bengaluru', icon: 'users', group: 'Belong' },
   { id: 'community', name: 'Community', href: null, sub: 'Invite-only, coming soon', icon: 'users', soon: true, group: 'Belong' },
   { id: 'work', name: 'Working files', href: '/work/', sub: 'PRDs, deck and docs', icon: 'file' }

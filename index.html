@@ -146,8 +146,8 @@ img { display: block; max-width: 100%; }
 .evc { border-radius: var(--r-xl); overflow: hidden; background: var(--pg-card); border: 1px solid var(--pg-line); scroll-margin-top: calc(var(--nav-h) + 16px); }
 .evc .art { position: relative; aspect-ratio: 1440 / 708; }
 .evc .art svg.blocks { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.evc .art .em { position: absolute; left: 50%; top: 43.15%; width: 9.65%; transform: translate(-50%, -50%); }
-.evc .art .em img { width: 100%; height: auto; }
+.evc .art .em { position: absolute; left: 50%; top: 43.15%; transform: translate(-50%, -50%); }
+.evc .art .em .lockup img { width: auto; height: 1.35em; }
 .evc .art .copy { position: absolute; left: 35.2%; right: 35.2%; top: 76%; margin: 0; text-align: center; font: 500 clamp(11px, 1.39vw, 20px)/1.15 var(--font); letter-spacing: -.01em; }
 .evc .art .bx { position: absolute; top: 66.7%; width: 16.4%; height: 30%; display: block; color: #fff; text-decoration: none; font: 500 clamp(11px, 1.39vw, 20px)/1.15 var(--font); letter-spacing: -.01em; border: 0; background: none; cursor: pointer; text-align: center; padding: 0; }
 .evc .art .bx span { position: absolute; left: 12%; right: 12%; top: 31%; z-index: 1; transition: color .2s ease .1s; }
@@ -171,7 +171,7 @@ img { display: block; max-width: 100%; }
 @media (max-width: 720px) {
   .evc .art .copy, .evc .art .bx { display: none; }
   .evc .mob { display: block; margin: 18px 0 0; }
-  .evc .art .em { width: 16%; }
+  .evc .art .em { font-size: 15px; }
 }
 
 /* 5 · the platform: what is live on the site today */
@@ -261,6 +261,12 @@ img { display: block; max-width: 100%; }
   #close .say .w { clip-path: none; transform: none; transition: none; }
   .gtext, .cue i { animation: none; }
 }
+
+/* Repo Summit / Repo Awards lockup: the REPO mark with the event's name */
+.lockup { display: inline-flex; align-items: center; gap: .42em; padding: .32em .62em .32em .34em; border-radius: .28em; background: var(--lk-bg, #111); color: #fff; font: 500 clamp(18px, 2.4vw, 36px)/1 var(--font); letter-spacing: -.03em; white-space: nowrap; }
+.lockup img, .em .lockup img { height: 1.35em; width: auto; display: block; filter: invert(1); }
+.lockup b { font-weight: 500; }
+.lockup small { font: 500 .42em var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .7; align-self: flex-start; margin-left: -.1em; }
 </style>
 <link rel="stylesheet" href="/kit/site-nav.css">
 </head>
@@ -545,12 +551,12 @@ const BLOCKS = blocksOf(PG);
 const ARR = '<svg viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M1 10L10 1M3 1h7v7" stroke="currentColor" stroke-width="2"/></svg>';
 const GO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const PAGE = {
-  summit: { id: 'sT', name: 'The Repo Summit', logo: '/kit/logo/summit.svg', c: ['var(--summit-g)', 'var(--summit-d)', 'var(--summit-l)'], tag: 'April–May 2027 · Bengaluru',
+  summit: { id: 'sT', name: 'The Repo Summit', word: 'Summit', lk: 'var(--summit-d)', c: ['var(--summit-g)', 'var(--summit-d)', 'var(--summit-l)'], tag: 'April–May 2027 · Bengaluru',
     copy: "A working day for founders in their first few years. Bring a problem you're stuck on and work through it with people who've solved it.",
-    b: ['What the day is.', 'Apply. Nominations close 8 February.'], more: '/summit/' },
-  awards: { id: 'aT', name: 'The Repo Awards', logo: '/kit/logo/awards.svg', c: ['var(--awards-g)', 'var(--awards-d)', 'var(--awards-l)'], tag: 'Nominations close 8 February',
+    b: ['What the day is.', 'Apply. Invite only.'], more: '/summit/' },
+  awards: { id: 'aT', name: 'The Repo Awards', word: 'Awards', lk: 'var(--awards-l)', c: ['var(--awards-g)', 'var(--awards-d)', 'var(--awards-l)'], tag: 'Apply with your work',
     copy: 'Recognising the decisions and craft behind great companies. An independent jury picks the winners and publishes the reason behind every award.',
-    b: ['How the awards work.', 'Apply. Nominations close 8 February.'], more: '/awards/' }
+    b: ['How the awards work.', 'Apply with your work.'], more: '/awards/' }
 };
 $$('.evc').forEach(card => {
   const P = PAGE[card.dataset.page];
@@ -559,7 +565,7 @@ $$('.evc').forEach(card => {
   card.innerHTML = `
     <div class="art">
       <svg class="blocks" viewBox="0 0 1440 708" preserveAspectRatio="none" aria-hidden="true">${rects}</svg>
-      <div class="em"><img src="${P.logo}" alt="${P.name}"></div>
+      <div class="em"><span class="lockup" style="--lk-bg:${P.lk}" role="img" aria-label="${P.name}"><img src="/kit/logo/repo.svg" alt=""><b>${P.word}</b></span></div>
       <p class="copy" style="color:${P.c[1]}">${P.copy}</p>
       <button class="bx L" type="button" data-more style="--hv:${P.c[0]};--ha:${P.c[1]}"><span>${P.b[0]}</span>${ARR}</button>
       <button class="bx R" type="button" data-apply style="--hv:${P.c[0]};--ha:${P.c[1]}"><span>${P.b[1]}</span>${ARR}</button>
@@ -572,7 +578,7 @@ $$('.evc').forEach(card => {
     </div>`;
   card.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { location.href = P.more; });
   card.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => {
-    const ok = () => toast(`Thanks${Repo.user() ? ', ' + Repo.user().name.split(' ')[0] : ''}. The ${P.name.replace('The Repo ', '')} nomination form opens here soon.`);
+    const ok = () => toast(`Thanks${Repo.user() ? ', ' + Repo.user().name.split(' ')[0] : ''}. The ${P.name.replace('The Repo ', '')} application opens here soon.`);
     if (window.Repo) Repo.require(ok, { reason: `Sign in to apply to ${P.name}`, sub: 'One Repo account for the Summit, the Awards and the platform.' }); else ok();
   });
 });

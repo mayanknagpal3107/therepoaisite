@@ -48,13 +48,13 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
   <!-- Fold 1 · Hero -->
   <section class="hero" aria-labelledby="t">
     <div class="wrap">
-      <p class="label"><img src="/kit/logo/awards.svg" alt="">The Repo Awards 2027</p>
+      <p class="label">The Repo Awards 2027</p>
       <h1 id="t" data-rise>For India’s outliers, <span data-a>found early.</span></h1>
       <p class="sub">Awards for young founders and operators building in India, judged on their work by independent juries. The shortlist joins The Repo.</p>
       <ul class="strip"><li>Free to enter</li><li>Entries close&nbsp;${DATE}</li><li>Winners announced at The Repo Summit, April–May 2027, Bengaluru</li></ul>
       <div class="btns"><button class="go pri" type="button" data-apply>Apply ${GO}</button><a class="more" href="#awards">Explore the awards ${GO.replace('<svg', '<svg width="15" height="15"')}</a></div>
     </div>
-    <div class="hero-art"><div class="art" data-mosaic><div class="em"><img src="/kit/logo/awards.svg" alt=""></div></div></div>
+    <div class="hero-art"><div class="art" data-mosaic><div class="em"><span class="lockup" style="--lk-bg:var(--ev-l)"><img src="/kit/logo/repo.svg" alt=""><b>Awards</b></span></div></div></div>
   </section>
 
   <!-- Fold 2 · Why these awards -->
@@ -319,13 +319,13 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
   <!-- Fold 1 · Hero -->
   <section class="hero" aria-labelledby="t">
     <div class="wrap">
-      <p class="label"><img src="/kit/logo/summit.svg" alt="">The Repo Summit 2027</p>
+      <p class="label">The Repo Summit 2027</p>
       <h1 id="t" data-rise>A working day with founders <span data-a>who’ve done it.</span></h1>
       <p class="sub">Invite only, for the most serious builders.</p>
       <ul class="strip"><li>Invite only</li><li>April–May 2027, Bengaluru</li><li>Exact date&nbsp;<span class="tbc">to be confirmed</span></li></ul>
       <div class="btns"><button class="go pri" type="button" data-apply>Apply ${GO}</button><a class="go alt" href="#day">See the day</a></div>
     </div>
-    <div class="hero-art"><div class="art" data-mosaic><div class="em"><img src="/kit/logo/summit.svg" alt=""></div></div></div>
+    <div class="hero-art"><div class="art" data-mosaic><div class="em"><span class="lockup" style="--lk-bg:var(--ev-d)"><img src="/kit/logo/repo.svg" alt=""><b>Summit</b></span></div></div></div>
   </section>
 
   <!-- Fold 2 · Why the Summit -->

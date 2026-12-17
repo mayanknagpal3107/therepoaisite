@@ -98,11 +98,11 @@ img { display: block; max-width: 100%; }
 .art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .art svg rect.b { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .7s var(--ease); transition-delay: calc(var(--i) * 26ms); }
 .art.on svg rect.b { transform: none; }
-.art .em { position: absolute; left: 50%; top: 50%; width: 9.65%; transform: translate(-50%, -50%) scale(.6); opacity: 0; transition: transform .7s var(--ease) .6s, opacity .5s ease .6s; }
+.art .em { position: absolute; left: 50%; top: 50%; width: auto; transform: translate(-50%, -50%) scale(.6); opacity: 0; transition: transform .7s var(--ease) .6s, opacity .5s ease .6s; }
 .art.on .em { transform: translate(-50%, -50%); opacity: 1; }
 .art .em img { width: 100%; height: auto; }
 .hero-art { padding: 0 max(12px, 2vw); }
-@media (max-width: 720px) { .art { aspect-ratio: 4 / 3; border-radius: 20px; } .art .em { width: 22%; } .strip li { border-right: 0; padding-right: 0; width: 100%; margin: 0; } .strip li + li { border-top: 1px solid var(--pg-line); } }
+@media (max-width: 720px) { .art { aspect-ratio: 4 / 3; border-radius: 20px; } .art .em { width: auto; font-size: 15px; } .strip li { border-right: 0; padding-right: 0; width: 100%; margin: 0; } .strip li + li { border-top: 1px solid var(--pg-line); } }
 
 /* ---------- fold 2 · the thesis: words ink in as you scroll ---------- */
 .stage { position: relative; height: 190vh; }
@@ -395,3 +395,9 @@ body.ev-summit .close .big .w.a { color: #42cbfb; } body.ev-awards .close .big .
   .path li::after { left: -26px; top: 4px; }
   .path .dots { margin-bottom: 12px; height: auto; }
 }
+
+/* Repo Summit / Repo Awards lockup: the REPO mark with the event's name */
+.lockup { display: inline-flex; align-items: center; gap: .42em; padding: .32em .62em .32em .34em; border-radius: .28em; background: var(--lk-bg, #111); color: #fff; font: 500 clamp(18px, 2.4vw, 36px)/1 var(--font); letter-spacing: -.03em; white-space: nowrap; }
+.lockup img, .em .lockup img { height: 1.35em; width: auto; display: block; filter: invert(1); }
+.lockup b { font-weight: 500; }
+.lockup small { font: 500 .42em var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .7; align-self: flex-start; margin-left: -.1em; }
