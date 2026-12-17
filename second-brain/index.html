@@ -19,6 +19,7 @@
 <script src="/second-brain/data.js"></script>
 <script src="/second-brain/kb-india.js"></script><script src="/second-brain/kb-saas.js"></script><script src="/second-brain/kb-investors.js"></script><script src="/second-brain/kb-global.js"></script>
 <script src="/second-brain/app.js"></script>
+<script src="/wisdom-circle/councils.js"></script>
 <script>
 (() => {
 const { D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, toast, addPerspective, fmtAgo, covTag, groupName, topicName, BASE } = T;
@@ -89,6 +90,8 @@ function home() {
   <div class="dd-grid">${ddCards.map(([q, tp, ids]) => `<a class="dd" href="#q=${encodeURIComponent(q.replace(/<[^>]+>/g, ''))}&t=${tp}"><p>${q}</p><div class="meta"><span><span class="stack">${ids.slice(0, 3).map(i => av(P[i], 24)).join('')}</span>${ids.length + 8} answers with sources</span><span class="circ">${ic('edit')}</span></div></a>`).join('')}</div>` : ''}
   <div class="sec-h"><h2>In the library${topic !== 'all' ? ' \u00b7 ' + esc(topicName(topic)) : ''}</h2>${carCtl('tw')}</div>
   <div class="carousel five" id="tw">${brains.slice(0, 15).map(twinCard).join('')}</div>
+  ${window.WC ? `<div class="sec-h"><h2>Think it through with a council</h2><a class="btn ghost sm" href="/wisdom-circle/">All councils</a></div>
+  <div class="carousel" id="wc">${WC.all().map(c => { const ps = WC.peopleOf(c); return `<a class="qs" href="/wisdom-circle/?c=${encodeURIComponent(c.id)}"><h3>${esc(c.name)}</h3><p class="note" style="margin:6px 0 0;font-size:13px">${esc(c.blurb || '')}</p><div><div class="from">Wisdom Circle</div><div class="who"><span class="stack">${ps.slice(0, 5).map(p => av(p, 26)).join('')}</span><span class="circ">${ic('arrow')}</span></div></div></a>`; }).join('')}</div>` : ''}
   <div class="sec-h"><h2>In their words${topic !== 'all' ? ' \u00b7 ' + esc(topicName(topic)) : ''}</h2><a class="btn ghost sm" href="#people">All ${D.ALL.length - 1} people</a></div>
   <div class="feed" id="feed">${feed.slice(0, feedN).map(pvCard).join('')}</div>
   ${feed.length > feedN ? `<div style="text-align:center;margin-top:20px"><button class="btn soft" id="more">Show more</button></div>` : ''}

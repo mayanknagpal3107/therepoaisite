@@ -97,7 +97,7 @@ function header(opts = {}) {
     </div></header>`;
 }
 function rail(on) {
-  const items = [['discover', 'compass', 'Discover', BASE], ['people', 'users', 'People', BASE + '#people'], ['chats', 'chat', 'Chats', BASE + '#chats'], ['likes', 'heart', 'Saved', BASE + '#saved'], ['studio', 'user', 'My second brain', BASE + 'studio/']];
+  const items = [['discover', 'compass', 'Discover', BASE], ['people', 'users', 'People', BASE + '#people'], ['chats', 'chat', 'Chats', BASE + '#chats'], ['likes', 'heart', 'Saved', BASE + '#saved'], ['studio', 'user', 'My second brain', BASE + 'studio/'], ['council', 'spark', 'Wisdom Circle', '/wisdom-circle/']];
   return `<nav class="rail" aria-label="Main">${items.map(([k, i, t, h]) => `<a href="${h}" class="${on === k ? 'on' : ''}" aria-label="${t}">${ic(i)}<span class="tip">${t}</span></a>`).join('')}<a href="#" class="compose" data-act="perspective" aria-label="Add your perspective">${ic('edit')}<span class="tip">Add your perspective</span></a></nav>`;
 }
 document.addEventListener('click', e => {

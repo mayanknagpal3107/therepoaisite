@@ -171,3 +171,8 @@ a { color: inherit; }
   .msg.bot .me { display: none; } .msg.bot { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .grad-text, .live .chair .orb, .msg.bot.live .me { animation: none; } }
+
+/* quick takes: one line per seat with their photo */
+.md li.take { list-style: none; display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px -22px; padding: 10px 12px; border-radius: 14px; background: var(--w-sunk); }
+.md li.take .av { flex: none; }
+.md li.take b { font-weight: 500; display: block; }

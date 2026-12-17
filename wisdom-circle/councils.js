@@ -31,6 +31,16 @@ const DEFAULTS = [
     seats: [['believer', 'nandan-nilekani'], ['bootstrapped', 'kailash-nadh'], ['funded', 'harshil-mathur'], ['investor', 'sanjay-swamy'], ['founder', 'kunal-shah'], ['expert', 'pramod-varma', 'India Stack and UPI']] },
   { id: 'consumer', name: 'Consumer Brand Council', blurb: 'For D2C and consumer brands: channels, margins, marketing spend and brand heat.', builtin: true,
     seats: [['believer', 'kunal-shah'], ['bootstrapped', 'derek-sivers'], ['funded', 'falguni-nayar'], ['investor', 'kunal-bahl'], ['founder', 'shantanu-deshpande'], ['expert', 'deepinder-goyal', 'unit economics']] },
+  { id: 'ai', name: 'AI Council', blurb: 'For building with AI: what to build, where the moat is, model costs, and when agents are ready.', builtin: true,
+    seats: [['believer', 'sam-altman'], ['bootstrapped', 'paras-chopra'], ['funded', 'aravind-srinivas'], ['investor', 'rajan-anandan'], ['founder', 'dheeraj-pandey'], ['expert', 'arvind-jain', 'enterprise AI']] },
+  { id: 'fundraising', name: 'Fundraising Council', blurb: 'For money decisions: when to raise, how much, at what price, and from whom.', builtin: true,
+    seats: [['believer', 'naval-ravikant'], ['bootstrapped', 'jason-cohen'], ['funded', 'harshil-mathur'], ['investor', 'avnish-bajaj'], ['founder', 'sanjeev-bikhchandani'], ['expert', 'sajith-pai', 'venture math']] },
+  { id: 'devtools', name: 'Developer Tools Council', blurb: 'For products developers use: open source, bottom-up adoption and turning users into revenue.', builtin: true,
+    seats: [['believer', 'jyoti-bansal'], ['bootstrapped', 'dhh'], ['funded', 'ritesh-arora'], ['investor', 'dev-khare'], ['founder', 'tanmai-gopal'], ['expert', 'joel-spolsky', 'developer products']] },
+  { id: 'deeptech', name: 'Deep Tech Council', blurb: 'For hardware, EV, space and other long, capital-heavy builds from India.', builtin: true,
+    seats: [['believer', 'anand-mahindra'], ['bootstrapped', 'sridhar-vembu'], ['funded', 'tarun-mehta'], ['investor', 'karthik-reddy'], ['founder', 'pawan-kumar-chandana'], ['expert', 'mohandas-pai', 'policy and capital']] },
+  { id: 'creator', name: 'Creator and Media Council', blurb: 'For audience-led businesses: content, community, courses and media.', builtin: true,
+    seats: [['believer', 'nikhil-kamath'], ['bootstrapped', 'ankur-warikoo'], ['funded', 'shradha-sharma'], ['investor', 'siddhartha-ahluwalia'], ['founder', 'raj-shamani'], ['expert', 'amit-varma', 'ideas and audience']] },
 ].map(c => ({ ...c, seats: c.seats.map(([role, pid, field]) => ({ role, pid, field: field || '' })) }));
 
 const KEY = 'repo-wisdom-councils';
