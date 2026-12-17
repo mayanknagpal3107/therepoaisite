@@ -267,6 +267,30 @@ img { display: block; max-width: 100%; }
 .lockup img, .em .lockup img { height: 1.35em; width: auto; display: block; filter: invert(1); }
 .lockup b { font-weight: 500; }
 .lockup small { font: 500 .42em var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .7; align-self: flex-start; margin-left: -.1em; }
+
+/* platform + content */
+.pc { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+.pc-t { position: relative; display: flex; flex-direction: column; gap: 16px; padding: clamp(26px, 3.4vw, 44px); min-height: 520px; border-radius: var(--r-xl, 28px); text-decoration: none; overflow: hidden; transition: transform .3s var(--ease), box-shadow .3s; }
+.pc-t:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.pc-k { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.pc-t b { font: 500 clamp(30px, 3.4vw, 48px)/1.04 var(--font); letter-spacing: -.035em; max-width: 14ch; position: relative; z-index: 1; }
+.pc-t p { margin: 0; font-size: 17px; line-height: 1.55; max-width: 44ch; position: relative; z-index: 1; }
+.pc-t .more { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; position: relative; z-index: 1; }
+.pc-t .more svg { width: 18px; height: 18px; transition: transform .25s var(--ease); }
+.pc-t:hover .more svg { transform: translateX(4px); }
+.plat { background: var(--pg-card); border: 1px solid var(--pg-line); color: var(--pg-ink); }
+.plat .pc-k { color: var(--pg-mute); }
+.plat p { color: var(--pg-mute); }
+.plat .k-orb { position: absolute; right: -8%; bottom: -10%; width: 62%; aspect-ratio: 1; height: auto; opacity: .9; pointer-events: none; }
+.pc-apps { display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 1; margin-top: 8px; }
+.pc-apps span { font-size: 14px; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--pg-line); background: var(--pg); color: var(--pg-ink); }
+.cont { background: #0b0b0c; color: #f3f3f4; border: 1px solid rgba(255,255,255,.08); }
+.cont .pc-k { color: #ff5a5f; }
+.cont .redact { background: #f3f3f4; color: #0b0b0c; padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pc-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+.pc-list li { display: grid; grid-template-columns: 72px 1fr; align-items: baseline; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.12); font-size: 18px; letter-spacing: -.01em; }
+.pc-list small { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+@media (max-width: 900px) { .pc { grid-template-columns: 1fr; } .pc-t { min-height: 0; } .plat { padding-bottom: 150px; } .plat .k-orb { width: 46%; right: -6%; bottom: -14%; } }
 </style>
 <link rel="stylesheet" href="/kit/site-nav.css">
 </head>
@@ -327,39 +351,30 @@ img { display: block; max-width: 100%; }
   <section id="platform" aria-labelledby="pT">
     <div class="wrap">
       <div class="head">
-        <span class="eyebrow">The Repo platform</span>
+        <span class="eyebrow">The Repo, all year</span>
         <h2 id="pT">Learn from people <span class="gtext">who've done it.</span></h2>
-        <p>Open today, in your browser and inside your own AI assistant. Browse everything freely. Sign in once to ask, convene and install.</p>
+        <p>Two ways in, open today. Browse freely, and sign in once to ask.</p>
       </div>
-      <div class="apps">
-        <a class="app lead" href="/second-brain/">
-          <span class="tx">
-            <span class="gl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg></span>
-            <b>Second Brain</b>
-            <p>Ask the second brains of founders, operators and investors. Each one answers in their thinking style, with a source for every claim. Their time doesn't scale. Their second brain does.</p>
-            <ul><li>Startups and entrepreneurship only</li><li>A data coverage score on every brain</li><li>Take a brain into Claude, ChatGPT or Cursor</li></ul>
-            <span class="more">Open Second Brain <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
+      <div class="pc">
+        <a class="pc-t plat" href="/second-brain/">
+          <span class="pc-k">The platform</span>
+          <b>Think with the best founders’ brains.</b>
+          <p>Ask the second brains of founders, operators and investors, and get their perspective in their own thinking style, with a source for every claim. Their time doesn’t scale. Their second brain does.</p>
           <canvas class="k-orb" data-orb data-mood="idle" data-n="700" aria-hidden="true"></canvas>
+          <span class="pc-apps"><span>Second Brain</span><span>Wisdom Circle</span><span>Skills</span></span>
+          <span class="more">Open the platform <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </a>
-        <a class="app" href="/wisdom-circle/">
-          <span class="gl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="1.6"/><circle cx="19" cy="9" r="1.6"/><circle cx="17" cy="18" r="1.6"/><circle cx="7" cy="18" r="1.6"/><circle cx="5" cy="9" r="1.6"/></svg></span>
-          <b>Wisdom Circle</b>
-          <p>Bring one hard decision to a council: a believer, a bootstrapper, a funded founder, an investor and an expert. Quick takes first, then the debate.</p>
-          <span class="more">Convene a council <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <a class="pc-t cont" href="/originals/">
+          <span class="pc-k">Content · Repo Originals</span>
+          <b>What founders only say <span class="redact">behind closed doors.</span></b>
+          <ol class="pc-list">
+            <li><small>Film</small>The Next Kind of Company</li>
+            <li><small>Show</small>Off the Record</li>
+            <li><small>Map</small>India AI, mapped</li>
+            <li><small>Report</small>The Outlier Report</li>
+          </ol>
+          <span class="more">Watch and read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </a>
-        <a class="app" href="/skills/">
-          <span class="gl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.5 4.5 4.5 8.5 9 9-4.5.5-8.5 4.5-9 9-.5-4.5-4.5-8.5-9-9 4.5-.5 8.5-4.5 9-9z"/></svg></span>
-          <b>Skills and connectors</b>
-          <p>The skills the best founders run inside their own AI assistant, and the connectors that plug Repo into Claude, ChatGPT, Cursor or Codex.</p>
-          <span class="more">Browse skills <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </a>
-        <div class="app soon">
-          <span class="badge">Soon</span>
-          <span class="gl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4a3.5 3.5 0 0 1 0 7M18 20a7 7 0 0 0-2-5"/></svg></span>
-          <b>Community</b>
-          <p>Invite-only circles for the Summit shortlist and the award winners. WhatsApp first, with offline meetups.</p>
-        </div>
       </div>
       <div class="signin" id="signin"></div>
     </div>
