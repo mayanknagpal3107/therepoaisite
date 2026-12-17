@@ -397,7 +397,7 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
         <ul class="elig">
           <li><span><b>For the most serious builders:</b> people building companies, from seed to Series B.</span></li>
           <li><span><b>You apply, a council selects, then you’re invited.</b> Applying doesn’t get you a seat.</span></li>
-          <li><span><b>From anywhere in India.</b></span></li>
+          <li><span><b>Apply from anywhere in APAC.</b></span></li>
         </ul>
         <div class="panel">
           <h3>What you’ll share</h3>
