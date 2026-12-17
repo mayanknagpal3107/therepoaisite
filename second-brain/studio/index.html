@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Your twin studio · Repo</title>
+<title>Your second brain studio · Repo</title>
 <link rel="stylesheet" href="/kit/tokens.css">
-<link rel="stylesheet" href="/digital-twin/twin.css">
+<link rel="stylesheet" href="/second-brain/brain.css">
 <script>(()=>{const s=localStorage.getItem('repo-theme');document.documentElement.dataset.theme=s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
 </head>
 <body>
 <div id="hdr"></div>
 <div id="app"></div>
-<script src="/digital-twin/data.js"></script>
-<script src="/digital-twin/app.js"></script>
+<script src="/second-brain/data.js"></script>
+<script src="/second-brain/app.js"></script>
 <script src="/kit/orb.js"></script>
 <script>
 (() => {
-const { D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, toast, modal, closeModal, answer, covTag, topicName, setTheme, fmtAgo, BASE } = T;
+const { D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, toast, modal, closeModal, answer, covTag, topicName, setTheme, fmtAgo, BASE, memKey, forgotten } = T;
 const qs = new URLSearchParams(location.search);
 if (qs.get('u') && D.byId[qs.get('u')]) { S.ownerId = qs.get('u'); save(); }
 const p = D.byId[S.ownerId] || D.byId['mayank-nagpal'];
@@ -70,7 +70,7 @@ function capture(el, opts = {}) {
     $$('.modes button', el).forEach(b => b.classList.toggle('on', b.dataset.m === mode));
     if (mode === 'type') body.innerHTML = `<textarea class="textarea" placeholder="${esc(ph)}"></textarea>`;
     if (mode === 'paste') body.innerHTML = `<textarea class="textarea" placeholder="Paste anything: an old email, a LinkedIn post, notes, a doc. We pull out the answer."></textarea>`;
-    if (mode === 'link') body.innerHTML = `<input class="input" placeholder="Podcast, YouTube or article where you\u2019ve said this"><p class="note muted" style="font-size:13px;margin:8px 0 0">We\u2019ll find the moment you talk about it and learn from that. You can also just press play below and listen to your twin explain it back.</p>`;
+    if (mode === 'link') body.innerHTML = `<input class="input" placeholder="Podcast, YouTube or article where you\u2019ve said this"><p class="note muted" style="font-size:13px;margin:8px 0 0">We\u2019ll find the moment you talk about it and learn from that. You can also just press play below and listen to your second brain explain it back.</p>`;
     if (mode === 'voice') {
       body.innerHTML = `<div class="soft-card" style="padding:16px;text-align:center"><button type="button" class="btn dark" id="recb">${ic('mic')}Hold a 30-second voice note</button><div class="rec" style="display:none"><span class="dotr"></span><span class="wave">${'<i></i>'.repeat(40)}</span><span class="tm">0:00</span></div><textarea class="textarea" style="display:none;margin-top:12px;text-align:left" placeholder="Transcript"></textarea></div>`;
       const b = $('#recb', body), rec = $('.rec', body), ta = $('textarea', body); let s = 0, iv;
@@ -94,7 +94,7 @@ const QUICK = [
   ['What advice do you give every first-time founder?', 'Talk to customers before you write code.'],
   ['What\u2019s a mistake you made that others should avoid?', 'I hired too fast before we knew what we needed.'],
   ['Who should reach out to you, and for what?', 'Seed-stage SaaS founders thinking about global pricing.'],
-  ['What should your twin never answer for you?', 'Anything about my personal investments.']
+  ['What should your second brain never answer for you?', 'Anything about my personal investments.']
 ];
 function claim(step = 0) {
   $('#hdr').innerHTML = header({ line: true });
@@ -104,15 +104,15 @@ function claim(step = 0) {
   const inv = S.invites[id];
   if (step === 0) {
     wrap(`<div style="display:flex;align-items:center;gap:14px;margin:22px 0 6px">${av(p, 64, 'sq')}<div><b style="font-weight:500;font-size:18px">${esc(p.n)}</b><div class="muted" style="font-size:14px">${esc(p.role)}</div></div></div>
-      <h2>Your twin is ready for you to check.</h2>
-      <p class="lead">${inv ? 'Repo invited you to claim it. ' : ''}We drafted ${esc(first)}\u2019s twin from what you\u2019ve already said in public: ${esc(p.st[3])} podcast episodes, ${esc(p.st[1])} posts and more. Take five minutes to make it sound like you. Nothing goes live until you say so.</p>
+      <h2>Your second brain is ready for you to check.</h2>
+      <p class="lead">${inv ? 'Repo invited you to claim it. ' : ''}We drafted ${esc(first)}\u2019s second brain from what you\u2019ve already said in public: ${esc(p.st[3])} podcast episodes, ${esc(p.st[1])} posts and more. Take five minutes to make it sound like you. Nothing goes live until you say so.</p>
       <div class="soft-card" style="padding:16px 18px">${[['shield', 'Verify it\u2019s you', 'One tap with LinkedIn, or a code by SMS'], ['link', 'Connect what you want', 'Public sources are already found. Private ones are optional.'], ['thumbUp', 'Say good or bad', 'Swipe through a few answers. Fix the bad ones by voice or text.']].map(([i, t, s]) => `<div class="setrow"><span class="ic">${ic(i)}</span><span class="t"><b>${t}</b><small>${s}</small></span></div>`).join('')}</div>
       <div class="foot-acts"><button class="btn grad lg block" id="nx">Get started ${ic('arrow')}</button></div><p class="fine">Demo: ${esc(p.n)} has not been invited for real. This shows the flow.</p>`);
     $('#nx').onclick = () => claim(1);
   }
   if (step === 1) {
-    wrap(`<h2>Verify it\u2019s you</h2><p class="lead">So nobody else can edit your twin.</p>
-      <div class="optlist"><button class="opt" data-v="LinkedIn"><span class="ic" style="font:700 13px var(--font)">in</span><span><b>Verify with LinkedIn</b><small>Fastest. We match your profile to the twin.</small></span></button><button class="opt" data-v="X"><span class="ic" style="font:700 13px var(--font)">X</span><span><b>Verify with X</b></span></button></div>
+    wrap(`<h2>Verify it\u2019s you</h2><p class="lead">So nobody else can edit your second brain.</p>
+      <div class="optlist"><button class="opt" data-v="LinkedIn"><span class="ic" style="font:700 13px var(--font)">in</span><span><b>Verify with LinkedIn</b><small>Fastest. We match your profile to the second brain.</small></span></button><button class="opt" data-v="X"><span class="ic" style="font:700 13px var(--font)">X</span><span><b>Verify with X</b></span></button></div>
       <div class="or">or get a code</div>
       <div style="display:flex;gap:8px"><input class="input" style="width:96px" value="+91" aria-label="Country code"><input class="input" id="ph" placeholder="Phone number" inputmode="tel"></div>
       <div id="otpw" style="display:none;text-align:center;margin-top:18px"><div class="muted" style="font-size:14px">Enter the 4-digit code. Demo code: <b>2027</b></div><div class="otp">${'<input maxlength="1" inputmode="numeric">'.repeat(4)}</div></div>
@@ -125,7 +125,7 @@ function claim(step = 0) {
   if (step === 2) {
     const det = autoDetected().map(x => x[0]);
     det.forEach(k => S.sources[id][k] ??= true);
-    wrap(`<h2>What should your twin learn from?</h2><p class="lead">We found these public sources. Untick anything you don\u2019t want used. Private sources are optional and only use what you pick.</p>
+    wrap(`<h2>What should your second brain learn from?</h2><p class="lead">We found these public sources. Untick anything you don\u2019t want used. Private sources are optional and only use what you pick.</p>
       <div class="mono" style="margin-bottom:8px">FOUND IN PUBLIC</div><div class="optlist" id="pub">${PUBLIC.map(([k, n, i, s]) => srcRow(k, n, i, s)).join('')}</div>
       <div class="mono" style="margin:18px 0 8px">PRIVATE, OPTIONAL</div><div class="optlist" id="pri">${PRIVATE.map(([k, n, i, s]) => srcRow(k, n, i, s)).join('')}</div>
       <div class="foot-acts"><button class="btn ghost" id="bk">${ic('left')}Back</button><span class="sp"></span><button class="btn dark lg" id="nx">Continue</button></div>`);
@@ -134,7 +134,7 @@ function claim(step = 0) {
   if (step === 3) quickQ(0, () => claim(4), () => claim(2), bar);
   if (step === 4) tuneView($('#app'), { flow: true, bar, n: 5, done: () => claim(5), back: () => claim(3) });
   if (step === 5) {
-    wrap(`<div class="bigdone"><canvas class="k-orb" data-orb data-mood="excited"></canvas><h2>${esc(first)}\u2019s twin is ready</h2><p class="lead">You verified, picked ${Object.values(S.sources[id]).filter(Boolean).length} sources, answered ${S.custom[id].length} questions and rated ${S.tuned[id].good + S.tuned[id].bad} answers.</p>
+    wrap(`<div class="bigdone"><canvas class="k-orb" data-orb data-mood="excited"></canvas><h2>${esc(first)}\u2019s second brain is ready</h2><p class="lead">You verified, picked ${Object.values(S.sources[id]).filter(Boolean).length} sources, answered ${S.custom[id].length} questions and rated ${S.tuned[id].good + S.tuned[id].bad} answers.</p>
       <div class="optlist" style="text-align:left"><button class="opt on" data-vis="public"><span class="ic">${ic('globe')}</span><span><b>Go live for everyone</b><small>Anyone can chat. Only signed-up founders can request time.</small></span></button><button class="opt" data-vis="members"><span class="ic">${ic('users')}</span><span><b>Repo members only</b><small>Shortlist and circle members</small></span></button><button class="opt" data-vis="private"><span class="ic">${ic('lock')}</span><span><b>Keep private for now</b><small>Only you can test it</small></span></button></div>
       <div class="foot-acts"><button class="btn grad lg block" id="nx">Open my studio</button></div></div>`);
     let vis = 'public'; $$('[data-vis]').forEach(b => b.onclick = () => { $$('[data-vis]').forEach(x => x.classList.remove('on')); b.classList.add('on'); vis = b.dataset.vis; });
@@ -163,7 +163,7 @@ function tuneView(host, o = {}) {
     const item = queue[k];
     const head = o.flow ? `${o.bar}<div class="mono" style="margin-top:22px">RATE YOUR TWIN \u00b7 ${Math.min(k + 1, queue.length)} OF ${queue.length}</div><h2>Does this sound like you?</h2><p class="lead">Tap good or bad. Fix the bad ones in your own words.</p>` : '';
     if (!item) {
-      host.innerHTML = o.flow ? `<div class="flow"><div class="flow-card">${head}<div class="bigdone"><h3 style="font:500 20px var(--font)">All rated</h3></div></div></div>` : `<div class="bigdone card">${ic('check')}<h3 style="font:500 20px var(--font);margin:8px 0">You\u2019re all caught up</h3><p class="muted">${S.tuned[id].good} good, ${S.tuned[id].bad} fixed. New questions arrive as founders chat with your twin.</p><button class="btn soft" id="again">${ic('refresh')}Review again</button></div>`;
+      host.innerHTML = o.flow ? `<div class="flow"><div class="flow-card">${head}<div class="bigdone"><h3 style="font:500 20px var(--font)">All rated</h3></div></div></div>` : `<div class="bigdone card">${ic('check')}<h3 style="font:500 20px var(--font);margin:8px 0">You\u2019re all caught up</h3><p class="muted">${S.tuned[id].good} good, ${S.tuned[id].bad} fixed. New questions arrive as founders chat with your second brain.</p><button class="btn soft" id="again">${ic('refresh')}Review again</button></div>`;
       if (o.flow) return o.done(); $('#again').onclick = () => { S.tuned[id].done = []; save(); tuneView(host, o); }; return;
     }
     const d = draftFor(item);
@@ -177,10 +177,10 @@ function tuneView(host, o = {}) {
     if (o.flow) { $('#bk').onclick = o.back; $('#sk').onclick = o.done; }
     $('#lis').onclick = () => speak(d);
     const nextCard = dir => { const c = $('#tc'); c.classList.add(dir); setTimeout(() => { done.push(item.q); save(); k++; draw(); }, 300); };
-    $('#good').onclick = () => { S.tuned[id].good++; S.custom[id].push({ q: item.q, a: d, via: 'approved', at: Date.now() }); save(); toast('Locked in. Your twin will answer this way.'); nextCard('out-r'); };
+    $('#good').onclick = () => { S.tuned[id].good++; S.custom[id].push({ q: item.q, a: d, via: 'approved', at: Date.now() }); save(); toast('Locked in. Your second brain will answer this way.'); nextCard('out-r'); };
     $('#bad').onclick = () => {
       const fx = $('#fix');
-      fx.innerHTML = `<div class="panel" style="margin-top:12px;animation:rise .35s var(--ease)"><h3>How would you answer it?</h3><p class="note" style="margin:4px 0 0">Talk, type, paste an old post, or point us to a podcast where you said it.</p><div id="cap2"></div><div class="chipset" style="margin:6px 0 12px">${['Too long', 'Too generic', 'Not my view', 'Wrong facts', 'Too formal'].map(x => `<button class="pill">${x}</button>`).join('')}</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn soft" id="cx">Cancel</button><button class="btn dark" id="sv">Teach my twin</button></div></div>`;
+      fx.innerHTML = `<div class="panel" style="margin-top:12px;animation:rise .35s var(--ease)"><h3>How would you answer it?</h3><p class="note" style="margin:4px 0 0">Talk, type, paste an old post, or point us to a podcast where you said it.</p><div id="cap2"></div><div class="chipset" style="margin:6px 0 12px">${['Too long', 'Too generic', 'Not my view', 'Wrong facts', 'Too formal'].map(x => `<button class="pill">${x}</button>`).join('')}</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn soft" id="cx">Cancel</button><button class="btn dark" id="sv">Teach my second brain</button></div></div>`;
       $$('#fix .chipset .pill').forEach(b => b.onclick = () => b.classList.toggle('on'));
       const get = capture($('#cap2'), { start: 1, sample: 'What I actually believe: ' + (p.pv[0] ? p.pv[0].q : 'start with ten customers you can call by name.') });
       $('#cx').onclick = () => fx.innerHTML = '';
@@ -196,7 +196,7 @@ function tuneView(host, o = {}) {
 /* =====================================================================
    STUDIO (after verification)
    ===================================================================== */
-const VIEWS = [['home', 'home', 'Home'], ['tune', 'thumbUp', 'Tune answers'], ['personality', 'spark', 'Personality'], ['knowledge', 'book', 'Knowledge'], ['questions', 'chat', 'Questions'], ['requests', 'inbox', 'Requests'], ['conversations', 'users', 'Conversations'], ['profile', 'user', 'Profile'], ['settings', 'gear', 'Settings']];
+const VIEWS = [['home', 'home', 'Home'], ['tune', 'thumbUp', 'Tune answers'], ['personality', 'spark', 'Personality'], ['knowledge', 'book', 'Knowledge'], ['memory', 'grid', 'Memory'], ['questions', 'chat', 'Questions'], ['requests', 'inbox', 'Requests'], ['conversations', 'users', 'Conversations'], ['profile', 'user', 'Profile'], ['settings', 'gear', 'Settings']];
 const myReq = () => [...S.requests.filter(r => r.to === id), ...SEED_REQ];
 const myUnans = () => [...S.unanswered.filter(u => u.to === id), ...SEED_Q.filter(q => !S.custom[id].some(c => c.q === q.q))];
 const SEED_REQ = [
@@ -214,10 +214,10 @@ function studio(view) {
   $('#app').innerHTML = `<div class="studio"><aside class="side">
     <div class="me">${av(p, 38)}<div><b>${esc(p.n)}</b><small>${S.live && S.live[id] ? 'Live' : 'Private'} \u00b7 ${esc(persona.visibility || 'public')}</small></div></div>
     ${VIEWS.map(([k, i, t]) => `<a href="#${k}" class="${k === view ? 'on' : ''}">${ic(i)}${t}${k === 'requests' && nReq ? `<span class="n">${nReq}</span>` : ''}${k === 'questions' && nQ ? `<span class="n">${nQ}</span>` : ''}</a>`).join('')}
-    <div class="lab">Your twin</div><a href="${BASE}profile/?u=${id}">${ic('eye')}View public profile</a><a href="${BASE}profile/?u=${id}&tab=chat">${ic('chat')}Test chat</a>
+    <div class="lab">Your second brain</div><a href="${BASE}profile/?u=${id}">${ic('eye')}View public profile</a><a href="${BASE}profile/?u=${id}&tab=chat">${ic('chat')}Test chat</a>
     <div class="live"><b><span class="k-live"></span>Learning</b><span class="muted">${S.custom[id].length} answers from you, ${Object.values(S.sources[id]).filter(Boolean).length} sources</span></div>
   </aside><section class="main" id="main"></section></div>`;
-  ({ home: vHome, tune: vTune, personality: vPersona, knowledge: vKnow, questions: vQ, requests: vReq, conversations: vConv, profile: vProf, settings: vSet }[view] || vHome)($('#main'));
+  ({ home: vHome, tune: vTune, personality: vPersona, knowledge: vKnow, memory: vMem, questions: vQ, requests: vReq, conversations: vConv, profile: vProf, settings: vSet }[view] || vHome)($('#main'));
   loadPhotos();
 }
 const mindScore = () => Math.min(100, { Rich: 48, Workable: 30, Thin: 8 }[p.cov] + S.custom[id].length * 4 + Object.values(S.sources[id]).filter(Boolean).length * 3);
@@ -227,7 +227,7 @@ function vHome(m) {
   const tasks = [['Rate 5 answers', 'Two minutes. Good or bad.', 'tune', S.tuned[id].good + S.tuned[id].bad >= 5], ['Answer a founder\u2019s question', myUnans().length + ' waiting for you', 'questions', myUnans().length === 0], ['Add a voice note', 'Anything you told a founder this week', 'knowledge', S.custom[id].some(c => c.via === 'voice')], ['Reply to a request', myReq().filter(r => r.status === 'pending').length + ' founders want time', 'requests', !myReq().some(r => r.status === 'pending')]];
   const pts = [2, 3, 3, 5, 4, 6, 8, 7, 9, 12, 11, 14, 13, 17, 19, 18, 22, 21, 26, 29];
   const W = 600, H = 170, mx = 30, path = pts.map((v, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1) * W).toFixed(1)},${(H - v / mx * H).toFixed(1)}`).join('');
-  m.innerHTML = `<div class="ph"><div><h1>${greet}, ${esc(first)}</h1><p>Here\u2019s what your twin did while you were away.</p></div><div class="acts"><button class="btn ghost sm" id="shr">${ic('share')}Share twin</button><a class="btn dark sm" href="#tune">${ic('thumbUp')}Tune answers</a></div></div>
+  m.innerHTML = `<div class="ph"><div><h1>${greet}, ${esc(first)}</h1><p>Here\u2019s what your second brain did while you were away.</p></div><div class="acts"><button class="btn ghost sm" id="shr">${ic('share')}Share second brain</button><a class="btn dark sm" href="#tune">${ic('thumbUp')}Tune answers</a></div></div>
   <div class="panel"><div class="ph3"><h3>Today\u2019s tasks</h3><span class="muted" style="font-size:13px">${tasks.filter(t => t[3]).length} of ${tasks.length} done</span></div><div class="g2e">${tasks.map(([t, s, h, d]) => `<a class="task ${d ? 'done' : ''}" href="#${h}" style="text-decoration:none"><span class="ck">${d ? ic('check') : ''}</span><span><b>${t}</b><small>${s}</small></span></a>`).join('')}</div></div>
   <div class="g4" style="margin-top:16px">${[['Conversations', 214, '+18%'], ['Unique visitors', 1380, '+9%'], ['Requests', myReq().length, myReq().filter(r => r.status === 'pending').length + ' pending'], ['Answer rate', '91%', 'Up from 84%']].map(([k, v, d]) => `<div class="kpi"><small>${k}</small><b>${v}</b><span class="d">${d}</span></div>`).join('')}</div>
   <div class="g2" style="margin-top:16px">
@@ -236,7 +236,7 @@ function vHome(m) {
       ${[0, .5, 1].map(f => `<line x1="0" x2="${W}" y1="${H * f}" y2="${H * f}" stroke="var(--t-line-2)"/>`).join('')}<path d="${path} L${W},${H} L0,${H}Z" fill="url(#cf)"/><path d="${path}" fill="none" stroke="url(#cg)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
       <text x="0" y="${H + 16}">Nov 18</text><text x="${W / 2 - 20}" y="${H + 16}">Dec 2</text><text x="${W - 46}" y="${H + 16}">Dec 17</text></svg>
       <p class="note">Top topics this month: fundraising (31%), hiring (22%), pricing (17%).</p></div>
-    <div class="panel"><h3>Mind score</h3><div style="display:flex;align-items:center;gap:18px;margin:16px 0"><div class="ring" style="--v:${ms}"><b>${ms}</b></div><div><b style="font-weight:500;font-size:18px">${['Novice', 'Learner', 'Skilled', 'Expert'][lvl]}</b><p class="muted" style="margin:4px 0 0;font-size:14px">${ms < 75 ? 'Rate 5 more answers or add a voice note to level up.' : 'Your twin answers most questions in your voice.'}</p></div></div>
+    <div class="panel"><h3>Mind score</h3><div style="display:flex;align-items:center;gap:18px;margin:16px 0"><div class="ring" style="--v:${ms}"><b>${ms}</b></div><div><b style="font-weight:500;font-size:18px">${['Novice', 'Learner', 'Skilled', 'Expert'][lvl]}</b><p class="muted" style="margin:4px 0 0;font-size:14px">${ms < 75 ? 'Rate 5 more answers or add a voice note to level up.' : 'Your second brain answers most questions in your voice.'}</p></div></div>
       <div class="meter"><i style="width:${ms}%"></i></div><div class="levels">${['Novice', 'Learner', 'Skilled', 'Expert'].map((l, i) => `<span class="${i === lvl ? 'on' : ''}">${l}</span>`).join('')}</div>
       <div style="margin-top:16px;display:grid;gap:8px"><div class="src"><span class="ic">${ic('book')}</span><span class="t">${S.custom[id].length} answers in your words</span></div><div class="src"><span class="ic">${ic('link')}</span><span class="t">${Object.values(S.sources[id]).filter(Boolean).length} sources connected</span></div></div></div>
   </div>`;
@@ -245,12 +245,12 @@ function vHome(m) {
 function vTune(m) { m.innerHTML = `<div class="ph"><div><h1>Tune answers</h1><p>Real questions founders ask. Say good or bad, fix the bad ones in a few seconds.</p></div><div class="acts"><span class="tag green">${ic('thumbUp')}${S.tuned[id].good} good</span><span class="tag rose">${ic('thumbDown')}${S.tuned[id].bad} fixed</span></div></div><div style="max-width:620px" id="tv"></div>`; tuneView($('#tv')); }
 function vPersona(m) {
   const sample = DECK.find(x => x.r) || DECK[0];
-  m.innerHTML = `<div class="ph"><div><h1>Personality</h1><p>How your twin talks. Drag and watch the answer change.</p></div></div>
+  m.innerHTML = `<div class="ph"><div><h1>Personality</h1><p>How your second brain talks. Drag and watch the answer change.</p></div></div>
   <div class="g2"><div class="panel">
     ${[['length', 'Short', 'Detailed'], ['warm', 'Formal', 'Casual'], ['blunt', 'Gentle', 'Blunt']].map(([k, a, b]) => `<div class="tone"><span>${a}</span><input type="range" min="0" max="100" value="${persona[k]}" data-k="${k}"><span>${b}</span></div>`).join('')}
     <div class="field" style="margin-top:20px"><label>Never talk about</label><div class="chipset" id="nev">${['Personal finances', 'Politics', 'Family', 'Specific investments', 'Competitors', 'Fundraising terms'].map(x => `<button class="pill ${persona.never.includes(x) ? 'on' : ''}">${x}</button>`).join('')}</div></div>
-    <div class="setrow"><span class="t"><b>Hand off to me</b><small>When the twin isn\u2019t sure, it saves the question and offers founders a way to reach you</small></span><label class="switch"><input type="checkbox" id="ho" ${persona.handoff ? 'checked' : ''}><span></span></label></div>
-    <div class="setrow"><span class="t"><b>Voice twin</b><small>Let founders call your twin. Uses your recorded voice sample.</small></span><label class="switch"><input type="checkbox" id="vo" ${persona.voice ? 'checked' : ''}><span></span></label></div>
+    <div class="setrow"><span class="t"><b>Hand off to me</b><small>When the second brain isn\u2019t sure, it saves the question and offers founders a way to reach you</small></span><label class="switch"><input type="checkbox" id="ho" ${persona.handoff ? 'checked' : ''}><span></span></label></div>
+    <div class="setrow"><span class="t"><b>Voice calls</b><small>Let founders call your second brain. Uses your recorded voice sample.</small></span><label class="switch"><input type="checkbox" id="vo" ${persona.voice ? 'checked' : ''}><span></span></label></div>
   </div>
   <div class="preview"><div class="panel"><div class="mono">LIVE PREVIEW</div><div class="tune" style="box-shadow:none;border:0;padding:12px 0 0"><div class="asked">${ic('users')}A founder asks</div><div class="q" style="font-size:19px">${esc(sample.q)}</div><div class="draft">${av(p, 28)}<div id="pv">${esc(draftFor(sample))}</div></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost sm" id="lis">${ic('play')}Listen</button></div></div></div></div></div>`;
   $$('input[type=range]', m).forEach(r => r.oninput = () => { persona[r.dataset.k] = +r.value; save(); $('#pv').textContent = draftFor(sample); });
@@ -263,10 +263,10 @@ function vPersona(m) {
 function vKnow(m) {
   const items = [...S.custom[id].map(c => ({ kind: { voice: 'Voice note', paste: 'Pasted', link: 'Link', type: 'Q&A', approved: 'Approved answer' }[c.via] || 'Q&A', title: c.q, at: c.at })), ...S.added.map(a => ({ ...a }))].sort((a, b) => b.at - a.at);
   const words = S.custom[id].reduce((n, c) => n + c.a.split(/\s+/).length, 0) + ({ Rich: 840000, Workable: 210000, Thin: 9000 }[p.cov]);
-  m.innerHTML = `<div class="ph"><div><h1>Knowledge</h1><p>Everything your twin knows. Add anything: talk, paste, drop a file or a link.</p></div></div>
+  m.innerHTML = `<div class="ph"><div><h1>Knowledge</h1><p>Everything your second brain knows. Add anything: talk, paste, drop a file or a link.</p></div></div>
   <div class="g4">${[['Mind score', mindScore()], ['Words trained', words.toLocaleString('en-IN')], ['Sources', Object.values(S.sources[id]).filter(Boolean).length], ['Your answers', S.custom[id].length]].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('')}</div>
   <div class="g2" style="margin-top:16px"><div>
-    <div class="panel"><div class="ph3"><h3>${ic('spark')}Add anything</h3><span class="muted" style="font-size:13px">We figure out what it is</span></div><div id="addcap"></div><div style="display:flex;justify-content:flex-end"><button class="btn dark" id="addb">Add to my twin</button></div>
+    <div class="panel"><div class="ph3"><h3>${ic('spark')}Add anything</h3><span class="muted" style="font-size:13px">We figure out what it is</span></div><div id="addcap"></div><div style="display:flex;justify-content:flex-end"><button class="btn dark" id="addb">Add to my second brain</button></div>
       <label class="drop" style="display:block;margin-top:12px" id="drop">${ic('file')}<b>Drop a file or browse</b>PDF, doc, slides or audio<input type="file" hidden id="fi" multiple></label></div>
     <div class="panel"><div class="ph3"><h3>Public sources</h3><span class="muted" style="font-size:13px">Sync automatically</span></div><div class="optlist" id="pubs">${PUBLIC.map(([k, n, i, s]) => srcRow(k, n, i, s)).join('')}</div></div>
     <div class="panel"><div class="ph3"><h3>Private files and notes</h3><span class="muted" style="font-size:13px">Only what you pick</span></div><div class="optlist" id="pris">${PRIVATE.map(([k, n, i, s]) => srcRow(k, n, i, s)).join('')}</div></div>
@@ -275,17 +275,82 @@ function vKnow(m) {
     <div class="panel"><div class="ph3"><h3>Recently added</h3></div>${items.length ? items.slice(0, 8).map(x => `<div class="src" style="margin-bottom:8px"><span class="ic">${ic(x.kind === 'Voice note' ? 'mic' : x.kind === 'Link' ? 'link' : x.kind === 'File' ? 'file' : 'note')}</span><span class="t">${esc(x.title.slice(0, 60))}<small>${x.kind} \u00b7 ${fmtAgo(x.at)} ago</small></span><span class="tag green">Learned</span></div>`).join('') : `<div class="empty" style="padding:24px">${ic('book')}<p>Nothing added yet.</p></div>`}</div>
   </div></div>`;
   const get = capture($('#addcap'), { start: 2, placeholder: 'Paste a post, notes or an email' });
-  $('#addb').onclick = () => { const v = get(); if (!v) return toast('Add something first'); S.custom[id].push({ q: v.text.slice(0, 60), a: v.text, via: v.mode, at: Date.now() }); save(); toast('Added. Your twin learned it.'); vKnow(m); };
+  $('#addb').onclick = () => { const v = get(); if (!v) return toast('Add something first'); S.custom[id].push({ q: v.text.slice(0, 60), a: v.text, via: v.mode, at: Date.now() }); save(); toast('Added. Your second brain learned it.'); vKnow(m); };
   const fi = $('#fi'), dr = $('#drop'), addFiles = fs => { [...fs].forEach(f => S.added.unshift({ kind: 'File', title: f.name, at: Date.now() })); save(); toast(fs.length + ' file' + (fs.length > 1 ? 's' : '') + ' added'); vKnow(m); };
   fi.onchange = () => addFiles(fi.files);
   dr.ondragover = e => { e.preventDefault(); dr.classList.add('over'); }; dr.ondragleave = () => dr.classList.remove('over'); dr.ondrop = e => { e.preventDefault(); addFiles(e.dataTransfer.files); };
   bindSrc(m);
 }
+/* ---------- memory: see what it remembers, forget with a log ---------- */
+const KLBL = { thesis: 'Thesis', achievement: 'Achievement', perspective: 'Perspective', note: 'Note', answer: 'Your answer', source: 'Source' };
+function memItems() {
+  const it = [];
+  it.push({ kind: 'thesis', text: p.th, from: 'Public profile' });
+  p.a.forEach(x => it.push({ kind: 'achievement', text: x, from: 'Public profile' }));
+  p.pv.forEach(v => it.push({ kind: 'perspective', text: v.q, from: topicName(v.t) + ' \u00b7 public talk' }));
+  (p.kb || []).forEach(([k, a, src]) => it.push({ kind: 'note', text: a, from: src }));
+  (S.custom[id] || []).filter(c => c.via !== 'skip').forEach(c => it.push({ kind: 'answer', text: c.q + ' ' + c.a, show: c.a, q: c.q, from: 'You \u00b7 ' + fmtAgo(c.at) + ' ago' }));
+  [...PUBLIC, ...PRIVATE].filter(x => S.sources[id][x[0]]).forEach(([k, n]) => it.push({ kind: 'source', text: n, src: k, from: 'Connected source' }));
+  return it.filter(x => !forgotten(id, x.kind, x.text));
+}
+function forget(items, reason, via) {
+  S.forgot = S.forgot || {}; S.forgot[id] = S.forgot[id] || [];
+  S.memlog = S.memlog || {}; S.memlog[id] = S.memlog[id] || [];
+  const v = S.verified[id] || {};
+  items.forEach(x => {
+    S.forgot[id].push(memKey(x.kind, x.text));
+    if (x.kind === 'source' && x.src) S.sources[id][x.src] = false;
+    S.memlog[id].unshift({ at: Date.now(), kind: x.kind, text: (x.show || x.text).slice(0, 140), reason, by: p.n + (v.how ? ' (verified via ' + v.how + ')' : ''), via });
+  });
+  save();
+}
+function vMem(m) {
+  let f = 'all', q = '';
+  const draw = () => {
+    const all = memItems(), log = (S.memlog || {})[id] || [];
+    const list = all.filter(x => (f === 'all' || x.kind === f) && (!q || (x.show || x.text).toLowerCase().includes(q)));
+    const counts = Object.keys(KLBL).map(k => [k, all.filter(x => x.kind === k).length]).filter(([, n]) => n);
+    m.innerHTML = `<div class="ph"><div><h1>Memory</h1><p>Everything your second brain remembers about you. Delete anything; every deletion is logged.</p></div></div>
+    <div class="panel"><div class="ph3"><h3>${ic('spark')}Tell it what to forget</h3><span class="muted" style="font-size:13px">e.g. \u201cforget what I said about crypto\u201d</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="input" id="nlq" style="flex:1;min-width:200px" placeholder="Forget anything about\u2026"><button class="btn dark" id="nlb">Find</button></div><div id="nlr"></div></div>
+    <div class="panel"><div class="ph3"><h3>What it remembers <span class="muted" style="font-weight:400">${all.length}</span></h3><input class="input" id="mq" style="max-width:220px;padding:8px 12px" placeholder="Search memory" value="${esc(q)}"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><button class="pill ${f === 'all' ? 'on' : ''}" data-f="all">All</button>${counts.map(([k, n]) => `<button class="pill ${f === k ? 'on' : ''}" data-f="${k}">${KLBL[k]} ${n}</button>`).join('')}</div>
+      <div style="display:grid;gap:8px">${list.length ? list.map((x, i) => `<div class="src"><span class="t">${x.q ? `<b style="font-weight:500">${esc(x.q.slice(0, 80))}</b><br>` : ''}${esc((x.show || x.text).slice(0, 180))}<small>${KLBL[x.kind]} \u00b7 ${esc(x.from || '')}</small></span><button class="btn ghost sm" data-del="${all.indexOf(x)}">${ic('x')}Delete</button></div>`).join('') : `<div class="empty" style="padding:24px">${ic('book')}<p>Nothing here.</p></div>`}</div></div>
+    <div class="panel"><div class="ph3"><h3>Deletion log <span class="muted" style="font-weight:400">${log.length}</span></h3>${log.length ? '<button class="btn soft sm" id="csv">Export CSV</button>' : ''}</div>
+      ${log.length ? `<div style="overflow-x:auto"><table class="tbl" style="min-width:640px"><tr><th>When</th><th>What</th><th>Type</th><th>Why</th><th>By</th><th>How</th></tr>${log.map(l => `<tr><td>${new Date(l.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</td><td>${esc(l.text.slice(0, 70))}</td><td>${KLBL[l.kind]}</td><td>${esc(l.reason)}</td><td>${esc(l.by)}</td><td>${esc(l.via)}</td></tr>`).join('')}</table></div>` : '<p class="note">No deletions yet. When you delete something it is logged here with the time, reason and who did it.</p>'}
+      <p class="note" style="margin-top:10px">Prototype: the log lives in this browser. In production it is append-only and kept server-side for audit; deleted items are also purged from the search index.</p></div>`;
+    $$('[data-f]', m).forEach(b => b.onclick = () => { f = b.dataset.f; draw(); });
+    const mq = $('#mq'); mq.oninput = () => { q = mq.value.toLowerCase(); const pos = mq.selectionStart; draw(); const n = $('#mq'); n.focus(); n.setSelectionRange(pos, pos); };
+    $$('[data-del]', m).forEach(b => b.onclick = () => confirmDel([all[+b.dataset.del]], 'Delete button'));
+    $('#nlb').onclick = () => {
+      const words = ($('#nlq').value.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => w.length > 3 && !['forget', 'delete', 'remove', 'about', 'what', 'said', 'that', 'everything', 'anything', 'stuff'].includes(w));
+      if (!words.length) return toast('Say what to forget');
+      const stems = words.map(w => w.length > 6 ? w.slice(0, 6) : w), hits = all.filter(x => stems.some(w => (x.text + ' ' + (x.from || '')).toLowerCase().includes(w)));
+      $('#nlr').innerHTML = hits.length ? `<p class="note" style="margin:12px 0 8px">Found ${hits.length} memor${hits.length > 1 ? 'ies' : 'y'}. Check before deleting:</p><div style="display:grid;gap:6px">${hits.slice(0, 8).map(x => `<div class="src"><span class="t">${esc((x.show || x.text).slice(0, 140))}<small>${KLBL[x.kind]}</small></span></div>`).join('')}</div><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn dark sm" id="nlgo">Forget ${hits.length}</button></div>` : '<p class="note" style="margin-top:12px">Nothing in memory matches that.</p>';
+      if (hits.length) $('#nlgo').onclick = () => confirmDel(hits, 'Asked in words: \u201c' + $('#nlq').value.slice(0, 60) + '\u201d');
+    };
+    const csv = $('#csv'); if (csv) csv.onclick = () => {
+      const rows = [['When', 'What', 'Type', 'Why', 'By', 'How'], ...log.map(l => [new Date(l.at).toISOString(), l.text, KLBL[l.kind], l.reason, l.by, l.via])];
+      const blob = new Blob([rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = id + '-memory-deletion-log.csv'; a.click();
+    };
+  };
+  const confirmDel = (items, via) => {
+    let reason = 'Out of date';
+    modal(`<h2>Forget ${items.length > 1 ? items.length + ' memories' : 'this'}?</h2><p class="note" style="margin:6px 0 12px">${items.length === 1 ? esc((items[0].show || items[0].text).slice(0, 160)) : 'Your second brain stops using these in answers.'}</p>
+      <p style="font-size:13px;margin-bottom:8px">Why? (goes in the log)</p><div style="display:flex;gap:6px;flex-wrap:wrap" id="rs">${['Out of date', 'Not my view', 'Private', 'Wrong'].map((r, i) => `<button class="pill ${i ? '' : 'on'}" data-r="${r}">${r}</button>`).join('')}</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px"><button class="btn ghost" id="mc">Cancel</button><button class="btn dark" id="mg">Delete and log it</button></div>`);
+    $$('[data-r]').forEach(b => b.onclick = () => { reason = b.dataset.r; $$('[data-r]').forEach(x => x.classList.toggle('on', x === b)); });
+    $('#mc').onclick = closeModal;
+    $('#mg').onclick = () => { forget(items, reason, via); closeModal(); toast(items.length > 1 ? items.length + ' memories forgotten and logged' : 'Forgotten and logged'); draw(); };
+  };
+  draw();
+}
 function vQ(m) {
   const list = myUnans();
-  m.innerHTML = `<div class="ph"><div><h1>Questions</h1><p>Things founders asked that your twin couldn\u2019t answer. Answer once and it learns forever.</p></div></div>
+  m.innerHTML = `<div class="ph"><div><h1>Questions</h1><p>Things founders asked that your second brain couldn\u2019t answer. Answer once and it learns forever.</p></div></div>
   <div style="max-width:720px">${list.length ? list.map(u => `<div class="uq" data-q="${esc(u.q)}"><p class="q">${esc(u.q)}</p><div class="m">Asked by ${esc(u.from)} \u00b7 ${fmtAgo(u.at)} ago</div><div class="ans"></div><div class="row"><button class="btn ghost sm" data-skip>Skip</button><button class="btn soft sm" data-voice>${ic('mic')}Voice</button><button class="btn dark sm" data-ans>Answer</button></div></div>`).join('')
-  : `<div class="empty card">${ic('chat')}<h3>No open questions</h3><p>Questions your twin couldn\u2019t answer show up here.</p></div>`}</div>`;
+  : `<div class="empty card">${ic('chat')}<h3>No open questions</h3><p>Questions your second brain couldn\u2019t answer show up here.</p></div>`}</div>`;
   $$('.uq', m).forEach(el => {
     const q = el.dataset.q; let get;
     const open = start => { get = capture($('.ans', el), { start, sample: 'My honest take: it depends on cash, but I would only do services if the clients are your future product users.' }); $('[data-ans]', el).textContent = 'Add to mind'; $('[data-ans]', el).onclick = commit; };
@@ -298,14 +363,14 @@ function vReq(m) {
   let f = 'all';
   const draw = () => {
     const list = myReq().filter(r => f === 'all' || r.kind === f);
-    m.innerHTML = `<div class="ph"><div><h1>Requests</h1><p>Founders who want time with the real you, with their twin chat as context.</p></div><div class="seg" id="rf">${['all', 'online', 'offline'].map(k => `<button class="${k === f ? 'on' : ''}" data-f="${k}">${k === 'all' ? 'All' : k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div></div>
+    m.innerHTML = `<div class="ph"><div><h1>Requests</h1><p>Founders who want time with the real you, with their second brain chat as context.</p></div><div class="seg" id="rf">${['all', 'online', 'offline'].map(k => `<button class="${k === f ? 'on' : ''}" data-f="${k}">${k === 'all' ? 'All' : k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div></div>
     <div style="max-width:780px">${list.map(r => `<div class="req">${av({ id: 'r' + r.from, n: r.from }, 44)}<div class="t"><b>${esc(r.from)}</b> <span class="muted" style="font-size:13px">${esc(r.role)} \u00b7 ${esc(r.stage)} \u00b7 ${esc(r.city)}</span><p>${esc(r.msg)}</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="tag ${r.kind === 'online' ? 'blue' : 'amber'}">${ic(r.kind === 'online' ? 'video' : 'pin')}${esc(r.way)}</span><span class="tag">${fmtAgo(r.at)} ago</span></div>
-      <div class="acts">${r.status === 'pending' ? `<button class="btn dark sm" data-acc="${r.id}">${ic('calendar')}Accept and pick a time</button><button class="btn soft sm" data-twin="${r.id}">Let my twin reply</button><button class="btn ghost sm" data-dec="${r.id}">Decline</button>` : `<span class="tag ${r.status === 'accepted' ? 'green' : ''}">${r.status === 'accepted' ? 'Accepted \u00b7 ' + esc(r.slot || '') : r.status === 'twin' ? 'Twin replied' : 'Declined'}</span>`}</div></div></div>`).join('') || `<div class="empty card">${ic('inbox')}<h3>No requests</h3></div>`}</div>`;
+      <div class="acts">${r.status === 'pending' ? `<button class="btn dark sm" data-acc="${r.id}">${ic('calendar')}Accept and pick a time</button><button class="btn soft sm" data-twin="${r.id}">Let my second brain reply</button><button class="btn ghost sm" data-dec="${r.id}">Decline</button>` : `<span class="tag ${r.status === 'accepted' ? 'green' : ''}">${r.status === 'accepted' ? 'Accepted \u00b7 ' + esc(r.slot || '') : r.status === 'second brain' ? 'Second brain replied' : 'Declined'}</span>`}</div></div></div>`).join('') || `<div class="empty card">${ic('inbox')}<h3>No requests</h3></div>`}</div>`;
     $$('#rf [data-f]', m).forEach(b => b.onclick = () => { f = b.dataset.f; draw(); });
     const set = (rid, st, slot) => { const r = myReq().find(x => String(x.id) === String(rid)); r.status = st; if (slot) r.slot = slot; save(); draw(); };
     $$('[data-acc]', m).forEach(b => b.onclick = () => { const md = modal(`<h3>Pick a time</h3><p class="sub">We\u2019ll send an invite to both of you.</p><div class="optlist">${['Thu 19 Dec, 5:00 pm', 'Fri 20 Dec, 11:30 am', 'Mon 23 Dec, 6:00 pm', 'At Repo Summit, Bengaluru'].map(s => `<button class="opt" data-s="${s}"><span class="ic">${ic('calendar')}</span><span><b>${s}</b></span></button>`).join('')}</div>`); $$('[data-s]', md).forEach(x => x.onclick = () => { closeModal(true); set(b.dataset.acc, 'accepted', x.dataset.s); toast('Invite sent'); }); });
     $$('[data-dec]', m).forEach(b => b.onclick = () => { set(b.dataset.dec, 'declined'); toast('Declined politely'); });
-    $$('[data-twin]', m).forEach(b => b.onclick = () => { set(b.dataset.twin, 'twin'); toast('Your twin sent an answer and kept you posted'); });
+    $$('[data-twin]', m).forEach(b => b.onclick = () => { set(b.dataset.twin, 'second brain'); toast('Your second brain sent an answer and kept you posted'); });
     loadPhotos();
   };
   draw();
@@ -318,7 +383,7 @@ function vConv(m) {
     { who: 'Anonymous visitor', at: Date.now() - 3.6e6 * 26, msgs: [{ r: 'me', t: 'Would you raise venture money again?' }, { r: 'ai', t: `I haven\u2019t talked about that in public, so I won\u2019t guess. I\u2019ve passed it to the real ${first}.` }] }];
   let sel = 0;
   const draw = () => {
-    m.innerHTML = `<div class="ph"><div><h1>Conversations</h1><p>What founders asked your twin. Flag anything that doesn\u2019t sound like you.</p></div></div>
+    m.innerHTML = `<div class="ph"><div><h1>Conversations</h1><p>What founders asked your second brain. Flag anything that doesn\u2019t sound like you.</p></div></div>
     <div class="convo-list"><div class="card" style="padding:8px;align-self:start">${convs.map((c, i) => `<button class="cl-item ${i === sel ? 'on' : ''}" data-i="${i}">${av({ id: 'c' + c.who, n: c.who }, 40)}<span class="t"><b>${esc(c.who)}<span>${fmtAgo(c.at)}</span></b><small>${esc(c.msgs.at(-1).t)}</small></span></button>`).join('')}</div>
     <div class="panel">${convs[sel].msgs.map(x => `<div class="msg ${x.r === 'me' ? 'me' : 'ai'}" style="animation:none">${x.r === 'ai' ? av(p, 30) : ''}<div class="b">${esc(x.t)}</div></div>`).join('')}<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn ghost sm" id="flag">${ic('thumbDown')}Doesn\u2019t sound like me</button><button class="btn soft sm" id="ok">${ic('thumbUp')}Good</button></div></div></div>`;
     $$('[data-i]', m).forEach(b => b.onclick = () => { sel = +b.dataset.i; draw(); });
@@ -349,20 +414,20 @@ function vSet(m) {
   <div class="mono" style="margin:0 0 8px">PREFERENCES</div><div class="panel" style="padding:4px 18px">
     <div class="setrow"><span class="ic">${ic('globe')}</span><span class="t"><b>Who can chat</b><small>Everyone sees your profile; this decides who can talk</small></span><select class="select" style="width:auto" id="vis">${['public', 'members', 'private'].map(v => `<option value="${v}" ${persona.visibility === v ? 'selected' : ''}>${{ public: 'Everyone', members: 'Repo members', private: 'Only me' }[v]}</option>`).join('')}</select></div>
     <div class="setrow"><span class="ic">${ic('users')}</span><span class="t"><b>Who can request time</b><small>Online calls, voice notes and offline meetings</small></span><select class="select" style="width:auto"><option>Signed-up founders</option><option>Repo shortlist only</option><option>Repo circle only</option><option>Nobody</option></select></div>
-    <div class="setrow"><span class="ic">${ic('chat')}</span><span class="t"><b>Chat</b><small>Let visitors talk to your twin</small></span><label class="switch"><input type="checkbox" checked><span></span></label></div>
+    <div class="setrow"><span class="ic">${ic('chat')}</span><span class="t"><b>Chat</b><small>Let visitors talk to your second brain</small></span><label class="switch"><input type="checkbox" checked><span></span></label></div>
     <div class="setrow"><span class="ic">${ic('sun')}</span><span class="t"><b>Theme</b></span><div class="seg" id="th">${['system', 'light', 'dark'].map(t => `<button class="${t === pref ? 'on' : ''}" data-t="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
   </div>
   <div class="mono" style="margin:22px 0 8px">NOTIFICATIONS</div><div class="panel" style="padding:4px 18px">
-    ${[['Weekly digest', 'What founders asked and what your twin said', true], ['New requests', 'WhatsApp and email', true], ['Questions your twin couldn\u2019t answer', 'Daily, in one message', true]].map(([t, s, c]) => `<div class="setrow"><span class="t"><b>${t}</b><small>${s}</small></span><label class="switch"><input type="checkbox" ${c ? 'checked' : ''}><span></span></label></div>`).join('')}
+    ${[['Weekly digest', 'What founders asked and what your second brain said', true], ['New requests', 'WhatsApp and email', true], ['Questions your second brain couldn\u2019t answer', 'Daily, in one message', true]].map(([t, s, c]) => `<div class="setrow"><span class="t"><b>${t}</b><small>${s}</small></span><label class="switch"><input type="checkbox" ${c ? 'checked' : ''}><span></span></label></div>`).join('')}
   </div>
   <div class="mono" style="margin:22px 0 8px">ACCESS</div><div class="panel" style="padding:4px 18px">
     <div class="setrow"><span class="ic">${ic('shield')}</span><span class="t"><b>Verified</b><small>${S.verified[id] ? 'With ' + esc(S.verified[id].how) + ' \u00b7 ' + fmtAgo(S.verified[id].at) + ' ago' : 'Not verified'}</small></span></div>
     <div class="setrow"><span class="ic">${ic('users')}</span><span class="t"><b>Team</b><small>Let a chief of staff tune answers for you</small></span><button class="btn soft sm">Invite</button></div>
-    <div class="setrow"><span class="ic">${ic('lock')}</span><span class="t"><b>Pause twin</b><small>Hide it everywhere until you turn it back on</small></span><button class="btn ghost sm" id="pause">Pause</button></div>
+    <div class="setrow"><span class="ic">${ic('lock')}</span><span class="t"><b>Pause second brain</b><small>Hide it everywhere until you turn it back on</small></span><button class="btn ghost sm" id="pause">Pause</button></div>
   </div></div>`;
   $('#vis').onchange = e => { persona.visibility = e.target.value; save(); toast('Saved'); };
   $$('#th [data-t]').forEach(b => b.onclick = () => { setTheme(b.dataset.t); $$('#th button').forEach(x => x.classList.toggle('on', x === b)); });
-  $('#pause').onclick = () => { S.live = S.live || {}; S.live[id] = false; save(); toast('Twin paused'); };
+  $('#pause').onclick = () => { S.live = S.live || {}; S.live[id] = false; save(); toast('Second brain paused'); };
 }
 
 /* ---------- route ---------- */

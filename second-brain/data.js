@@ -1,6 +1,6 @@
 /* =====================================================================
-   Repo digital twins: demo data.
-   Every twin below is an ILLUSTRATIVE DEMO built from public sources for a
+   Repo second brains: demo data.
+   Every second brain below is an ILLUSTRATIVE DEMO built from public sources for a
    prototype. None of these people has joined, reviewed or endorsed Repo.
    Perspectives are short paraphrases of views they have shared publicly,
    labelled as sample content in the UI.

@@ -13,7 +13,7 @@
       ]
     },
     {
-      "source": "/digital-twin/(.*)",
+      "source": "/second-brain/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -24,13 +24,23 @@
   ],
   "redirects": [
     {
+      "source": "/digital-twin",
+      "destination": "/second-brain/",
+      "permanent": false
+    },
+    {
+      "source": "/digital-twin/:path*",
+      "destination": "/second-brain/:path*",
+      "permanent": false
+    },
+    {
       "source": "/digital-brain",
-      "destination": "/digital-twin/",
+      "destination": "/second-brain/",
       "permanent": false
     },
     {
       "source": "/digital-brain/:path*",
-      "destination": "/digital-twin/:path*",
+      "destination": "/second-brain/:path*",
       "permanent": false
     }
   ]

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Repo digital twins: shared runtime for every page.
+   Repo second brains: shared runtime for every page.
    Theme, icons, avatars and photos, state in localStorage, modals
    (sign-up, talk to the real person, share), toast and the chat engine.
    ===================================================================== */
@@ -7,7 +7,7 @@
 const D = window.TWIN;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const BASE = '/digital-twin/';
+const BASE = '/second-brain/';
 
 /* ---------- theme ---------- */
 const root = document.documentElement;
@@ -88,7 +88,7 @@ async function loadPhotos() {
 function header(opts = {}) {
   const u = S.user;
   return `<header class="top ${opts.line ? 'line' : ''}" id="top">
-    <a class="logo" href="${BASE}"><span class="dot"></span>Repo<small>Twins</small></a>
+    <a class="logo" href="${BASE}"><span class="dot"></span>Repo<small>Second Brain</small></a>
     <div class="mid">${opts.mid || ''}</div>
     <div class="right">
       <button class="icon-btn mode" data-act="theme" aria-label="Switch light or dark">${ic('moon', 'moon')}${ic('sun', 'sun')}</button>
@@ -97,7 +97,7 @@ function header(opts = {}) {
     </div></header>`;
 }
 function rail(on) {
-  const items = [['discover', 'compass', 'Discover', BASE], ['people', 'users', 'People', BASE + '#people'], ['chats', 'chat', 'Chats', BASE + '#chats'], ['likes', 'heart', 'Saved', BASE + '#saved'], ['studio', 'user', 'My twin', BASE + 'studio/']];
+  const items = [['discover', 'compass', 'Discover', BASE], ['people', 'users', 'People', BASE + '#people'], ['chats', 'chat', 'Chats', BASE + '#chats'], ['likes', 'heart', 'Saved', BASE + '#saved'], ['studio', 'user', 'My second brain', BASE + 'studio/']];
   return `<nav class="rail" aria-label="Main">${items.map(([k, i, t, h]) => `<a href="${h}" class="${on === k ? 'on' : ''}" aria-label="${t}">${ic(i)}<span class="tip">${t}</span></a>`).join('')}<a href="#" class="compose" data-act="perspective" aria-label="Add your perspective">${ic('edit')}<span class="tip">Add your perspective</span></a></nav>`;
 }
 document.addEventListener('click', e => {
@@ -129,7 +129,7 @@ function toast(msg) { let t = $('#toast'); if (!t) { t = document.createElement(
 /* ---------- sign-up ---------- */
 function signup(opt = {}) {
   const reason = opt.reason || (opt.mode === 'login' ? 'Welcome back' : 'Join Repo');
-  const sub = opt.sub || 'Ask founders\u2019 twins anything about building a company, and request time with the real person.';
+  const sub = opt.sub || 'Ask founders\u2019 second brains anything about building a company, and request time with the real person.';
   const m = modal(`<div class="steps"><i class="on"></i><i></i></div><h3>${esc(reason)}</h3><p class="sub">${esc(sub)}</p>
     <div class="optlist">
       <button class="opt" data-sso="Google"><span class="ic">${ic('globe')}</span><span><b>Continue with Google</b></span></button>
@@ -141,7 +141,7 @@ function signup(opt = {}) {
     <p class="fine">Demo prototype. Nothing is sent anywhere; your details stay in this browser.</p>`);
   const step2 = name => {
     m.innerHTML = `<button class="icon-btn x" data-act="close" aria-label="Close">${ic('x')}</button><div class="steps"><i class="on"></i><i class="on"></i></div>
-      <h3>Tell us about you</h3><p class="sub">Two taps. Twins tailor their answers to your stage.</p>
+      <h3>Tell us about you</h3><p class="sub">Two taps. Second brains tailor their answers to your stage.</p>
       <div class="field"><label>Your name</label><input class="input" id="su-name" value="${esc(name)}"></div>
       <div class="field"><label>I am a</label><div class="chipset" id="su-role">${['Founder', 'Operator', 'Investor', 'Student', 'Other'].map((r, i) => `<button class="pill ${i ? '' : 'on'}">${r}</button>`).join('')}</div></div>
       <div class="field"><label>Stage</label><div class="chipset" id="su-stage">${['Idea', 'Pre-seed', 'Seed', 'Series A+', 'Profitable'].map((r, i) => `<button class="pill ${i === 1 ? 'on' : ''}">${r}</button>`).join('')}</div></div>
@@ -164,8 +164,8 @@ function meMenu() {
     <div class="optlist">
       <a class="opt" href="${BASE}#chats"><span class="ic">${ic('chat')}</span><span><b>My chats</b></span></a>
       <a class="opt" href="${BASE}#saved"><span class="ic">${ic('heart')}</span><span><b>Saved perspectives</b></span></a>
-      <a class="opt" href="${BASE}studio/"><span class="ic">${ic('user')}</span><span><b>My twin studio</b><small>Build your own second brain</small></span></a>
-      <a class="opt" href="${BASE}admin/"><span class="ic">${ic('shield')}</span><span><b>Admin portal</b><small>Invite people to claim their twin</small></span></a>
+      <a class="opt" href="${BASE}studio/"><span class="ic">${ic('user')}</span><span><b>My second brain studio</b><small>Build your own second brain</small></span></a>
+      <a class="opt" href="${BASE}admin/"><span class="ic">${ic('shield')}</span><span><b>Admin portal</b><small>Invite people to claim their second brain</small></span></a>
       <button class="opt" id="lo"><span class="ic">${ic('logout')}</span><span><b>Log out</b></span></button>
     </div>`);
   $('#lo').onclick = () => { S.user = null; save(); closeModal(true); refreshHeader(); toast('Logged out'); };
@@ -184,12 +184,12 @@ function talkToReal(p, preset) {
   requireUser(() => {
     const first = p.n.split(' ')[0];
     const m = modal(`<div style="display:flex;justify-content:center;margin-bottom:10px">${av(p, 64, 'sq')}</div><h3>Talk to the real ${esc(first)}</h3>
-      <p class="sub">Your twin chat gives them context, so the real conversation starts deeper.</p>
+      <p class="sub">Your second brain chat gives them context, so the real conversation starts deeper.</p>
       <div class="seg" style="display:flex;margin:0 auto 14px;width:max-content" id="tr-seg"><button class="on" data-k="online">${ic('globe')}Online</button><button data-k="offline">${ic('pin')}Offline</button></div>
       <div class="optlist" id="tr-ways"></div>
       <div class="field" style="margin-top:14px"><label>What do you want to talk about?</label><textarea class="textarea" id="tr-msg" style="min-height:80px" placeholder="I'm raising a seed round for a B2B SaaS and want your take on pricing for US customers."></textarea></div>
       <button class="btn grad block lg" id="tr-go">Send request</button>
-      <p class="fine">Demo twin built from public sources. ${esc(p.n)} has not joined Repo; in the live product requests go only to people who have claimed their twin.</p>`, 'wide');
+      <p class="fine">Demo second brain built from public sources. ${esc(p.n)} has not joined Repo; in the live product requests go only to people who have claimed their second brain.</p>`, 'wide');
     let kind = preset && preset.startsWith('off') ? 'offline' : 'online', way = null;
     const draw = () => {
       $$('#tr-seg button', m).forEach(b => b.classList.toggle('on', b.dataset.k === kind));
@@ -200,11 +200,11 @@ function talkToReal(p, preset) {
     $('#tr-seg', m).onclick = e => { const b = e.target.closest('button'); if (b) { kind = b.dataset.k; draw(); } };
     $('#tr-ways', m).onclick = e => { const b = e.target.closest('.opt'); if (!b) return; $$('.opt', m).forEach(x => x.classList.remove('on')); b.classList.add('on'); way = b.dataset.w; };
     const ctx = (S.chats[p.id] || []).filter(x => x.r === 'me').map(x => x.t).slice(-2).join(' / ');
-    if (ctx) $('#tr-msg', m).value = 'Following up on my twin chat: ' + ctx;
+    if (ctx) $('#tr-msg', m).value = 'Following up on my second brain chat: ' + ctx;
     $('#tr-go', m).onclick = () => {
       S.requests.unshift({ id: Date.now(), to: p.id, from: S.user.name, role: S.user.role, stage: S.user.stage, city: S.user.city, kind, way, msg: $('#tr-msg', m).value.trim() || 'Would love 20 minutes of your time.', at: Date.now(), status: 'pending' });
       save();
-      m.innerHTML = `<div style="text-align:center;padding:10px 0"><canvas class="k-orb" data-orb data-mood="happy" style="width:110px;margin:0 auto 6px;display:block"></canvas><h3>Request sent</h3><p class="sub">${esc(way)} with ${esc(p.n)}. You\u2019ll hear back here and by email. Meanwhile, keep chatting with the twin.</p><button class="btn dark" data-act="close">Done</button></div>`;
+      m.innerHTML = `<div style="text-align:center;padding:10px 0"><canvas class="k-orb" data-orb data-mood="happy" style="width:110px;margin:0 auto 6px;display:block"></canvas><h3>Request sent</h3><p class="sub">${esc(way)} with ${esc(p.n)}. You\u2019ll hear back here and by email. Meanwhile, keep chatting with the second brain.</p><button class="btn dark" data-act="close">Done</button></div>`;
       window.orbMount && window.orbMount();
     };
   }, { reason: 'Sign up to reach the real ' + p.n.split(' ')[0], sub: 'Free for founders. We share your name, stage and question with them, nothing else.' });
@@ -213,7 +213,7 @@ function talkToReal(p, preset) {
 /* ---------- share ---------- */
 function shareTwin(p) {
   const url = location.origin + BASE + 'profile/?u=' + p.id;
-  modal(`<svg class="qr" viewBox="0 0 29 29" shape-rendering="crispEdges">${qr(p.id)}</svg><h3>${esc(p.n)}\u2019s twin</h3><p class="sub">${esc(p.role)}</p>
+  modal(`<svg class="qr" viewBox="0 0 29 29" shape-rendering="crispEdges">${qr(p.id)}</svg><h3>${esc(p.n)}\u2019s second brain</h3><p class="sub">${esc(p.role)}</p>
     <div class="copy"><span>${esc(url)}</span><button class="btn soft sm" id="cp">${ic('copy')}Copy</button></div>
     <div class="share-row">${['chat', 'mail', 'link', 'share'].map(i => `<button class="circ" aria-label="Share">${ic(i)}</button>`).join('')}</div>`);
   $('#cp').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); toast('Link copied'); };
@@ -229,13 +229,13 @@ function qr(seed) {
 function addPerspective(topic) {
   requireUser(() => {
     const me = { id: 'me-' + S.user.name, n: S.user.name };
-    const m = modal(`<h3 style="text-align:left">Add your perspective</h3><p class="sub" style="text-align:left">${topic ? esc(topic) : 'Share a lesson from building. It goes into your own twin too.'}</p>
+    const m = modal(`<h3 style="text-align:left">Add your perspective</h3><p class="sub" style="text-align:left">${topic ? esc(topic) : 'Share a lesson from building. It goes into your own second brain too.'}</p>
       <div style="display:flex;gap:12px">${av(me, 36)}<div style="flex:1"><b style="font-weight:500">${esc(S.user.name)}</b><textarea class="textarea" id="ap" style="border:0;padding:6px 0;box-shadow:none;min-height:90px" placeholder="What's on your mind?"></textarea></div></div>
       <div style="display:flex;align-items:center;gap:6px;border-top:1px solid var(--t-line-2);padding-top:12px"><button class="icon-btn" id="ap-mic" aria-label="Record">${ic('mic')}</button><span class="sp" style="flex:1"></span><button class="btn grad sm" id="ap-go" disabled>Add</button></div>`);
     const ta = $('#ap', m), go = $('#ap-go', m);
     ta.oninput = () => go.disabled = !ta.value.trim();
     $('#ap-mic', m).onclick = () => { ta.value = 'The thing nobody told me: your first ten customers will tell you exactly what to build if you sit next to them while they use it.'; go.disabled = false; toast('Voice note transcribed'); };
-    go.onclick = () => { S.added.unshift({ kind: 'Perspective', title: ta.value.trim().slice(0, 80), at: Date.now() }); save(); closeModal(true); toast('Perspective added. Your twin learned it too.'); };
+    go.onclick = () => { S.added.unshift({ kind: 'Perspective', title: ta.value.trim().slice(0, 80), at: Date.now() }); save(); closeModal(true); toast('Perspective added. Your second brain learned it too.'); };
   }, { reason: 'Sign up to add your perspective' });
 }
 
@@ -250,18 +250,21 @@ const TOPIC_WORDS = {
   ai: 'ai llm models gpt agents automation', bharat: 'bharat india upi aadhaar stack tier rural consumer', inv: 'investing invest bet portfolio returns'
 };
 const toks = s => (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !STOP.has(w) && w.length > 1);
+const memKey = (kind, text) => kind + ':' + String(text).slice(0, 80);
+const forgotten = (pid, kind, text) => (((S.forgot || {})[pid]) || []).includes(memKey(kind, text));
 function corpus(p) {
-  const c = [];
-  (S.custom[p.id] || []).forEach(x => c.push({ text: x.q + ' ' + x.a, a: x.a, src: 'Answered by ' + p.n.split(' ')[0], w: 2.2 }));
-  (p.kb || []).forEach(([k, a, s]) => c.push({ text: k + ' ' + a, a, src: s, w: 1.4 }));
-  p.pv.forEach(v => c.push({ text: v.q + ' ' + (TOPIC_WORDS[v.t] || ''), a: v.q, src: (D.TOPICS.find(t => t.id === v.t) || {}).name + ' \u00b7 public talk', w: 1 }));
-  c.push({ text: p.th + ' thesis believe worldview philosophy', a: p.th, src: 'Thesis', w: .9 });
-  c.push({ text: p.a.join(' ') + ' achievements built company career story background done', a: 'A few things I have done: ' + p.a.join('; ') + '.', src: 'Public profile', w: .9 });
+  const c = [], gone = (k, t) => forgotten(p.id, k, t);
+  (S.custom[p.id] || []).filter(x => !gone('answer', x.q + ' ' + x.a)).forEach(x => c.push({ text: x.q + ' ' + x.a, a: x.a, src: 'Answered by ' + p.n.split(' ')[0], w: 2.2 }));
+  (p.kb || []).filter(([k, a]) => !gone('note', a)).forEach(([k, a, s]) => c.push({ text: k + ' ' + a, a, src: s, w: 1.4 }));
+  p.pv.filter(v => !gone('perspective', v.q)).forEach(v => c.push({ text: v.q + ' ' + (TOPIC_WORDS[v.t] || ''), a: v.q, src: (D.TOPICS.find(t => t.id === v.t) || {}).name + ' \u00b7 public talk', w: 1 }));
+  if (!gone('thesis', p.th)) c.push({ text: p.th + ' thesis believe worldview philosophy', a: p.th, src: 'Thesis', w: .9 });
+  const ach = p.a.filter(x => !gone('achievement', x));
+  if (ach.length) c.push({ text: ach.join(' ') + ' achievements built company career story background done', a: 'A few things I have done: ' + ach.join('; ') + '.', src: 'Public profile', w: .9 });
   return c;
 }
 function answer(p, q) {
   const t = toks(q), first = p.n.split(' ')[0];
-  if (!t.length || /^(hi|hey|hello|yo|namaste)\b/i.test(q.trim())) return { a: `Hey! I\u2019m ${first}\u2019s twin, built from what ${first} has said in public. Ask me about ${p.ab.slice(0, 2).join(' or ').toLowerCase()}, or anything about building a company.`, src: [], fu: p.ab.slice(0, 3) };
+  if (!t.length || /^(hi|hey|hello|yo|namaste)\b/i.test(q.trim())) return { a: `Hey! I\u2019m ${first}\u2019s second brain, built from what ${first} has said in public. Ask me about ${p.ab.slice(0, 2).join(' or ').toLowerCase()}, or anything about building a company.`, src: [], fu: p.ab.slice(0, 3) };
   const qs = new Set(t); let best = null, bs = 0;
   corpus(p).forEach(c => { const ct = new Set(toks(c.text)); let sc = 0; qs.forEach(w => { if (ct.has(w)) sc += 1; else if ([...ct].some(x => x.length > 4 && (x.startsWith(w) || w.startsWith(x)))) sc += .5; }); sc *= c.w; if (sc > bs) { bs = sc; best = c; } });
   if (!best || bs < 1) return null;
@@ -281,5 +284,5 @@ const topicName = t => (D.TOPICS.find(x => x.id === t) || {}).name || '';
 function orbMount() { if (window.orbMood || window.__orbLoaded) return; window.__orbLoaded = true; const s = document.createElement('script'); s.src = '/kit/orb.js'; document.body.appendChild(s); }
 window.orbMount = orbMount;
 
-window.T = { TOPIC_WORDS, D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, modal, closeModal, toast, signup, requireUser, talkToReal, shareTwin, addPerspective, answer, fmtAgo, covTag, groupName, topicName, setTheme, BASE, toks, hash, initials };
+window.T = { memKey, forgotten, TOPIC_WORDS, D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, modal, closeModal, toast, signup, requireUser, talkToReal, shareTwin, addPerspective, answer, fmtAgo, covTag, groupName, topicName, setTheme, BASE, toks, hash, initials };
 })();
