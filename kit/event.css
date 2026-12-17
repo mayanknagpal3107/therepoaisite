@@ -401,3 +401,14 @@ body.ev-summit .close .big .w.a { color: #42cbfb; } body.ev-awards .close .big .
 .lockup img, .em .lockup img { height: 1.35em; width: auto; display: block; filter: invert(1); }
 .lockup b { font-weight: 500; }
 .lockup small { font: 500 .42em var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .7; align-self: flex-start; margin-left: -.1em; }
+
+/* Ask Repo inside the FAQ (kit/ask.js opens the assistant) */
+.faq-askq { display: inline-flex; align-items: center; gap: 7px; margin: -8px 0 24px; padding: 7px 13px 7px 11px; border: 1px solid var(--pg-line); border-radius: 999px; background: transparent; color: var(--pg-ink); font: 500 14px var(--font); cursor: pointer; transition: background .2s, border-color .2s; }
+.faq-askq:hover { border-color: var(--pg-ink); }
+.faq-askq svg, .faq-ask .fa-star svg { width: 16px; height: 16px; color: #9b72cb; }
+.faq-ask { display: flex; align-items: center; gap: 10px; margin-top: 28px; max-width: 640px; padding: 6px 6px 6px 18px; border: 1px solid var(--pg-line); border-radius: 999px; background: var(--pg); transition: border-color .2s; }
+.faq-ask:focus-within { border-color: var(--pg-ink); }
+.faq-ask .fa-star { display: grid; place-items: center; }
+.faq-ask input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--pg-ink); font: 400 16px var(--font); padding: 10px 0; outline: 0; }
+.faq-ask input::placeholder { color: var(--pg-ink-2); opacity: .8; }
+.faq-ask button { flex: none; border: 0; border-radius: 999px; padding: 11px 20px; background: var(--pg-ink); color: var(--pg); font: 500 15px var(--font); cursor: pointer; }

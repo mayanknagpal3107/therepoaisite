@@ -29,6 +29,15 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/@(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -80,5 +89,15 @@
   },
   "regions": [
     "bom1"
+  ],
+  "rewrites": [
+    {
+      "source": "/@:handle",
+      "destination": "/second-brain/profile/"
+    },
+    {
+      "source": "/@:handle/",
+      "destination": "/second-brain/profile/"
+    }
   ]
 }

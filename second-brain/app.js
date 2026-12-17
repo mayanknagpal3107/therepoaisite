@@ -52,6 +52,10 @@ const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 delete S.user;
 Object.defineProperty(S, 'user', { enumerable: false, get: () => window.Repo ? Repo.user() : null, set: v => { if (!window.Repo) return; if (v) Repo.update(v); else Repo.signOut(); } });
 save();
+/* every second brain gets a shareable username: therepo.../@nithinkamath */
+D.ALL.forEach(p => { p.h = p.h || p.n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''); });
+D.byHandle = Object.fromEntries(D.ALL.flatMap(p => [[p.h, p], [p.id.replace(/-/g, ''), p]]));
+const handleUrl = p => location.origin + '/@' + p.h;
 S.edits = S.edits || {};
 Object.entries(S.edits).forEach(([id, e]) => { if (D.byId[id]) Object.assign(D.byId[id], e); });
 
@@ -172,7 +176,7 @@ function talkToReal(p, preset) {
 
 /* ---------- share ---------- */
 function shareTwin(p) {
-  const url = location.origin + BASE + 'profile/?u=' + p.id;
+  const url = handleUrl(p);
   modal(`<svg class="qr" viewBox="0 0 29 29" shape-rendering="crispEdges">${qr(p.id)}</svg><h3>${esc(p.n)}\u2019s second brain</h3><p class="sub">${esc(p.role)}</p>
     <div class="copy"><span>${esc(url)}</span><button class="btn soft sm" id="cp">${ic('copy')}Copy</button></div>
     <div class="share-row">${['chat', 'mail', 'link', 'share'].map(i => `<button class="circ" aria-label="Share">${ic(i)}</button>`).join('')}</div>`);
@@ -298,5 +302,5 @@ const topicName = t => (D.TOPICS.find(x => x.id === t) || {}).name || '';
 function orbMount() { if (window.orbMood || window.__orbLoaded) return; window.__orbLoaded = true; const s = document.createElement('script'); s.src = '/kit/orb.js'; document.body.appendChild(s); }
 window.orbMount = orbMount;
 
-window.T = { stancesFor, stanceText, toolStack, takeToWork, memKey, forgotten, TOPIC_WORDS, D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, modal, closeModal, toast, signup, requireUser, talkToReal, shareTwin, addPerspective, answer, fmtAgo, covTag, groupName, topicName, setTheme, BASE, toks, hash, initials };
+window.T = { handleUrl, stancesFor, stanceText, toolStack, takeToWork, memKey, forgotten, TOPIC_WORDS, D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, modal, closeModal, toast, signup, requireUser, talkToReal, shareTwin, addPerspective, answer, fmtAgo, covTag, groupName, topicName, setTheme, BASE, toks, hash, initials };
 })();
