@@ -1,0 +1,148 @@
+/* =====================================================================
+   Retakes every screenshot on /flows/ from the real pages.
+   Run from the repo root:   node tools/flow-shots.mjs            (all)
+                             node tools/flow-shots.mjs jury owner (some journeys)
+   Writes /flows/shots/<step id>.jpg and /flows/shots/manifest.json.
+   RULE (Mayank): any change that affects a journey updates /flows/ and
+   reruns this script, so the flows page is always current.
+   Step ids must match the `id` of each step in the J list in flows/index.html.
+   ===================================================================== */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const ROOT = process.cwd(), OUT = path.join(ROOT, 'flows/shots');
+const NOM = '/nominate/?k=nm-demo.eyJuIjoiUml0dSBEZXNhaSIsIm8iOiJOb3J0aHN0YXIgQW5nZWxzIiwiYSI6W10sImwiOjMsImJ5IjoiUmVwbyB0ZWFtIn0';
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.md': 'text/markdown', '.webp': 'image/webp' };
+
+/* a tiny static server with the site's rewrites (/@handle) and folder index pages */
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (p.startsWith('/@')) p = '/second-brain/profile/';
+  let f = path.join(ROOT, p);
+  if (!f.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  if (!fs.existsSync(f) && fs.existsSync(f + '.html')) f += '.html';
+  if (!fs.existsSync(f)) { res.writeHead(404).end('not found'); return; }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, r));
+const B = 'http://localhost:' + server.address().port;
+
+const AISHA = { name: 'Aisha Naidu', email: 'aisha@bhashaos.com', role: 'Founder', stage: 'Seed', city: 'Bengaluru', via: 'LinkedIn', admin: false, tier: 'public', at: Date.now() };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function ctx(browser, account) {
+  const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  await c.addInitScript(a => {
+    if (sessionStorage.getItem('shot-init')) return; sessionStorage.setItem('shot-init', '1');
+    localStorage.setItem('repo-theme', 'light'); localStorage.setItem('repo-intro', String(Date.now()));
+    if (a && !localStorage.getItem('repo-account')) localStorage.setItem('repo-account', JSON.stringify(a));
+  }, account || null);
+  await c.route(/^https?:\/\/(?!localhost)/, r => (/fonts\.(googleapis|gstatic)\.com/.test(r.request().url()) ? r.continue() : r.abort()));
+  const p = await c.newPage();
+  p.on('pageerror', e => console.warn('  page error:', e.message));
+  return p;
+}
+const go = async (p, url, ms = 700) => { await p.goto(B + url, { waitUntil: 'load' }); await wait(ms); };
+const hash = async (p, h, ms = 500) => { await p.evaluate(x => { location.hash = x; }, h); await wait(ms); };
+const toastGone = () => wait(2800);
+async function juryLogin(p, role, name) {
+  await go(p, '/jury/', 300);
+  await p.evaluate(() => localStorage.removeItem('repo-jury-session'));
+  await go(p, '/jury/#/login/' + role, 500);
+  await p.fill('input[name=name]', name); await p.fill('input[name=pw]', 'demo');
+  await p.click('#lf button.b.blue'); await wait(600);
+}
+
+/* recipes: one per step id, run in order inside each journey's own browser context */
+const R = {
+  founder: { account: null, steps: {
+    'founder-home': async p => { await go(p, '/', 400); await p.mouse.wheel(0, 1); await p.keyboard.press('Shift'); await wait(1600); await p.evaluate(() => scrollTo(0, 0)); await wait(400); },
+    'founder-ask': p => go(p, '/ask/', 900),
+    'founder-award': p => go(p, '/awards/categories/builder-of-the-year/', 900),
+    'founder-signin': async p => { await go(p, '/awards/', 600); await p.evaluate(() => Repo.signIn()); await wait(500); },
+    'founder-apply': async p => { await p.evaluate(a => localStorage.setItem('repo-account', JSON.stringify(a)), AISHA); await go(p, '/awards/apply/?award=builder-of-the-year', 1500); },
+    'founder-summit': p => go(p, '/summit/', 1000),
+    'founder-learn': p => go(p, '/second-brain/', 1200),
+    'founder-handle': p => go(p, '/@sridharvembu', 1200),
+    'founder-invited': p => go(p, '/community/?invite=RC-OUTER-4M9P', 700)
+  } },
+  jury: { account: null, steps: {
+    'jury-added': async p => { await juryLogin(p, 'admin', 'Priya Menon'); await hash(p, '#/admin/users', 700); },
+    'jury-open': async p => { await p.evaluate(() => localStorage.removeItem('repo-jury-session')); await go(p, '/jury/', 700); },
+    'jury-signin': p => go(p, '/jury/#/login/jury', 700),
+    'jury-nominees': async p => { await juryLogin(p, 'jury', 'Meera Iyer'); await hash(p, '#/jury/nominees', 800); },
+    'jury-nominate': p => hash(p, '#/jury/nominate', 800),
+    'jury-vote': p => hash(p, '#/jury/ranking', 800),
+    'jury-results': p => hash(p, '#/jury/results', 800)
+  } },
+  admin: { account: { ...AISHA, name: 'Priya Menon', admin: true }, steps: {
+    'admin-hub': p => go(p, '/admin/', 800),
+    'admin-brains': p => go(p, '/second-brain/admin/', 1200),
+    'admin-awards': async p => { await juryLogin(p, 'admin', 'Priya Menon'); await hash(p, '#/admin/vote-control', 800); },
+    'admin-nominators': p => hash(p, '#/admin/nominators', 800),
+    'admin-community': p => go(p, '/community/admin/', 800),
+    'admin-circles': p => go(p, '/wisdom-circle/admin/', 1000)
+  } },
+  owner: { account: { ...AISHA, admin: true }, steps: {
+    'owner-invite': p => go(p, '/second-brain/admin/', 1200),
+    'owner-welcome': p => go(p, '/second-brain/studio/?u=sridhar-vembu&invite=demo', 1200),
+    'owner-verify': p => go(p, '/second-brain/studio/?u=sridhar-vembu&invite=demo&step=1', 1000),
+    'owner-data': p => go(p, '/second-brain/studio/?u=sridhar-vembu&invite=demo&step=2', 1200),
+    'owner-questions': p => go(p, '/second-brain/studio/?u=sridhar-vembu&invite=demo&step=3', 1000),
+    'owner-interview': async p => { await p.evaluate(() => { T.S.verified['sridhar-vembu'] = { how: 'LinkedIn', at: Date.now() }; T.save(); }); await go(p, '/second-brain/studio/?u=sridhar-vembu#interview', 1200); },
+    'owner-stances': p => go(p, '/second-brain/studio/?u=sridhar-vembu#stances', 1200),
+    'owner-publish': p => go(p, '/second-brain/studio/?u=sridhar-vembu#publish', 1200),
+    'owner-review': p => go(p, '/second-brain/studio/?u=sridhar-vembu#questions', 1200),
+    'owner-share': p => go(p, '/second-brain/profile/?u=sridhar-vembu&focus=owner', 1400)
+  } },
+  community: { account: AISHA, steps: {
+    'community-invite': p => go(p, '/community/?invite=RC-INNER-7Q2K', 700),
+    'community-whatsapp': async p => { await p.click('#nx'); await wait(200); await p.click('#send'); await wait(200); await p.keyboard.type('20'); await wait(300); },
+    'community-linkedin': async p => { await p.keyboard.type('27'); await wait(800); await p.click('#li'); await wait(1100); },
+    'community-id': async p => { await p.click('#nx'); await wait(200); await p.click('[data-id="0"]'); await wait(1200); },
+    'community-rules': async p => { await p.click('#nx'); await wait(200); for (const c of await p.$$('[data-r]')) await c.check(); await wait(200); },
+    'community-review': async p => { await p.click('#nx'); await wait(500); },
+    'community-home': async p => { await p.click('#ap'); await toastGone(); },
+    'community-feed': p => hash(p, 'feed', 600),
+    'community-profile': p => hash(p, 'm/meera-iyer', 600),
+    'community-intro': async p => { await p.click('#ask'); await wait(300); await p.fill('#why', 'We are hiring our first VP Engineering and you have done it at our stage.'); await wait(200); },
+    'community-perks': async p => { await p.keyboard.press('Escape'); await hash(p, 'perks', 600); }
+  } },
+  nominator: { account: null, steps: {
+    'nominator-link': async p => { await juryLogin(p, 'admin', 'Priya Menon'); await hash(p, '#/admin/nominators', 800); },
+    'nominator-open': p => go(p, NOM, 900),
+    'nominator-sent': async p => {
+      await p.selectOption('select[name=award]', { index: 1 });
+      await p.fill('input[name=name]', 'Kavya Reddy'); await p.fill('input[name=title]', 'Co-founder, Fernline');
+      await p.fill('textarea[name=why]', 'Took a lab project to 40 hospital customers in two years with no outside money.');
+      await p.check('input[name=ok]'); await p.click('form button[type=submit], form .b.blue'); await wait(900);
+    }
+  } },
+  summit: { account: null, steps: {
+    'summit-apply': async p => { await go(p, '/summit/', 1000); const b = await p.$('[data-apply]'); if (b) { await b.click(); await wait(700); } }
+  } }
+};
+
+const only = process.argv.slice(2);
+fs.mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch();
+const made = [];
+for (const [jid, J] of Object.entries(R)) {
+  if (only.length && !only.includes(jid)) continue;
+  console.log(jid);
+  const p = await ctx(browser, J.account);
+  for (const [id, fn] of Object.entries(J.steps)) {
+    try { await fn(p); await p.screenshot({ path: path.join(OUT, id + '.jpg'), type: 'jpeg', quality: 72 }); made.push(id); console.log('  ✓', id); }
+    catch (e) { console.warn('  ✗', id, e.message.split('\n')[0]); }
+  }
+  await p.context().close();
+}
+await browser.close(); server.close();
+const have = fs.readdirSync(OUT).filter(f => f.endsWith('.jpg')).map(f => f.slice(0, -4)).sort();
+fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ at: new Date().toISOString(), shots: have }, null, 1) + '\n');
+console.log(`${made.length} taken, ${have.length} in the manifest`);
