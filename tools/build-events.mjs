@@ -33,7 +33,7 @@ const faq = qs => `<div class="faq">${qs.map(([q, a]) => `<details><summary>${q}
 /* =========================== /awards/ =========================== */
 const awardsFaq = [
   ['Who can enter?', 'Founders and operators early in their career, individuals and very early teams, building in India and backed by any firm or none. <a href="#enter">See who can enter.</a>'],
-  ['Can I nominate someone?', 'Yes. Every award except the Grand Jury Prize takes nominations, and companies can nominate their own operators.'],
+  ['Can I nominate someone?', 'Not publicly. Nominations come only from the jury, and from people we invite with a private link. Everyone else can apply.'],
   ['Does it cost anything?', 'No. Entry is free.'],
   ['Can I enter more than one award?', TBC('to be confirmed')],
   ['How are winners chosen?', 'Every entry is checked against the published criteria. Category juries recommend a shortlist of about 125, and award juries choose 20 to 25 winners.'],
@@ -52,7 +52,7 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
       <h1 id="t" data-rise>For India’s outliers, <span data-a>found early.</span></h1>
       <p class="sub">Awards for young founders and operators building in India, judged on their work by independent juries. The shortlist joins The Repo.</p>
       <ul class="strip"><li>Free to enter</li><li>Entries close&nbsp;${DATE}</li><li>Winners announced at The Repo Summit, April–May 2027, Bengaluru</li></ul>
-      <div class="btns"><button class="go pri" type="button" data-apply>Apply ${GO}</button><button class="go alt" type="button" data-nominate>Nominate someone</button><a class="more" href="#awards">Explore the awards ${GO.replace('<svg', '<svg width="15" height="15"')}</a></div>
+      <div class="btns"><button class="go pri" type="button" data-apply>Apply ${GO}</button><a class="more" href="#awards">Explore the awards ${GO.replace('<svg', '<svg width="15" height="15"')}</a></div>
     </div>
     <div class="hero-art"><div class="art" data-mosaic><div class="em"><img src="/kit/logo/awards.svg" alt=""></div></div></div>
   </section>
@@ -80,7 +80,7 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
       <h2>Five families. <em>Seventeen awards.</em></h2>
       <p class="lede">Each recognises one kind of work, whether you’re building your own company or inside someone else’s. For individuals and very early teams.</p>
       ${finder('preview')}
-      <p class="note">Every award takes applications and nominations, with two exceptions. The Grand Jury Prize has no entry: the Grand Jury chooses it from the shortlist. First Angel Cheque is nominated by the founder.</p>
+      <p class="note">Every award takes applications, with two exceptions. The Grand Jury Prize has no entry: the Grand Jury chooses it from the shortlist. First Angel Cheque is by private invitation.</p>
       ${suggest}
       <p class="after"><a class="go alt" href="/awards/categories/">See all 17 awards ${GO}</a></p>
     </div>
@@ -130,20 +130,14 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
       <p class="eyebrow"><b>04</b> · How it’s judged</p>
       <h2>Judged by people you’d want to be <em>judged by.</em></h2>
       <p class="lede">The Repo sets what each award rewards. The juries alone decide who wins.</p>
-      <ol class="principles">
-        <li><b>Criteria first.</b><span>Each award’s criteria are designed with KPMG and published before entries open.</span></li>
-        <li><b>Every entry checked.</b><span>Every entry is checked against the criteria before a jury sees it.</span></li>
-        <li><b>A clear bar.</b><span>If no entry clears it, no award is given.</span></li>
-        <li><b>Never bought.</b><span>No paid placement and no public vote.</span></li>
-        <li><b>Independent juries.</b><span>Juries from outside Accel decide the shortlist, the winners and the cohort. No Accel partner sits on a jury in 2027.</span></li>
-        <li><b>Conflicts declared.</b><span>A juror with a link to an entrant steps aside.</span></li>
-        <li><b>A public shortlist.</b><span>Anyone can see who was chosen, and who backs them, if anyone.</span></li>
+      <ol class="path" aria-label="The path of an entry">
+        <li style="--i:0"><span class="dots" aria-hidden="true"><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i></span><b>Every entry</b><span>Free to enter. Each award’s criteria are designed with KPMG and published before entries open.</span></li>
+        <li style="--i:1"><span class="dots" aria-hidden="true"><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><b>Checked</b><span>Every entry is checked against the criteria before a jury sees it.</span></li>
+        <li style="--i:2"><span class="dots" aria-hidden="true"><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><b>About 125 shortlisted</b><span>Category juries recommend the shortlist from every entry that clears the bar. Anyone can see who was chosen, and who backs them.</span></li>
+        <li style="--i:3"><span class="dots" aria-hidden="true"><i class="h"></i><i class="h"></i><i class="h"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><b>20 to 25 winners</b><span>Award juries choose the winners and publish their reasons. If no entry clears the bar, no award is given.</span></li>
+        <li style="--i:4"><span class="dots" aria-hidden="true"><i class="h"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><b>One Grand Jury Prize</b><span>Chosen by the Grand Jury from across the whole shortlist.</span></li>
       </ol>
-      <div class="flow" aria-label="How the juries work">
-        <div><small>Category juries</small><b>Recommend the shortlist</b><span>About 125, from every entry that clears the bar.</span></div>
-        <div><small>Award juries</small><b>Choose the winners</b><span>20 to 25, with the reasons published.</span></div>
-        <div><small>The Grand Jury</small><b>Chooses the Grand Jury Prize</b><span>From across the whole shortlist.</span></div>
-      </div>
+      <p class="pledge">Juries come from outside Accel, and no Accel partner sits on a jury in 2027. A juror with a link to an entrant steps aside. There is no paid placement and no public vote. <em>The work is the only way in.</em></p>
       <div class="people-h">
         <h3>Recognised for the work, by people who’ve done it.</h3>
         <p>Founders who have built companies in India, specialists in each craft, global leaders and partners from other firms. Each juror is chosen for the time they’ll give to the work.</p>
@@ -167,14 +161,14 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
           <li><span><b>Free to enter.</b></span></li>
         </ul>
         <div class="panel">
-          <h3>Nominate someone</h3>
-          <p>The people who most deserve this are often the least likely to apply. If you know one, whether a colleague, someone on your team or a founder you’ve backed, put them forward. Companies can nominate their best operators.</p>
-          <button class="go acc" type="button" data-nominate>Nominate someone ${GO}</button>
+          <h3>Apply yourself</h3>
+          <p>Entries come from you. There is no public nomination: the jury, and people we invite with a private link, can put someone forward. Everyone else applies with their own work.</p>
+          <button class="go acc" type="button" data-apply>Apply ${GO}</button>
         </div>
       </div>
       <ol class="dates" style="--n:4">
-        <li><p class="eyebrow">${DATE}</p><b>Entries open</b><span>Apply, or nominate someone.</span></li>
-        <li><p class="eyebrow">${DATE}</p><b>Entries close</b><span>The last day to apply or nominate.</span></li>
+        <li><p class="eyebrow">${DATE}</p><b>Entries open</b><span>Apply with your work.</span></li>
+        <li><p class="eyebrow">${DATE}</p><b>Entries close</b><span>The last day to apply.</span></li>
         <li><p class="eyebrow">${DATE}</p><b>Shortlist announced</b><span>About 125, made public.</span></li>
         <li><p class="eyebrow">April–May 2027</p><b>Winners announced</b><span>At The Repo Summit in Bengaluru.</span></li>
       </ol>
@@ -196,7 +190,7 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
     <img class="mark" src="/kit/logo/repo.svg" alt="">
     <p class="big">Show us the work, <span data-a>before it’s obvious.</span></p>
     <p class="line">Free to enter. Entries close ${DATE}.</p>
-    <div class="btns"><button class="go pri" type="button" data-apply>Start applying</button><button class="go alt" type="button" data-nominate>Nominate someone</button></div>
+    <div class="btns"><button class="go pri" type="button" data-apply>Start applying</button></div>
 ${foot()}  </section>
 </main>
 ` + mbar(`Entries close ${DATE}`) + tail('awards', 'Awards'));
@@ -211,7 +205,7 @@ write('awards/categories/index.html', head({ title: 'The awards · The Repo Awar
       <h1 class="hero-h" data-rise style="margin:0;font:500 clamp(46px,8vw,120px)/.98 var(--font);letter-spacing:-.05em;max-width:14ch">Five families. <span data-a>Seventeen awards.</span></h1>
       <p class="sub" style="margin:24px 0 0;max-width:56ch;color:var(--pg-ink-2);font-size:clamp(17px,1.5vw,21px);line-height:1.55">Each recognises one kind of work, whether you’re building your own company or inside someone else’s. For individuals and very early teams. Open any award for its criteria, or apply from its card.</p>
       ${finder('all')}
-      <p class="note">Every award takes applications and nominations, with two exceptions. The Grand Jury Prize has no entry: the Grand Jury chooses it from the shortlist. First Angel Cheque is nominated by the founder.</p>
+      <p class="note">Every award takes applications, with two exceptions. The Grand Jury Prize has no entry: the Grand Jury chooses it from the shortlist. First Angel Cheque is by private invitation.</p>
       ${suggest}
     </div>
   </section>
@@ -230,14 +224,14 @@ write('awards/categories/index.html', head({ title: 'The awards · The Repo Awar
     <img class="mark" src="/kit/logo/repo.svg" alt="">
     <p class="big">Show us the work, <span data-a>before it’s obvious.</span></p>
     <p class="line">Free to enter. Entries close ${DATE}.</p>
-    <div class="btns"><button class="go pri" type="button" data-apply>Start applying</button><button class="go alt" type="button" data-nominate>Nominate someone</button></div>
+    <div class="btns"><button class="go pri" type="button" data-apply>Start applying</button></div>
 ${foot()}  </section>
 </main>
 ` + mbar(`Entries close ${DATE}`) + tail('awards', 'Awards'));
 
 /* =========================== /awards/categories/<slug>/ =========================== */
-const forWho = { grand: 'Founders and operators across the whole shortlist', craft: 'Operators, by function, inside a team', outliers: 'Founders, before it’s obvious', breakthroughs: 'Builders working with AI and hardware in India', angels: 'Angels, nominated by the founder they backed' };
-const entryText = a => a.entry === 'none' ? 'No entry. Chosen by the Grand Jury from the shortlist.' : a.entry === 'founder' ? 'Nominated by the founder.' : 'Apply, or be nominated.';
+const forWho = { grand: 'Founders and operators across the whole shortlist', craft: 'Operators, by function, inside a team', outliers: 'Founders, before it’s obvious', breakthroughs: 'Builders working with AI and hardware in India', angels: 'Angels who backed a founder early, by private invitation' };
+const entryText = a => a.entry === 'none' ? 'No entry. Chosen by the Grand Jury from the shortlist.' : a.entry === 'founder' ? 'By private invitation only.' : 'Apply with your work.';
 const decidedBy = a => a.family === 'grand' ? 'The Grand Jury' : 'The award jury';
 AWARDS.forEach((a, i) => {
   const f = fam(a.family), prev = AWARDS[(i - 1 + AWARDS.length) % AWARDS.length], next = AWARDS[(i + 1) % AWARDS.length];
@@ -245,8 +239,8 @@ AWARDS.forEach((a, i) => {
   const cta = a.entry === 'none'
     ? `<a class="go alt" href="/awards/categories/">See the awards you can enter ${GO}</a>`
     : a.entry === 'founder'
-      ? `<button class="go pri" type="button" data-nominate data-award="${esc(a.name)}">Nominate your angel ${GO}</button>`
-      : `<button class="go pri" type="button" data-apply data-award="${esc(a.name)}">Apply for ${esc(a.name)} ${GO}</button><button class="go alt" type="button" data-nominate data-award="${esc(a.name)}">Nominate someone</button>`;
+      ? `<a class="go alt" href="/awards/categories/">See the awards you can enter ${GO}</a>`
+      : `<button class="go pri" type="button" data-apply data-award="${esc(a.name)}">Apply for ${esc(a.name)} ${GO}</button>`;
   write(`awards/categories/${a.slug}/index.html`, head({ title: `${a.name} · The Repo Awards 2027`, desc: a.line, ev: 'awards', extra: '\n<script src="/awards/data.js"></script>' })
   + nav('awards') + `
 <main>
@@ -304,7 +298,7 @@ AWARDS.forEach((a, i) => {
     <img class="mark" src="/kit/logo/repo.svg" alt="">
     <p class="big">Show us the work, <span data-a>before it’s obvious.</span></p>
     <p class="line">Free to enter. Entries close ${DATE}.</p>
-    <div class="btns">${a.entry === 'none' ? '<a class="go pri" href="/awards/categories/">See all 17 awards</a>' : `<button class="go pri" type="button" data-${a.entry === 'founder' ? 'nominate' : 'apply'} data-award="${esc(a.name)}">${a.entry === 'founder' ? 'Nominate your angel' : 'Start applying'}</button>`}<a class="go alt" href="/awards/categories/">All awards</a></div>
+    <div class="btns">${a.entry === 'none' ? '<a class="go pri" href="/awards/categories/">See all 17 awards</a>' : (a.entry === 'founder' ? '<a class="go pri" href="/awards/categories/">See all awards</a>' : `<button class="go pri" type="button" data-apply data-award="${esc(a.name)}">Start applying</button>`)}<a class="go alt" href="/awards/categories/">All awards</a></div>
 ${foot()}  </section>
 </main>
 ` + mbar(`Entries close ${DATE}`) + tail('awards', 'Awards'));

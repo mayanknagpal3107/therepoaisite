@@ -181,7 +181,7 @@ if (big) {
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .2 });
 $$('.beliefs, .people, .field, .room, .art, .close').forEach(el => { [...el.children].forEach((c, i) => c.style.setProperty('--i', i)); io.observe(el); });
 const one = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); one.unobserve(e.target); } }), { rootMargin: '0px 0px -35% 0px' });
-$$('.principles li, .day li').forEach(li => one.observe(li));
+$$('.principles li, .day li, .path li').forEach(li => one.observe(li));
 
 /* ---------- 125 squares, 20 to 25 lit ---------- */
 const field = $('.field');

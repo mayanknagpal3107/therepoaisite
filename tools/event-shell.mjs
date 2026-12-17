@@ -23,7 +23,6 @@ export function head({ title, desc, ev, extra = '' }) {
 }
 export function nav(ev) {
   return `<header class="rn rn-fixed" id="nav" data-rn="${ev}">
-  ${ev === 'awards' ? '<button class="nom rn-wide" type="button" data-nominate>Nominate</button>' : ''}
   <button class="go pri ap rn-hide-sm" type="button" data-apply>Apply</button>
 </header>
 <script src="/kit/site-nav.js"></script>
