@@ -590,3 +590,4 @@ a.qs, a.dd, a.who-chip, a.cl-item, a.task, .pv a.head, a.opt { text-decoration: 
 .flow-back .back-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--t-line-2); color: var(--t-ink); text-decoration: none; font-size: 14px; }
 .flow-back .back-btn .tip { display: none; }
 .flow-back .back-btn:hover { background: var(--t-sunk); }
+.sec-h .ctl { align-items: center; } .sec-h .show-all { margin-right: 6px; white-space: nowrap; }
