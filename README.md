@@ -8,6 +8,7 @@ Static site for Repo, deployed on Vercel. No build step: Vercel serves the files
 | --- | --- |
 | `/` | Holding homepage. Reserved for the real Repo site (homepage, sign-in, open part of the platform). |
 | `/digital-twin/` | Digital twins prototype (also at `/digital-brain`): discover feed, people, profile and chat, `/admin/` invites, `/studio/` owner verify-and-tune |
+| `/wisdom-circle/` | Wisdom Circle test (also at `/boardroom`): the Billionaires Boardroom skill package, unchanged, run on Claude by `api/boardroom.js`. Branch-only private test; needs `ANTHROPIC_API_KEY` in Vercel. |
 | `/work/` | Working files hub. Not linked from the homepage and marked `noindex`. |
 | `/work/repo-world/` | Repo world, PRD v3 (districts, strategy memo, funnel, circles matrix, mock-ups, why-nots) |
 | `/work/circles/` | Repo circles, full-screen interactive |
