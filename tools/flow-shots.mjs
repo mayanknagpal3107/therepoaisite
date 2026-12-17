@@ -81,12 +81,15 @@ const R = {
     'jury-results': p => hash(p, '#/jury/results', 800)
   } },
   admin: { account: { ...AISHA, name: 'Priya Menon', admin: true }, steps: {
-    'admin-hub': p => go(p, '/admin/', 800),
-    'admin-brains': p => go(p, '/second-brain/admin/', 1200),
-    'admin-awards': async p => { await juryLogin(p, 'admin', 'Priya Menon'); await hash(p, '#/admin/vote-control', 800); },
-    'admin-nominators': p => hash(p, '#/admin/nominators', 800),
-    'admin-community': p => go(p, '/community/admin/', 800),
-    'admin-circles': p => go(p, '/wisdom-circle/admin/', 1000)
+    'admin-hub': p => go(p, '/admin/', 1500),
+    'admin-awards': p => go(p, '/admin/#awards/applications', 1000),
+    'admin-jury': p => go(p, '/admin/#jury/vote-control', 2200),
+    'admin-nominators': p => go(p, '/admin/#nominations', 1000),
+    'admin-summit': async p => { await go(p, '/admin/#summit', 1000); await p.click('[data-sapp]'); await wait(500); },
+    'admin-summit-app': p => go(p, '/admin/#summit-app/announcements', 1000),
+    'admin-brains': p => go(p, '/admin/#brain', 2200),
+    'admin-skills': p => go(p, '/admin/#skills', 1000),
+    'admin-community': p => go(p, '/admin/#community', 1800)
   } },
   owner: { account: { ...AISHA, admin: true }, steps: {
     'owner-invite': p => go(p, '/second-brain/admin/', 1200),

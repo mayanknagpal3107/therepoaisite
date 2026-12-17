@@ -29,10 +29,21 @@ const MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const FOCUS = {
   jury: { label: 'Jury', home: '/jury/' },
   owner: { label: 'Your second brain', home: '/second-brain/studio/' },
-  community: { label: 'Community', home: '/community/' }
+  community: { label: 'Community', home: '/community/' },
+  admin: { label: 'Admin', home: '/admin/' }
 };
 const root = document.documentElement;
 try { const f = new URLSearchParams(location.search).get('focus'); if (f) root.dataset.focus = f; } catch {}
+/* EMBED: ?embed=1 = this page is shown inside the admin portal (/admin/). Its own top bar goes,
+   the portal's bar stays. Sticky offsets that assumed a 64px bar drop to 0. */
+try {
+  if (new URLSearchParams(location.search).get('embed') === '1') {
+    root.dataset.embed = '1';
+    const st = document.createElement('style');
+    st.textContent = 'html[data-embed] header.rn,html[data-embed] #hdr{display:none!important}html[data-embed] .side,html[data-embed] .mtabs{top:0!important}html[data-embed] .side{height:100vh!important}html[data-embed] .sh,html[data-embed] .si{min-height:100vh!important}@media(max-width:960px){html[data-embed] .side{height:auto!important}}';
+    document.head.appendChild(st);
+  }
+} catch {}
 const focus = () => FOCUS[root.dataset.focus] ? root.dataset.focus : '';
 
 function guess() {
@@ -107,7 +118,7 @@ if (!document.querySelector('link[href="/kit/site-nav.css"]')) {
 }
 document.querySelectorAll('header[data-rn]').forEach(mount);
 /* Ask Repo: the site answers questions about The Repo. Public pages only; kit/ask.js decides where. */
-if (!focus() && !location.pathname.startsWith('/ask') && !document.querySelector('script[src="/kit/ask.js"]')) {
+if (!focus() && !root.dataset.embed && !root.dataset.focus && !location.pathname.startsWith('/ask') && !document.querySelector('script[src="/kit/ask.js"]')) {
   const a = document.createElement('script'); a.src = '/kit/ask.js'; a.defer = true; document.head.appendChild(a);
 }
 window.RepoNav = { html, inner, mount, LINKS, focus, FOCUS };

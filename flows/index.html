@@ -241,20 +241,22 @@ const J = [
       { id: 'jury-vote', t: 'Votes', d: 'First and second choice per award while voting is open.' },
       { id: 'jury-results', t: 'Sees results', d: 'After the admin publishes. Head Jury also approves, comments and tracks progress.' }
     ] },
-  { id: 'admin', name: 'Admin', shell: 'Full Repo + Admin', focus: false,
-    blurb: 'The Repo team. Sends every invite and runs the Awards, Second Brains and Community.',
-    arrives: 'The Admin link in the top bar, after admin access is turned on.',
-    sees: 'Everything, including every admin tool and this page.',
+  { id: 'admin', name: 'Admin', shell: 'Admin portal (focus) + full site', focus: false,
+    blurb: 'The Repo team. Runs the Awards, Summit, nominations, Second Brains, Skills and Community from one portal.',
+    arrives: 'The Admin link in the top bar. The portal hides the rest of Repo; "Back to site" takes them out.',
+    sees: 'The admin portal: Awards, Summit, Nominations, Jury App, Summit App, Second Brain, Skill Library, Community. The full site when they go back.',
     never: '-',
-    live: [['/admin/', 'Open the admin hub']],
+    live: [['/admin/', 'Open the admin portal'], ['/admin/#summit', 'Review Summit applications']],
     steps: [
-      { id: 'admin-hub', t: 'Opens the admin hub', d: 'Every admin tool in one place.' },
-      { id: 'admin-brains', t: 'Invites second brain owners', d: 'Drafts a second brain from public sources, then sends the person a private link.', ho: ['Owner journey', 'owner'] },
-      { id: 'admin-awards', t: 'Runs the Awards', d: 'Vote control, jury vote status, publish and the audit trail, in the Jury app.', ho: ['Jury journey', 'jury'] },
-      { id: 'admin-nominators', t: 'Sends private nominator links', d: 'A link per industry leader, with allowed awards and a limit. Links can be turned off.', ho: ['Nominator journey', 'nominator'] },
-      { id: 'admin-community', t: 'Invites to the Community', d: 'Creates invites, then checks WhatsApp, LinkedIn and ID before letting people in.', ho: ['Community journey', 'community'] },
-      { id: 'admin-circles', t: 'Sets up Wisdom Circles', d: 'Creates councils and chooses who sits on them.' },
-      { id: 'admin-summit', t: 'Reviews Summit applications', d: 'Placeholder: the council\u2019s review and invites are being built.', tbc: true, ho: ['Summit registration', 'summit'] }
+      { id: 'admin-hub', t: 'Opens the admin portal', d: 'The site goes away: one bar with "Back to site", and a tab for every programme and app.' },
+      { id: 'admin-awards', t: 'Reviews Awards applications', d: 'Every application with its awards; one click opens the full dossier in the Jury app.', ho: ['Founder journey', 'founder'] },
+      { id: 'admin-jury', t: 'Runs the vote in the Jury app', d: 'Vote control, jury vote status, comments, publish and the audit trail, inside the portal.', ho: ['Jury journey', 'jury'] },
+      { id: 'admin-nominators', t: 'Sends private nominator links', d: 'All nominations in one list; a link per industry leader, with allowed awards and a limit.', ho: ['Nominator journey', 'nominator'] },
+      { id: 'admin-summit', t: 'Reviews Summit applications', d: 'Proof, GitHub activity and the video; invite, waitlist or not this year. The council meets every two weeks.', ho: ['Summit registration', 'summit'] },
+      { id: 'admin-summit-app', t: 'Posts to the Summit app', d: 'Announcements for invited founders, and a phone preview of what they see.', ho: ['Summit app', 'summitapp'] },
+      { id: 'admin-brains', t: 'Invites second brain owners', d: 'Drafts a second brain from public sources and sends a private link. Wisdom Circle councils sit in the same tab.', ho: ['Owner journey', 'owner'] },
+      { id: 'admin-skills', t: 'Checks the Skill Library', d: 'Every skill and connector, outlier or low priority, and how a change gets published.' },
+      { id: 'admin-community', t: 'Invites to the Community', d: 'Creates invites, then checks WhatsApp, LinkedIn and ID before letting people in.', ho: ['Community journey', 'community'] }
     ] },
   { id: 'owner', name: 'Second brain owner', shell: 'Focus app · Your second brain', focus: true,
     blurb: 'A founder Repo built a second brain of. They check it and approve it before anyone else sees it.',
@@ -331,7 +333,7 @@ const J = [
 ];
 const COLS = [['Repo menu', ''], ['Apps launcher', ''], ['Ask Repo', ''], ['Awards and Summit', ''], ['Second Brain library', ''], ['Admin tools', '']];
 const SEES = { founder: [1, 1, 1, 1, 1, 0], jury: [0, 0, 0, 0, 0, 0], admin: [1, 1, 0, 1, 1, 1], owner: [0, 0, 0, 0, 0, 0], community: [0, 0, 0, 0, 0, 0], nominator: [0, 0, 0, 0, 0, 0], summit: null, summitapp: null };
-const OWN = { founder: 'The whole site', jury: 'Jury app', admin: 'Everything (Ask Repo stays off admin pages)', owner: 'Their studio', community: 'Their circle', nominator: 'One nomination page', summit: 'To come', summitapp: 'Summit app, to come' };
+const OWN = { founder: 'The whole site', jury: 'Jury app', admin: 'Admin portal, a focus app with Back to site; everything else when they go back (no Ask Repo in the portal)', owner: 'Their studio', community: 'Their circle', nominator: 'One nomination page', summit: 'To come', summitapp: 'Summit app, to come' };
 
 document.getElementById('who').innerHTML = J.map(j => `<a href="#${j.id}" style="--c:var(--c-${j.id})"><span class="dot"></span>${esc(j.name)}</a>`).join('');
 document.getElementById('nodes').innerHTML = J.map(j => `<a class="node" href="#${j.id}" style="--c:var(--c-${j.id})"><span class="shell ${j.focus ? 'focus' : ''}">${j.soon ? 'Being built' : j.focus ? 'Focus app' : j.id === 'admin' ? 'Full + admin' : 'Full Repo'}</span><b>${esc(j.name)}</b><span>${esc(j.blurb)}</span></a>`).join('');

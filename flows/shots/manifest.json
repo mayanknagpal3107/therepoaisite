@@ -1,12 +1,15 @@
 {
- "at": "2026-12-17T19:38:49.722Z",
+ "at": "2026-12-17T19:45:47.940Z",
  "shots": [
   "admin-awards",
   "admin-brains",
-  "admin-circles",
   "admin-community",
   "admin-hub",
+  "admin-jury",
   "admin-nominators",
+  "admin-skills",
+  "admin-summit",
+  "admin-summit-app",
   "community-feed",
   "community-home",
   "community-id",
