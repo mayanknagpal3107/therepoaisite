@@ -323,9 +323,9 @@ ${foot()}  </section>
 
 /* =========================== /summit/ =========================== */
 const summitFaq = [
-  ['Who can apply?', 'Founders building now, from seed to Series B. <a href="#for">See who it’s for.</a>'],
+  ['Who can apply?', 'The most serious builders: founders building companies now, from seed to Series B. The Summit is invite only. <a href="#for">See how it works.</a>'],
   ['Does it cost anything?', TBC('to be confirmed')],
-  ['How are founders selected?', TBC('to be confirmed')],
+  ['How are founders selected?', 'A council reads every application every two weeks. It looks at you, the proof behind your idea, your commits, your video and what you’ve done so far. Selected founders are invited. There are only a few seats.'],
   ['Can I apply to the Summit and the Awards?', 'Yes. They’re separate applications, and applying to one doesn’t enter you for the other. <a href="/awards/">See the Awards.</a>'],
   ['Can I host a room?', `If you’ve built a company before and would like to host, write to us at ${TBC('email to come')}.`]
 ];
@@ -338,8 +338,8 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
     <div class="wrap">
       <p class="label"><img src="/kit/logo/summit.svg" alt="">The Repo Summit 2027</p>
       <h1 id="t" data-rise>A working day with founders <span data-a>who’ve done it.</span></h1>
-      <p class="sub">For founders building now.</p>
-      <ul class="strip"><li>April–May 2027, Bengaluru</li><li>Exact date&nbsp;<span class="tbc">to be confirmed</span></li><li>Applications close&nbsp;${DATE}</li></ul>
+      <p class="sub">Invite only, for the most serious builders.</p>
+      <ul class="strip"><li>Invite only</li><li>April–May 2027, Bengaluru</li><li>Exact date&nbsp;<span class="tbc">to be confirmed</span></li></ul>
       <div class="btns"><button class="go pri" type="button" data-apply>Apply ${GO}</button><a class="go alt" href="#day">See the day</a></div>
     </div>
     <div class="hero-art"><div class="art" data-mosaic><div class="em"><img src="/kit/logo/summit.svg" alt=""></div></div></div>
@@ -409,25 +409,31 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
   <section class="sec" id="for">
     <div class="wrap">
       <p class="eyebrow"><b>04</b> · Who it’s for</p>
-      <h2>Who it’s <em>for.</em></h2>
+      <h2>Invite only. <em>A few seats.</em></h2>
       <div class="split" style="margin-top:40px">
         <ul class="elig">
-          <li><span><b>Founders building now,</b> from seed to Series B.</span></li>
+          <li><span><b>For the most serious builders:</b> people building companies, from seed to Series B.</span></li>
+          <li><span><b>You apply, a council selects, then you’re invited.</b> Applying doesn’t get you a seat.</span></li>
           <li><span><b>From anywhere in India.</b></span></li>
-          <li><span><b>Working on something specific:</b> a decision, an idea or a next step.</span></li>
         </ul>
         <div class="panel">
-          <h3>How to apply</h3>
-          <p>Tell us what you’re building and the decision you’re working through. It takes about ${TBC('x')} minutes.</p>
+          <h3>What you’ll share</h3>
+          <ol class="share">
+            <li>Who you are, in your own words.</li>
+            <li>Proof of the idea you’re working on.</li>
+            <li>Your GitHub commits.</li>
+            <li>A short video.</li>
+            <li>Behind the scenes: what you’ve done so far.</li>
+          </ol>
           <h3 style="font-size:20px;margin-top:8px">What happens next</h3>
-          <p>Every application is read. Accepted founders hear by ${DATE}, and the venue and practical details are shared with them directly.</p>
+          <p>A council reviews applications every two weeks. If you’re selected, you’re invited, and the venue and details are shared with you directly. There are only a few seats.</p>
           <button class="go acc" type="button" data-apply>Apply ${GO}</button>
         </div>
       </div>
       <ol class="dates" style="--n:3">
-        <li><p class="eyebrow">Now</p><b>Applications open</b><span>Tell us what you’re building.</span></li>
-        <li><p class="eyebrow">${DATE}</p><b>Applications close</b><span>Accepted founders hear by ${DATE}.</span></li>
-        <li><p class="eyebrow">April–May 2027</p><b>The Summit</b><span>One working day in Bengaluru.</span></li>
+        <li><p class="eyebrow">Now</p><b>Applications open</b><span>Show us what you’re building.</span></li>
+        <li><p class="eyebrow">Every two weeks</p><b>The council reviews</b><span>Selected founders are invited.</span></li>
+        <li><p class="eyebrow">April–May 2027</p><b>The Summit</b><span>One working day in Bengaluru, invite only.</span></li>
       </ol>
     </div>
   </section>
@@ -445,10 +451,10 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
   <section class="close" aria-label="Learn from the best">
     <img class="mark" src="/kit/logo/repo.svg" alt="">
     <p class="big">Learn from the best. <span data-a>Let it compound.</span></p>
-    <p class="line">Applications close ${DATE}.</p>
+    <p class="line">Invite only. A council reviews applications every two weeks.</p>
     <div class="btns"><button class="go pri" type="button" data-apply>Apply</button><a class="go alt" href="#day">See the day</a></div>
 ${foot()}  </section>
 </main>
-` + mbar(`Applications close ${DATE}`) + tail('summit', 'Summit'));
+` + mbar(`Invite only · a few seats`) + tail('summit', 'Summit'));
 
 console.log(`Built /awards/, /awards/categories/, ${AWARDS.length} award pages and /summit/.`);

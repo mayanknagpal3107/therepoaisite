@@ -371,3 +371,6 @@ body.ev-summit .close .big .w.a { color: #42cbfb; } body.ev-awards .close .big .
   .beliefs li, .person { opacity: 1; transform: none; transition: none; }
   .principles li, .day li h3 { color: var(--pg-ink); }
 }
+.panel .share { margin: 4px 0 18px; padding: 0; list-style: none; counter-reset: sh; display: grid; gap: 8px; }
+.panel .share li { counter-increment: sh; display: grid; grid-template-columns: 28px 1fr; align-items: baseline; font-size: 16px; line-height: 1.45; }
+.panel .share li::before { content: counter(sh, decimal-leading-zero); font: 500 12px var(--mono); color: var(--ev-acc); }
