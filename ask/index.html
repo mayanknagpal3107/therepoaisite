@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ask Repo · The Repo</title>
+<meta name="description" content="Ask anything about The Repo: the Awards, the Summit, Second Brain, Skills and Originals. Answers come only from what The Repo has published.">
+<link rel="icon" href="/kit/logo/repo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/kit/tokens.css">
+<script src="/kit/account.js"></script>
+<script>
+(() => { const s = localStorage.getItem('repo-theme'); document.documentElement.dataset.theme = s || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })();
+</script>
+<style>
+:root { color-scheme: light; --pg: #ffffff; }
+:root[data-theme=dark] { color-scheme: dark; --pg: #131314; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--pg); font-family: var(--font); display: flex; flex-direction: column; min-height: 100dvh; }
+main { box-sizing: border-box; flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 24px max(18px, 3vw) 0; display: flex; flex-direction: column; }
+#ask-page { flex: 1; display: flex; flex-direction: column; --ak-page: var(--pg); }
+#ask-page .ak { flex: 1; display: flex; flex-direction: column; }
+#ask-page .ak-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#ask-page .ak-log { overflow: visible; flex: 1; }
+#ask-page .ak-hi { padding-top: clamp(16px, 8vh, 90px); }
+</style>
+</head>
+<body>
+<header class="rn" data-rn="" data-rn-theme="self"></header>
+<script src="/kit/site-nav.js"></script>
+<main><div id="ask-page"></div></main>
+<script src="/kit/ask.js"></script>
+</body>
+</html>
