@@ -59,6 +59,14 @@ const PEOPLE = [
   { id: 'd', ini: 'RC', c: 4, name: 'Ritu Chauhan', role: 'Founder, KhetSense · agritech hardware', why: 'Also selling hardware to state programmes. Two years ahead of you on the same road.', when: '13:30 · Garden lounge' },
   { id: 'e', ini: 'NJ', c: 1, name: 'Neha Joshi', role: 'Engineer · speech recognition, 8 years', why: 'Looking to join a voice AI company. You mentioned hiring for ML.', when: '15:00 · Co-founder table' }
 ];
+/* everyone else who's coming (demo names), shown in People · All members */
+const MEMBERS = [
+  ['KS', 'Kabir Sethi', 'Founder, Ledgerline · fintech', 'Seed'], ['AP', 'Ananya Pillai', 'Founder, Medibridge · health', 'Series A'], ['VR', 'Vikram Reddy', 'Founder, Gridwise · climate', 'Seed'],
+  ['SK', 'Sana Khan', 'Founder, Loomly · D2C textiles', 'Pre-seed'], ['RM', 'Rohan Malhotra', 'Founder, Shipfast · logistics', 'Series B'], ['IB', 'Isha Bansal', 'Founder, Tutorly · edtech', 'Seed'],
+  ['DT', 'Dev Thakur', 'Founder, Forge Robotics · deep tech', 'Series A'], ['PN', 'Priya Nair', 'Founder, Kiranaplus · retail', 'Pre-seed'], ['AG', 'Aditya Gupta', 'Founder, Stackcraft · dev tools', 'Seed'],
+  ['LD', 'Lakshmi Das', 'Founder, Agrinet · agritech', 'Series A'], ['TS', 'Tanvi Shah', 'Founder, Policypal · insurtech', 'Seed'], ['YK', 'Yash Kapoor', 'Founder, Voxa · consumer AI', 'Building'],
+  ['MS', 'Mohit Singh', 'Founder, Cargoline · trucking', 'Series B'], ['ZA', 'Zoya Ali', 'Founder, Brightcare · elder care', 'Pre-seed'], ['HV', 'Harsh Vora', 'Founder, Quantly · AI infra', 'Seed']
+].map(([ini, name, role, stage], k) => ({ id: 'm' + k, ini, name, role, stage, c: (k % 4) + 1 }));
 const AGENDA = [
   { t: '09:30', title: 'Registration and coffee', place: 'Foyer', tag: '' },
   { t: '10:30', title: 'Working session: hardware at scale', place: 'Room B', tag: 'Now', now: true },
@@ -134,10 +142,15 @@ function gate() {
 
 /* ---------- invitation ---------- */
 function passCard(w, big) {
-  return `<div class="pass ${big ? 'big' : ''}"><div class="pass-t"><img class="mark inv" src="/kit/logo/repo.svg" alt=""><span>The Repo Summit<small>${DATE} · ${PLACE}</small></span></div>
-    <div class="pass-n"><span>Founder delegate</span><b>\u2116 ${PASS_NO}</b></div>
-    <div class="pass-p"><i>${esc(w.ini)}</i><span><b>${esc(w.name)}</b><small>${esc(w.company)} · Founder</small></span></div>
-    <div class="pass-f"><span>Invite only</span><span class="tbc">date to come</span></div></div>`;
+  /* a door code drawn from the pass number: a small 7x7 grid, the same every time */
+  let h = PASS_NO * 2654435761 >>> 0; const cells = [];
+  for (let k = 0; k < 49; k++) { h = (h ^ (h << 13)) >>> 0; h = (h ^ (h >>> 17)) >>> 0; h = (h ^ (h << 5)) >>> 0; const x = k % 7, y = (k / 7) | 0, corner = (x < 2 && y < 2) || (x > 4 && y < 2) || (x < 2 && y > 4); if (corner || h % 3 === 0) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`); }
+  return `<div class="pass ${big ? 'big' : ''}" role="img" aria-label="Summit pass number ${PASS_NO} for ${esc(w.name)}, founder delegate">
+    <div class="ps-top"><img class="ps-mark" src="/kit/logo/repo.svg" alt=""><span class="ps-ev"><b>The Repo Summit</b><small>${DATE} · ${PLACE}</small></span><em class="ps-tag">Invite only</em></div>
+    <div class="ps-mid"><span class="ps-l">Founder delegate</span><b class="ps-no"><small>\u2116</small>${PASS_NO}</b></div>
+    <div class="ps-cut" aria-hidden="true"></div>
+    <div class="ps-bot"><i class="ps-av">${esc(w.ini)}</i><span class="ps-who"><b>${esc(w.name)}</b><small>${esc(w.company)} · Founder</small><small class="ps-d">Date and venue to come</small></span>
+      <svg class="ps-qr" viewBox="-1 -1 9 9" aria-hidden="true">${cells.join('')}</svg></div></div>`;
 }
 function invite() {
   const w = who();
@@ -271,17 +284,28 @@ function today(w) {
 }
 const agendaList = () => `<ol class="agenda">${AGENDA.filter(d => !d.pid || S.met[d.pid]).map(d => (d.t === '14:00' && S.joined.gov ? { ...d, tag: 'Added' } : d)).map(d => `<li class="${d.now ? 'cur' : ''}"><time>${d.t}</time><div><b>${esc(d.title)}</b><span>${esc(d.place)}</span></div>${d.tag ? `<em>${esc(d.tag)}</em>` : ''}</li>`).join('')}</ol>`;
 function people() {
-  const left = PEOPLE.filter(p => !S.met[p.id] && !S.passed[p.id]), p = left[0], n = Object.keys(S.met).length;
-  return `<section class="pad ppl">
-    <div class="ppl-h"><h1 class="hi">Worth meeting.</h1><button class="lnk" data-tab="you" data-ytab="meetings">Your meetings · ${n}</button></div>
-    ${p ? `<div class="deck">
+  const left = PEOPLE.filter(p => !S.met[p.id] && !S.passed[p.id]), p = left[0], met = [...PEOPLE, ...MEMBERS].filter(x => S.met[x.id]), n = met.length;
+  const all = [...PEOPLE.map(x => ({ ...x, stage: '' })), ...MEMBERS];
+  const pv = S.pv || (p ? 'suggest' : n ? 'meeting' : 'all');
+  const tabs = `<div class="seg ppl-seg" role="tablist" aria-label="People">${[['suggest', `Suggested${left.length ? ` · ${left.length}` : ''}`], ['meeting', `Meeting · ${n}`], ['all', `All members · ${all.length}`]].map(([k, t]) => `<button role="tab" aria-selected="${pv === k}" data-pv="${k}">${t}</button>`).join('')}</div>`;
+  const row = x => { const on = S.met[x.id], sug = PEOPLE.some(y => y.id === x.id);
+    return `<li class="pr"><i class="pav c${x.c}">${esc(x.ini)}</i><span class="pr-t"><b>${esc(x.name)}</b><small>${esc(x.role)}${x.stage ? ` · ${esc(x.stage)}` : ''}</small>${on && x.when ? `<em>${ic('clock')}${esc(x.when)}</em>` : ''}</span>
+      ${on ? `<span class="pr-s">${ic('check')}Meeting</span>` : `<button class="btn sm pr-b" data-meet="${x.id}">${sug ? 'Meet' : 'Say hello'}</button>`}</li>`; };
+  let body;
+  if (pv === 'suggest' && p) body = `<div class="deck">
       ${left[1] ? `<div class="pc behind"></div>` : ''}
       <article class="pc" id="pc" data-id="${p.id}"><span class="stamp meet">MEET</span><span class="stamp pass">PASS</span>
         <i class="pav c${p.c}">${esc(p.ini)}</i><b>${esc(p.name)}</b><span class="role">${esc(p.role)}</span>
         <div class="why"><small>Why you two</small><p>${esc(p.why)}</p></div>
         <span class="cnt">${PEOPLE.length - left.length + 1} of ${PEOPLE.length} · swipe</span></article></div>
-      <div class="sw"><button class="swb pass" data-act="pass" aria-label="Pass on ${esc(p.name)}">${ic('x')}</button><button class="swb meet" data-act="meet" aria-label="Meet ${esc(p.name)}">${ic('heart')}</button></div>`
-    : `<div class="cd emp"><b>That\u2019s everyone for now.</b><span>More people appear as they check in.</span><button class="btn pri sm" data-tab="you" data-ytab="meetings">See your meetings</button><button class="lnk" data-act="ppl-reset">Start again (demo)</button></div>`}
+      <div class="sw"><button class="swb pass" data-act="pass" aria-label="Pass on ${esc(p.name)}">${ic('x')}</button><button class="swb meet" data-act="meet" aria-label="Meet ${esc(p.name)}">${ic('heart')}</button></div>`;
+  else if (pv === 'suggest') body = `<p class="ppl-note">You\u2019ve seen everyone your guide picked for you. ${n ? `You\u2019re meeting ${n}.` : ''} Here\u2019s everyone who\u2019s coming.</p><ul class="plist">${all.map(row).join('')}</ul><button class="lnk" data-act="ppl-reset">Start the suggestions again (demo)</button>`;
+  else if (pv === 'meeting') body = n ? `<ul class="plist">${met.map(row).join('')}</ul><p class="ppl-note">Your guide sets the time and the table. You\u2019ll get a nudge 10 minutes before.</p>`
+    : `<div class="cd emp"><b>No meetings yet.</b><span>Swipe right on someone in Suggested, or say hello from All members.</span><button class="btn pri sm" data-pv="${p ? 'suggest' : 'all'}">${p ? 'See suggestions' : 'See all members'}</button></div>`;
+  else body = `<ul class="plist">${all.map(row).join('')}</ul>`;
+  return `<section class="pad ppl">
+    <div class="ppl-h"><h1 class="hi">${pv === 'all' ? 'Who\u2019s coming.' : pv === 'meeting' ? 'Who you\u2019re meeting.' : 'Worth meeting.'}</h1></div>
+    ${tabs}${body}
   </section>`;
 }
 function swipe(dir) {
@@ -326,12 +350,12 @@ function thread(f) {
   </section>`;
 }
 function you(w) {
-  const yt = S.ytab || 'agenda', met = PEOPLE.filter(p => S.met[p.id]);
+  const yt = S.ytab || 'agenda', met = [...PEOPLE, ...MEMBERS].filter(p => S.met[p.id]);
   return `<section class="pad">
     ${passCard(w)}
     <div class="stats"><span><b>${met.length}</b>meetings</span><span><b>${AGENDA.length}</b>sessions</span><span><b>${Object.keys(S.mine).length}</b>discussions</span></div>
     <div class="seg" role="tablist">${[['agenda', 'Agenda'], ['meetings', 'Meetings'], ['guide', 'Venue']].map(([k, t]) => `<button role="tab" aria-selected="${yt === k}" data-ytab="${k}">${t}</button>`).join('')}</div>
-    ${yt === 'agenda' ? agendaList() : yt === 'meetings' ? (met.length ? `<div class="mlist">${met.map(p => `<div class="cd mt"><i class="pav c${p.c}">${p.ini}</i><div><b>${esc(p.name)}</b><span>${esc(p.when)}</span></div><em>Confirmed</em></div>`).join('')}</div>` : `<div class="cd emp"><b>No meetings yet.</b><span>Swipe right on someone in People.</span><button class="btn pri sm" data-tab="people">Find people</button></div>`)
+    ${yt === 'agenda' ? agendaList() : yt === 'meetings' ? (met.length ? `<div class="mlist">${met.map(p => `<div class="cd mt"><i class="pav c${p.c}">${p.ini}</i><div><b>${esc(p.name)}</b><span>${esc(p.when || 'Your guide is finding a time')}</span></div><em>${p.when ? 'Confirmed' : 'Requested'}</em></div>`).join('')}</div>` : `<div class="cd emp"><b>No meetings yet.</b><span>Swipe right on someone in People.</span><button class="btn pri sm" data-tab="people">Find people</button></div>`)
     : `<dl class="guide">${GUIDE.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`}
     <div class="setr"><span>Appearance</span><button class="btn ghost sm" data-act="theme">${ic(root.dataset.theme === 'dark' ? 'sun' : 'moon')}${root.dataset.theme === 'dark' ? 'Light' : 'Dark'}</button></div>
     <a class="lnk" href="/summit/">About the Summit ${ic('arrow')}</a>
@@ -344,6 +368,8 @@ let tt; function toast(m) { let t = $('.sx-toast'); if (!t) { t = document.creat
 /* ---------- events ---------- */
 A.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+  const pvb = e.target.closest('[data-pv]'); if (pvb) { S.pv = pvb.dataset.pv; save(); app(); return; }
+  const mb = e.target.closest('[data-meet]'); if (mb) { const x = PEOPLE.find(y => y.id === mb.dataset.meet) || MEMBERS.find(y => y.id === mb.dataset.meet); S.met[x.id] = true; save(); app(); toast(`Intro requested. Your guide will find a time with ${x.name.split(' ')[0]}.`); return; }
   const tb = e.target.closest('[data-tab]'); if (tb) { S.tab = tb.dataset.tab; S.thread = ''; S.answer = ''; if (tb.dataset.ytab) S.ytab = tb.dataset.ytab; if (S.tab === 'feed') S.seen = true; save(); app(); A.scrollTop = 0; return; }
   const ut = e.target.closest('[data-utab]'); if (ut) { S.utab = ut.dataset.utab; save(); app(); return; }
   const yt = e.target.closest('[data-ytab]'); if (yt) { S.ytab = yt.dataset.ytab; save(); app(); return; }
@@ -366,7 +392,7 @@ A.addEventListener('click', e => {
     case 'join-gov': S.joined.gov = true; save(); app(); toast('Added to your day: 14:00, Room A.'); break;
     case 'meet': swipe(1); break;
     case 'pass': swipe(-1); break;
-    case 'ppl-reset': S.met = {}; S.passed = {}; save(); app(); break;
+    case 'ppl-reset': S.met = {}; S.passed = {}; S.pv = 'suggest'; save(); app(); break;
     case 'unthread': S.thread = ''; save(); app(); break;
     case 'topic': toast('Starting a topic opens here at the Summit (demo).'); break;
     case 'theme': { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = t; localStorage.setItem('repo-theme', t); app(); break; }
