@@ -132,19 +132,25 @@ img { display: block; max-width: 100%; }
 #built.flip .tile { transform: rotateY(180deg); }
 
 /* 3 · first year */
-#year { padding: clamp(96px, 16vh, 180px) 0 clamp(40px, 6vh, 64px); }
+#year { padding-block: clamp(80px, 12vh, 140px) 28px; }
+#year .eyebrow { margin: 0 0 14px; }
 #year .row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(18px, 3vw, 44px); }
-#year h2 { margin: 0; font: 500 clamp(30px, 4.6vw, 60px)/1.08 var(--font); letter-spacing: -.035em; }
+#year h2 { margin: 0; max-width: 20ch; font: 500 clamp(28px, 3.6vw, 46px)/1.1 var(--font); letter-spacing: -.035em; }
 #year h2.l { text-align: right; } #year h2.r { text-align: left; }
 #year .mark { width: clamp(64px, 8vw, 96px); }
-#year .sub { margin: 32px auto 0; max-width: 54ch; text-align: center; color: var(--pg-mute); font-size: 18px; }
+#year .sub { margin: 16px 0 0; max-width: 56ch; color: var(--pg-mute); font-size: 17px; }
 @media (max-width: 640px) { #year .row { grid-template-columns: 1fr; justify-items: center; } #year h2.l, #year h2.r { text-align: center; } #year .mark { order: -1; } }
 
 /* 4 · Summit and Awards: each its own mirrored block page, inside a Repo card */
-#events { padding: 24px 0 clamp(80px, 12vh, 140px); }
-.ev { display: grid; gap: 20px; }
+#events { padding-block: 24px clamp(80px, 12vh, 140px); }
+.ev { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 860px) { .ev { grid-template-columns: 1fr; } }
 .evc { border-radius: var(--r-xl); overflow: hidden; background: var(--pg-card); border: 1px solid var(--pg-line); scroll-margin-top: calc(var(--nav-h) + 16px); }
+.evc { display: flex; flex-direction: column; }
 .evc .art { position: relative; aspect-ratio: 1440 / 708; }
+#events .evc .art .copy, #events .evc .art .bx { display: none; }
+.evc .mob { display: block !important; margin: 20px 0 0; flex: 1; }
+.evc .art .em { font-size: clamp(15px, 1.6vw, 24px); }
 .evc .art svg.blocks { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .evc .art .em { position: absolute; left: 50%; top: 43.15%; transform: translate(-50%, -50%); }
 .evc .art .em .lockup img { width: auto; height: 1.35em; }
@@ -355,12 +361,9 @@ img { display: block; max-width: 100%; }
 
   <!-- 3 · first year -->
   <section id="year" class="wrap" aria-label="The Repo's first year">
-    <div class="row">
-      <h2 class="l">The Repo’s<br>first year.</h2>
-      <img class="mark" src="/kit/logo/repo.svg" alt="">
-      <h2 class="r"><span class="gtext">A Summit and<br>the Awards.</span></h2>
-    </div>
-    <p class="sub">Two ways in for India's founders this year. One working day to get unstuck, and one set of awards for the craft behind great companies.</p>
+    <p class="eyebrow">Year one · 2027</p>
+    <h2>What we’re launching in <span class="gtext">the first year.</span></h2>
+    <p class="sub">Two ways in for founders this year. One working day to get unstuck, and one set of awards for the craft behind great companies.</p>
   </section>
 
   <!-- 4 · Summit and Awards -->
