@@ -566,3 +566,8 @@ a.qs, a.dd, a.who-chip, a.cl-item, a.task, .pv a.head, a.opt { text-decoration: 
 .gate .gs.on .n { background: var(--t-btn); color: var(--t-btn-ink); }
 .gate .gl { flex: 1; min-width: 20px; height: 1px; background: var(--t-line); }
 @media (max-width: 600px) { .gate .gl { display: none; } .gate { flex-direction: column; align-items: flex-start; } }
+
+/* shareable username link */
+.handle { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--t-line); background: var(--t-panel); color: var(--t-ink-2); font: 400 13px var(--font); cursor: pointer; }
+.handle:hover { background: var(--t-side); }
+.handle svg { width: 14px; height: 14px; }

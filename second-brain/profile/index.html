@@ -25,16 +25,19 @@
 (() => {
 const { D, $, $$, esc, ic, vf, S, save, av, loadPhotos, header, rail, toast, shareTwin, takeToWork, answer, covTag, groupName, topicName, BASE } = T;
 const qs = new URLSearchParams(location.search);
-const p = D.byId[qs.get('u')] || D.byId['paul-graham'];
+const VAN = (location.pathname.match(/^\/@([^/]+)/) || [])[1];
+const p = D.byId[qs.get('u')] || (VAN && D.byHandle[VAN.toLowerCase().replace(/[^a-z0-9]/g, '')]) || D.byId['paul-graham'];
+/* links to this person stay on their /@username page */
+const SELF = VAN && !qs.get('u') ? `/@${p.h}/?` : `?u=${p.id}`;
 const first = p.n.split(' ')[0];
-let tab = qs.get('tab') === 'chat' ? 'chat' : 'profile';
-document.title = p.n + ' \u00b7 Repo Second Brain';
+let tab = qs.get('tab') === 'chat' || (VAN && qs.get('tab') !== 'profile') ? 'chat' : 'profile';
+document.title = 'Talk to ' + p.n.split(' ')[0] + '\u2019s brain \u00b7 Repo';
 const FREE = 3;
 /* owner preview (?focus=owner from the studio): no library, no other people, links keep the focus */
 const OWNER = document.documentElement.dataset.focus === 'owner', FQ = OWNER ? '&focus=owner' : '';
 
 function shell() {
-  $('#hdr').innerHTML = header({ mid: `<nav class="tabs-top"><a href="?u=${p.id}${FQ}" class="${tab === 'profile' ? 'on' : ''}" data-tab="profile">${ic('user')}Profile</a><a href="?u=${p.id}&tab=chat${FQ}" class="${tab === 'chat' ? 'on' : ''}" data-tab="chat">${ic('chat')}Chat</a></nav>` });
+  $('#hdr').innerHTML = header({ mid: `<nav class="tabs-top"><a href="${SELF}${FQ}" class="${tab === 'profile' ? 'on' : ''}" data-tab="profile">${ic('user')}Profile</a><a href="${SELF}&tab=chat${FQ}" class="${tab === 'chat' ? 'on' : ''}" data-tab="chat">${ic('chat')}Chat</a></nav>` });
   $('#rail').innerHTML = rail('');
   $$('[data-tab]').forEach(a => a.onclick = e => { e.preventDefault(); tab = a.dataset.tab; history.replaceState(null, '', a.getAttribute('href')); render(); });
 }
@@ -48,7 +51,7 @@ function profile() {
   $('#view').innerHTML = `<div class="narrow">
   <section class="prof">
     <button class="icon-btn share" id="shr" aria-label="Share">${ic('share')}</button>
-    <div class="row1">${av(p, 104)}<div><h1>${esc(p.n)} ${vf}</h1><div class="role">${esc(p.role)}</div><div class="mono" style="margin-top:4px">${esc(p.sec)} \u00b7 ${esc(groupName(p.g))}</div></div></div>
+    <div class="row1">${av(p, 104)}<div><h1>${esc(p.n)} ${vf}</h1><div class="role">${esc(p.role)}</div><div class="mono" style="margin-top:4px">${esc(p.sec)} \u00b7 ${esc(groupName(p.g))}</div><button class="handle" id="hdl" title="Copy link">${ic('link')}${esc(location.host)}/@${esc(p.h)}</button></div></div>
     <p class="bio">${esc(p.th)}</p>
     <div class="badges"><span class="tag amber">${ic('trophy')}${esc(p.im)}</span><span class="tag grad">${ic('spark')}Second brain \u00b7 demo</span>${covTag(p.cov)}<span class="tag">Data coverage ${mind}/100</span><span class="tag">${ic('refresh')}Updated ${new Date(Date.now() - (T.hash(p.id) % 20) * 864e5).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>${p.owner ? '<span class="tag blue">Claimed</span>' : '<span class="tag">Not yet claimed</span>'}</div>
     <div class="stats">${st.map(([k, v]) => `<div><b>${esc(v)}</b><small>${k}</small></div>`).join('')}</div>
@@ -63,20 +66,20 @@ function profile() {
   <div class="card" style="padding:6px 18px">${p.a.map((a, i) => `<div class="setrow"><span class="ic">${ic(['trophy', 'target', 'spark', 'book'][i % 4])}</span><span class="t"><b>${esc(a)}</b></span></div>`).join('')}</div>
 
   <div class="sec-h"><h2>Ask about</h2><div class="ctl"><button class="icon-btn" data-car="ab" data-d="-1" aria-label="Previous">${ic('left')}</button><button class="icon-btn" data-car="ab" data-d="1" aria-label="Next">${ic('right')}</button></div></div>
-  <div class="carousel" id="ab" style="grid-auto-columns:calc((100% - 16px)/2)">${p.ab.map(t => `<a class="qs ask-card" href="?u=${p.id}&tab=chat&q=${encodeURIComponent(t)}"><h3>${esc(t)}</h3><div class="who"><span class="tag">${ic('chat')}Ask ${esc(first)}</span><span class="circ">${ic('arrow')}</span></div></a>`).join('')}</div>
+  <div class="carousel" id="ab" style="grid-auto-columns:calc((100% - 16px)/2)">${p.ab.map(t => `<a class="qs ask-card" href="${SELF}&tab=chat&q=${encodeURIComponent(t)}"><h3>${esc(t)}</h3><div class="who"><span class="tag">${ic('chat')}Ask ${esc(first)}</span><span class="circ">${ic('arrow')}</span></div></a>`).join('')}</div>
 
   <section class="real">
     <span class="mono" style="color:rgb(255 255 255 / .55)">HOW THIS BRAIN ANSWERS</span>
     <h3>${esc(first)}\u2019s brain, not ${esc(first)}</h3>
     <p>It answers from ${esc(first)}\u2019s own stance cards first, then from what ${esc(first)} has said in public, and shows the source every time. If ${esc(first)} hasn\u2019t spoken on something, it says so instead of making up a view.</p>
     <div class="ways">
-      <a class="way" style="text-decoration:none" href="?u=${p.id}&tab=chat">${ic('chat')}<span><span class="k">Ask</span><b>Chat with ${esc(first)}\u2019s brain</b><small>Answers with sources</small></span></a>
-      <a class="way" style="text-decoration:none" href="?u=${p.id}&tab=chat&q=${encodeURIComponent('What would you do in my shoes?')}">${ic('spark')}<span><span class="k">Reason</span><b>Get ${esc(first)}\u2019s take on your problem</b><small>From their stance cards and public record</small></span></a>
+      <a class="way" style="text-decoration:none" href="${SELF}&tab=chat">${ic('chat')}<span><span class="k">Ask</span><b>Chat with ${esc(first)}\u2019s brain</b><small>Answers with sources</small></span></a>
+      <a class="way" style="text-decoration:none" href="${SELF}&tab=chat&q=${encodeURIComponent('What would you do in my shoes?')}">${ic('spark')}<span><span class="k">Reason</span><b>Get ${esc(first)}\u2019s take on your problem</b><small>From their stance cards and public record</small></span></a>
     </div>
   </section>
 
   <div class="sec-h"><h2>In their words</h2><span class="muted">${p.pv.length}</span></div>
-  ${p.pv.length ? `<div class="feed one">${p.pv.map((v, i) => `<article class="pv" style="animation-delay:${i * 50}ms"><div class="topic"><span class="tag">${esc(topicName(v.t))}</span> <span class="tag">Sample</span></div><div class="head">${av(p, 42)}<span><b>${esc(p.n)} ${vf}</b><small>${esc(p.role)}</small></span></div><div class="body">${esc(v.q).replace(esc(v.h), `<mark class="hl">${esc(v.h)}</mark>`)}</div><div class="acts"><a class="btn soft sm" href="?u=${p.id}&tab=chat&q=${encodeURIComponent('Tell me more: ' + v.h)}">${ic('chat')}Ask a follow-up</a></div></article>`).join('')}</div>`
+  ${p.pv.length ? `<div class="feed one">${p.pv.map((v, i) => `<article class="pv" style="animation-delay:${i * 50}ms"><div class="topic"><span class="tag">${esc(topicName(v.t))}</span> <span class="tag">Sample</span></div><div class="head">${av(p, 42)}<span><b>${esc(p.n)} ${vf}</b><small>${esc(p.role)}</small></span></div><div class="body">${esc(v.q).replace(esc(v.h), `<mark class="hl">${esc(v.h)}</mark>`)}</div><div class="acts"><a class="btn soft sm" href="${SELF}&tab=chat&q=${encodeURIComponent('Tell me more: ' + v.h)}">${ic('chat')}Ask a follow-up</a></div></article>`).join('')}</div>`
   : `<div class="empty card">${ic('book')}<h3>Thin public footprint</h3><p>${esc(first)} hasn\u2019t said much in public yet. Perspectives appear here as more of their public material is added.</p></div>`}
 
   ${(p.community || []).length ? `<div class="sec-h"><h2>What people say</h2><span class="muted">Hacker News, Reddit and the news</span></div>
@@ -86,16 +89,17 @@ function profile() {
   <div class="g2e">${[['X', p.st[1] + ' posts', 'globe'], ['LinkedIn', p.st[2] + ' followers', 'users'], ['Podcasts', p.st[3] + ' episodes', 'mic'], ['YouTube', p.st[4], 'play'], ['Own writing', p.st[0], 'book'], ['Hacker News and Reddit', (p.community || []).filter(c => c.site !== 'news').length ? 'Threads by and about them' : 'Checked, nothing notable yet', 'chat'], ['News coverage', (p.community || []).some(c => c.site === 'news') ? 'Interviews and features' : 'Interviews', 'file'], ['Repo Summit sessions', 'Coming mid-2027', 'trophy']].map(([k, v, i]) => `<div class="src"><span class="ic">${ic(i)}</span><span class="t">${k}<small>${esc(v)}</small></span></div>`).join('')}</div>
 
 ${OWNER ? '' : `  <div class="sec-h"><h2>Also in the library</h2></div>
-  <div class="carousel five" id="sim">${similar().map(x => `<div class="tw">${av(x, 64)}<h4>${esc(x.n)}</h4><p>${esc(x.role)}</p><a class="btn soft block sm" href="?u=${x.id}">View</a></div>`).join('')}</div>`}
+  <div class="carousel five" id="sim">${similar().map(x => `<div class="tw">${av(x, 64)}<h4>${esc(x.n)}</h4><p>${esc(x.role)}</p><a class="btn soft block sm" href="/@${x.h}/?tab=profile">View</a></div>`).join('')}</div>`}
 
   <div class="ask-bar"><form class="box" id="askf">${ic('clip')}<input name="q" placeholder="Ask ${esc(first)} anything" aria-label="Ask"><button type="button" class="icon-btn" aria-label="Voice">${ic('mic')}</button></form>
   <p class="terms">Demo second brain built from public sources. Not affiliated with or endorsed by ${esc(p.n)}.</p></div>
   <div style="height:40px"></div></div>`;
   $('#shr').onclick = () => shareTwin(p);
+  $('#hdl').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(T.handleUrl(p)); toast('Link copied. Anyone can talk to ' + first + '\u2019s brain there.'); };
   $('#tailor').onclick = tailor;
   $('#ttw').onclick = () => takeToWork(p);
   $$('[data-car]').forEach(b => b.onclick = () => { const c = $('#' + b.dataset.car); c.scrollBy({ left: c.clientWidth * +b.dataset.d, behavior: 'smooth' }); });
-  $('#askf').onsubmit = e => { e.preventDefault(); const q = e.target.q.value.trim(); if (!q) return; tab = 'chat'; history.replaceState(null, '', `?u=${p.id}&tab=chat`); render(); send(q); };
+  $('#askf').onsubmit = e => { e.preventDefault(); const q = e.target.q.value.trim(); if (!q) return; tab = 'chat'; history.replaceState(null, '', `${SELF}&tab=chat`); render(); send(q); };
   loadPhotos();
 }
 function tailor() {
@@ -103,7 +107,7 @@ function tailor() {
   let i = 0; const ans = [];
   const m = T.modal('');
   const draw = () => {
-    if (i === Q.length) { S.tailor = ans; save(); m.innerHTML = `<div style="text-align:center"><div style="display:flex;justify-content:center;margin-bottom:10px">${av(p, 64)}</div><h3>Tailored</h3><p class="sub">${esc(first)}\u2019s second brain now knows you\u2019re ${esc(ans[1].toLowerCase())}, building ${esc(ans[0].toLowerCase())}, focused on ${esc(ans[2].toLowerCase())}.</p><a class="btn grad lg" href="?u=${p.id}&tab=chat&q=${encodeURIComponent('Given my stage, what should I focus on for ' + ans[2].toLowerCase() + '?')}">Start chatting ${ic('arrow')}</a></div>`; return; }
+    if (i === Q.length) { S.tailor = ans; save(); m.innerHTML = `<div style="text-align:center"><div style="display:flex;justify-content:center;margin-bottom:10px">${av(p, 64)}</div><h3>Tailored</h3><p class="sub">${esc(first)}\u2019s second brain now knows you\u2019re ${esc(ans[1].toLowerCase())}, building ${esc(ans[0].toLowerCase())}, focused on ${esc(ans[2].toLowerCase())}.</p><a class="btn grad lg" href="${SELF}&tab=chat&q=${encodeURIComponent('Given my stage, what should I focus on for ' + ans[2].toLowerCase() + '?')}">Start chatting ${ic('arrow')}</a></div>`; return; }
     m.innerHTML = `<button class="icon-btn x" data-act="close" aria-label="Close">${ic('x')}</button><div class="steps">${Q.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div><h3>${Q[i][0]}</h3><p class="sub">${i + 1} of ${Q.length}</p><div class="optlist">${Q[i][1].map(o => `<button class="opt" data-o="${o}"><span><b>${o}</b></span></button>`).join('')}</div>`;
     $$('[data-o]', m).forEach(b => b.onclick = () => { ans.push(b.dataset.o); i++; draw(); });
   };
@@ -134,7 +138,7 @@ function chat() {
   $$('[data-s]').forEach(b => b.onclick = () => send(b.dataset.s));
   $('#ttw2').onclick = () => takeToWork(p);
   $('#micb').onclick = () => { f.q.value = 'How did you find your first 10 customers?'; f.q.focus(); toast('Heard you. Press enter to send.'); };
-  const pre = qs.get('q'); if (pre) { history.replaceState(null, '', `?u=${p.id}&tab=chat`); qs.delete('q'); send(pre); }
+  const pre = qs.get('q'); if (pre) { history.replaceState(null, '', `${SELF}&tab=chat`); qs.delete('q'); send(pre); }
   else window.scrollTo(0, document.body.scrollHeight);
   loadPhotos();
 }
