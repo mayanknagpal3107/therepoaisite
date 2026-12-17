@@ -228,6 +228,30 @@ img { display: block; max-width: 100%; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .paper .fold { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--pg-line); background: none; color: var(--pg-ink); font: 500 14px var(--font); cursor: pointer; }
 
+/* the letter, read: the paragraph you're on is in ink, the rest waits; key phrases lead to where the promise lives */
+.paper.settled h2, .paper.settled p { animation: none; }
+.paper.settled p { transition: opacity .45s var(--ease); }
+.paper.settled p:not(.on):not(.sig) { opacity: .3; }
+.ann { color: var(--pg-ink); text-decoration: none; background: linear-gradient(transparent 62%, color-mix(in srgb, var(--pg-ink) 12%, transparent) 62%); padding: 0 .08em; border-radius: 2px; transition: background-size .3s var(--ease), color .2s; position: relative; }
+.ann::after { content: attr(data-k) " \2192"; display: inline-block; margin-left: .45em; vertical-align: .18em; font: 500 10px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--pg-mute); border: 1px solid var(--pg-line); border-radius: 999px; padding: 4px 7px; transition: color .2s, border-color .2s, background .2s; }
+.ann:hover, .ann:focus-visible { background: linear-gradient(transparent 0, color-mix(in srgb, var(--pg-ink) 14%, transparent) 0); outline: none; }
+.ann:hover::after, .ann:focus-visible::after { color: var(--pg-paper); background: var(--pg-ink); border-color: var(--pg-ink); }
+.paper .next { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 16px; margin: 36px 0 4px; padding: 22px 24px; border-radius: 18px; background: var(--pg-ink); color: var(--pg-paper); text-decoration: none; transition: transform .3s var(--ease); }
+.paper .next small { grid-column: 1; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+.paper .next b { grid-column: 1; font: 500 clamp(22px, 2.6vw, 30px)/1.1 var(--font); letter-spacing: -.03em; }
+.paper .next svg { grid-column: 2; grid-row: 1 / 3; width: 26px; height: 26px; transition: transform .25s var(--ease); }
+.paper .next:hover { transform: translateY(-2px); }
+.paper .next:hover svg { transform: translateX(5px); }
+.env-th { margin-top: 22px; display: inline-flex; align-items: center; gap: 8px; color: var(--pg-mute); text-decoration: none; font: 500 15px var(--font); position: relative; z-index: 1; }
+.env-th svg { width: 15px; height: 15px; transition: transform .2s var(--ease); }
+.env-th:hover { color: var(--pg-ink); }
+.env-th:hover svg { transform: translateX(4px); }
+#letter.read .env-th { display: none; }
+.lprog { position: fixed; left: 0; right: 0; top: var(--nav-h, 64px); height: 2px; z-index: 30; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.lprog i { display: block; height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, #4285F4, #9B72CB, #D96570); }
+.lprog.on { opacity: 1; }
+@media (max-width: 560px) { .ann::after { display: none; } .ann { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } }
+
 /* 7 · the close */
 #close { background: #000; color: #fff; padding: clamp(110px, 20vh, 220px) 0 0; position: relative; overflow: hidden; }
 :root[data-theme=dark] #close { background: #0c0c0d; border-top: 1px solid var(--pg-line); }
@@ -382,24 +406,27 @@ img { display: block; max-width: 100%; }
 
   <!-- 6 · the letter -->
   <section id="letter" aria-labelledby="lT">
+    <div class="lprog" id="lprog" aria-hidden="true"><i></i></div>
     <canvas id="dots" aria-hidden="true"></canvas>
     <div class="wrap lw">
       <button class="env" id="env" type="button" aria-controls="paper" aria-expanded="false">
         <strong id="lT">It started with<br>a letter.</strong>
         <span>Read the letter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </button>
+      <a class="env-th" id="envTh" href="/thesis/">Or go straight to the thesis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <article class="paper" id="paper" aria-label="A letter to the founders who come next" tabindex="-1">
         <div class="in">
           <h2>A letter to the founders who come next.</h2>
           <p>Not that long ago, founding or working at a startup in India was an unusual and rare choice. But things have changed dramatically in the last two decades as the startups our entrepreneurs built came to serve hundreds of millions of people in India and overseas.</p>
           <p>This wouldn't have been possible without the bold and ambitious people who left safer jobs to build these companies, and the families who stood by them. We're also thankful to the investors who backed founders early and in the public markets, and to the policymakers behind the public digital rails that all of us build on.</p>
           <p>Most of all, we're grateful to the founders who went first. Their companies showed the rest of us what was possible, and many of today's founders learned the craft working at those firms.</p>
-          <p>They're now bringing that experience to startups of their own, at a time when AI has given founders in India more to work with than any generation before them. We expect some of the most important companies of this era to be built here, known for world-class craft and for winning customers around the world.</p>
-          <p>The founders building such companies take their cues from what they see us celebrate. We'd like that to be the unglamorous craft behind great companies. And we want founders anywhere in India to learn it from people who've done it before.</p>
-          <p>We're founders, operators and investors from across the startup industry, and we're coming together to build The Repo.</p>
+          <p>They're now bringing that experience to startups of their own, at a time when <a class="ann" href="/second-brain/" data-k="The platform">AI has given founders in India more to work with</a> than any generation before them. We expect some of the most important companies of this era to be built here, known for world-class craft and for winning customers around the world.</p>
+          <p>The founders building such companies take their cues from <a class="ann" href="/awards/" data-k="Repo Awards">what they see us celebrate</a>. We'd like that to be the unglamorous craft behind great companies. And we want founders anywhere in India to <a class="ann" href="/summit/" data-k="Repo Summit">learn it from people who've done it before</a>.</p>
+          <p>We're founders, operators and investors from across the startup industry, and we're coming together to <a class="ann" href="/thesis/" data-k="The thesis">build The Repo</a>.</p>
           <p class="note">Paragraphs on the Awards and the Summit, to be finalised.</p>
           <p>Most of us learned how to build from people who'd done it before us. We'd like to do the same for the founders who come next, and we hope you'll join us.</p>
           <p class="sig">Signed,</p>
+          <a class="next" href="/thesis/"><small>Where this letter goes next</small><b>Read the Repo thesis</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <button class="fold" id="fold" type="button">Fold the letter</button>
         </div>
       </article>
@@ -613,13 +640,33 @@ env.onclick = () => {
   env.style.display = 'none'; paper.classList.add('open'); env.setAttribute('aria-expanded', 'true');
   paper.focus({ preventScroll: true }); paper.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   setTimeout(sizeDots, 950);
+  document.getElementById('letter').classList.add('read');
+  setTimeout(() => paper.classList.add('settled'), reduce ? 0 : 1500);
 };
 $('#fold').onclick = () => {
-  paper.classList.remove('open'); env.style.display = ''; env.setAttribute('aria-expanded', 'false');
+  paper.classList.remove('open', 'settled'); document.getElementById('letter').classList.remove('read'); env.style.display = ''; env.setAttribute('aria-expanded', 'false');
   document.getElementById('letter').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); env.focus({ preventScroll: true });
   setTimeout(sizeDots, 60);
 };
 addEventListener('keydown', e => { if (e.key === 'Escape' && paper.classList.contains('open')) $('#fold').click(); });
+/* reading: the paragraph nearest the middle of the screen is in ink; a thin bar shows how far you've read */
+{
+  const ps = [...paper.querySelectorAll('.in > p, .in > h2')], bar = $('#lprog'), fill = bar.firstElementChild;
+  let raf = 0;
+  const tick = () => {
+    raf = 0;
+    if (!paper.classList.contains('open')) { bar.classList.remove('on'); return; }
+    const r = paper.getBoundingClientRect(), mid = innerHeight * .5;
+    let best = null, bd = 1e9;
+    ps.forEach(p => { const b = p.getBoundingClientRect(), d = Math.abs((b.top + b.bottom) / 2 - mid); if (d < bd) { bd = d; best = p; } });
+    ps.forEach(p => p.classList.toggle('on', p === best || (best && best.classList.contains('sig') && p === best.previousElementSibling)));
+    const prog = Math.min(1, Math.max(0, (mid - r.top) / Math.max(1, r.height - innerHeight * .5)));
+    fill.style.transform = `scaleX(${prog})`;
+    bar.classList.toggle('on', r.top < innerHeight * .6 && r.bottom > innerHeight * .4);
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+  env.addEventListener('click', () => setTimeout(tick, 1600));
+}
 
 /* ---------- the dot grid behind the letter: each dot turns a quarter under the cursor ---------- */
 const cv = $('#dots'), sec = $('#letter');
