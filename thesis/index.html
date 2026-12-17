@@ -87,7 +87,7 @@ main { position: relative; z-index: 1; }
 }
 
 /* 0 · opening */
-#c0 h1 { margin: 0; font: 500 clamp(52px, 10vw, 148px)/.95 var(--font); letter-spacing: -.055em; text-wrap: balance; }
+#c0 h1 { margin: 0 auto; max-width: 15ch; font: 500 clamp(44px, 7vw, 108px)/.98 var(--font); letter-spacing: -.055em; text-wrap: balance; }
 #c0 .mark { width: 72px; margin: 0 auto 34px; }
 #c0 .lede { max-width: 40ch; margin: 30px auto 0; }
 .cta { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border-radius: 999px; border: 0; background: var(--ink); color: var(--sky); font: 500 15.5px var(--font); cursor: pointer; text-decoration: none; transition: transform .2s var(--ease); }
@@ -172,6 +172,11 @@ main { position: relative; z-index: 1; }
 .rings circle:last-of-type { fill: var(--c); fill-opacity: .18; stroke-width: .8; }
 .ch.on .rings circle { opacity: 1; transform: none; }
 .rings .m { font: 500 3px var(--mono); fill: var(--ink-2); letter-spacing: .04em; }
+.nots { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.nots li { padding: 14px 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); font-size: 18px; color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--acc); opacity: 0; transform: translateX(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: calc(.2s + var(--i) * 150ms); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.nots li.yes { text-decoration: none; color: var(--ink); font: 500 22px/1.3 var(--font); border-color: var(--acc); padding: 20px; }
+.nots li.yes .mono { display: block; color: var(--acc); margin-bottom: 6px; }
+.ch.on .nots li { opacity: 1; transform: none; }
 .parts { display: grid; gap: 10px; margin-top: 8px; }
 .parts a { display: grid; grid-template-columns: 14px 1fr; gap: 4px 14px; padding: 14px 0; border-top: 1px solid var(--line); text-decoration: none; }
 .parts a::before { content: ''; width: 10px; height: 10px; border-radius: 50%; margin-top: 7px; background: var(--c); grid-row: span 2; }
@@ -234,7 +239,7 @@ main { position: relative; z-index: 1; }
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <header class="nav">
-  <a class="brand" href="/"><img class="mark" src="/kit/logo/repo.svg" alt=""><span>The Repo</span><small>Thesis · v1</small></a>
+  <a class="brand" href="/"><img class="mark" src="/kit/logo/repo.svg" alt=""><span>The Repo</span><small>Thesis · v2</small></a>
   <span class="sp"></span>
   <span class="step" id="step">00 / 14</span>
   <button class="ib" id="snd" type="button" aria-pressed="false" aria-label="Turn sound on"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Sound</span></button>
@@ -245,237 +250,97 @@ main { position: relative; z-index: 1; }
 <nav class="rail" id="rail" aria-label="Steps"></nav>
 
 <main>
-  <!-- 0 · opening -->
   <section class="ch solo" id="c0" data-t="The thesis">
     <div class="tx">
       <img class="mark" src="/kit/logo/repo.svg" alt="The Repo">
-      <p class="mono">The Repo · a thesis · v1, December 2026</p>
-      <h1>From India’s best to <span class="gt">the world’s best.</span></h1>
-      <p class="lede">Why the Repo exists, where it comes from, why it is open, what it does in its first two years, and where it is going. Fifteen short steps.</p>
-      <div class="ctas"><button class="cta" type="button" id="sndStart">Begin, with sound</button><a class="cta alt" href="#c1">Begin quietly</a></div>
+      <p class="mono">The Repo · a thesis · v2, December 2026</p>
+      <h1>For the few who will build <span class="gt">India’s next great companies.</span></h1>
+      <p class="lede">Seven short steps.</p>
+      <div class="ctas"><button class="cta" type="button" id="sndStart">Begin, with sound</button><a class="cta alt" href="#c2">Begin quietly</a></div>
       <p class="mono scrollhint">Scroll<i></i></p>
     </div>
   </section>
 
-  <!-- 1 · a founder in a state -->
-  <section class="ch" id="c1" data-t="A founder">
+  <section class="ch" id="c2" data-t="Knowledge">
     <div class="tx">
-      <p class="mono num">01 · Somewhere in India, tonight</p>
-      <h2>Meet Ananya. She is 24, in Indore.</h2>
-      <p>Last month she left her job to build software for the small manufacturers her father has sold to for thirty years. Nobody in her family has started a company. She has savings for fourteen months.</p>
-      <p class="small">Ananya is a composite, not a real person. There are thousands like her, in Guwahati, Coimbatore, Jaipur, Kochi and Bhubaneswar, and in towns no investor has visited.</p>
-    </div>
-    <div class="vis"><svg id="india" viewBox="0 0 100 100" role="img" aria-label="Indian cities as stars, with Indore lit"></svg></div>
-  </section>
-
-  <!-- 2 · abundance -->
-  <section class="ch" id="c2" data-t="Abundance">
-    <div class="tx">
-      <p class="mono num">02 · She has more than any founder before her</p>
-      <h2>Knowledge is everywhere. <em class="gt">So is noise.</em></h2>
-      <p>Podcasts, threads, newsletters and courses. Forty WhatsApp groups. An AI assistant open all day. A meetup every week, and a founder on LinkedIn telling her what worked for them.</p>
-      <p>No founder in history has had this much advice within reach. It is not what she is short of.</p>
+      <p class="mono num">01 · What has changed</p>
+      <h2>Knowledge is everywhere.</h2>
+      <p>Every playbook, podcast and framework is a search away. Any founder can now read what the best founders read.</p>
     </div>
     <div class="vis"><div class="noise" data-noise></div></div>
   </section>
 
-  <!-- 3 · clarity -->
-  <section class="ch" id="c3" data-t="Clarity">
+  <section class="ch" id="c3" data-t="Access">
     <div class="tx">
-      <p class="mono num">03 · What she doesn’t have</p>
-      <h2>Clarity is missing.</h2>
-      <p>The internet has answers. It doesn’t have judgement, order or a room. What she actually needs is small:</p>
-      <ul class="asks">
-        <li>What matters for her company, this month, in what order.</li>
-        <li>Someone who has made the call she is about to make.</li>
-        <li>A few peers serious enough to tell her she is wrong.</li>
-      </ul>
+      <p class="mono num">02 · What hasn’t</p>
+      <h2>Access isn’t. <em class="gt">Relationships still decide.</em></h2>
+      <p>The call with someone who has made the decision you are about to make. The peer who tells you you’re wrong. None of that lives on the internet, and most founders never get it.</p>
     </div>
     <div class="vis"><div class="noise" data-noise></div><span class="point"></span></div>
   </section>
 
-  <!-- 4 · the few -->
-  <section class="ch" id="c4" data-t="The few">
+  <section class="ch" id="c4" data-t="Who it is for">
     <div class="tx">
-      <p class="mono num">04 · The problem the Repo solves</p>
-      <h2>Find the few who will build the companies India becomes known for.</h2>
-      <p>That is the test the Repo holds itself to. Can it find, early, the outliers who will build ten of India’s defining companies over the next ten years, and bring them into one place?</p>
-      <p>Outliers have already read most of what is on the internet. What they lack is the people they haven’t met and the problems they haven’t seen yet.</p>
+      <p class="mono num">03 · Who it is for</p>
+      <h2>Only the most serious builders.</h2>
+      <p>People with signal. People who have shown, by what they have built, that they have what it takes to build a company.</p>
       <div class="stairs" id="stairs">
-        <button type="button" data-s="0" aria-pressed="true"><b>~1,000</b>serious founders start each year</button>
-        <button type="button" data-s="1" aria-pressed="false"><b>~100</b>become real companies</button>
-        <button type="button" data-s="2" aria-pressed="false"><b>~30</b>could be outliers</button>
+        <button type="button" data-s="0" aria-pressed="true"><b>Many</b>start companies</button>
+        <button type="button" data-s="1" aria-pressed="false"><b>Some</b>show real signal</button>
+        <button type="button" data-s="2" aria-pressed="false"><b>A few</b>are the Repo</button>
       </div>
-      <p class="small" style="margin-top:14px">Rough sizing from our first-principles work. We are checking it against ecosystem data.</p>
     </div>
     <div class="vis" style="aspect-ratio:auto;display:grid;align-items:center"><div class="few" id="few" data-s="0" aria-hidden="true"></div></div>
   </section>
 
-  <!-- 5 · history -->
-  <section class="ch" id="c5" data-t="Where it comes from">
+  <section class="ch" id="c5" data-t="What it is not">
     <div class="tx">
-      <p class="mono num">05 · Where the Repo comes from</p>
-      <h2>It started with years of founder conversations.</h2>
-      <p>The Repo didn’t start from a blank page. It starts from a library, a question and a decision.</p>
+      <p class="mono num">04 · What it is not</p>
+      <h2>Not another community. <em class="gt">Not another forum.</em></h2>
+      <p>Thousands of those exist already. The Repo is guarded on purpose. Getting in is earned by work, never by money, followers or a warm intro. That is what keeps it precious.</p>
     </div>
-    <ol class="time">
-      <li style="--i:0"><span class="mono">Before</span><b>SeedToScale</b><span>Accel’s open library of playbooks and recorded founder conversations, built over years. It moves into the Repo on day one, so the Repo starts with depth, not an empty shelf.</span></li>
-      <li style="--i:1"><span class="mono">2026</span><b>A question</b><span>How should a not-for-profit help India’s most promising young founders? Not the biggest community. The few, found early, with their odds changed.</span></li>
-      <li style="--i:2"><span class="mono">December 2026</span><b>The Repo</b><span>Set up as a not-for-profit, founded by Accel, open to founders and operators backed by any firm, or none.</span></li>
-      <li class="now" style="--i:3"><span class="mono">2027</span><b>The first year</b><span>The Awards, the Summit in Bengaluru and the platform. Step 09 has the detail.</span></li>
-    </ol>
+    <ul class="nots">
+      <li style="--i:0">Another community</li>
+      <li style="--i:1">Another forum</li>
+      <li style="--i:2">Another event</li>
+      <li style="--i:3">Open to everyone</li>
+      <li class="yes" style="--i:4"><span class="mono">The Repo</span>A guarded room for India’s outliers</li>
+    </ul>
   </section>
 
-  <!-- 6 · why open -->
-  <section class="ch" id="c6" data-t="Why it is open">
+  <section class="ch solo vision" id="c6" data-t="The goal">
     <div class="tx">
-      <p class="mono num">06 · Why it is open</p>
-      <h2>Open to anyone. <em class="gt">Owned by no firm.</em></h2>
-      <p>The founders we want to find are exactly the ones outside the usual networks. A door that needs a warm intro would miss them. So the door is open, and what’s behind it is earned by work.</p>
-    </div>
-    <div class="trio">
-      <div style="--i:0"><span class="mono">Any firm, or none</span><b>Not deal flow</b><span>Independent juries decide who wins. No Accel partner sits on a jury in 2027. Founders backed by anyone are welcome.</span></div>
-      <div style="--i:1"><span class="mono">Free where copying is free</span><b>Knowledge for everyone</b><span>Playbooks, second brains and skills cost nothing to share once built, so anyone can use them. People’s time is kept for the circles.</span></div>
-      <div style="--i:2"><span class="mono">Known by all, aspirational for few</span><b>Circles you can see</b><span>Anyone can see who was shortlisted and why. Getting in is decided by the work, never by money or a public vote.</span></div>
-      <div style="--i:3"><span class="mono">No ads, nothing to farm</span><b>Serious over big</b><span>The Repo isn’t paid by attention, so it doesn’t chase it. A thousand serious founders matter more than a million casual visits.</span></div>
+      <p class="mono num">05 · The goal</p>
+      <h2>Not 10,000 companies. <span class="gt">The next kind of company.</span></h2>
+      <p>The Repo isn’t here to churn out startups. It is here to help a few founders build companies that create jobs at scale, win customers around the world, and grow bigger than any India has built before.</p>
     </div>
   </section>
 
-  <!-- 7 · how it is building -->
-  <section class="ch" id="c7" data-t="How it works">
+  <section class="ch" id="c10" data-t="The world comes here">
     <div class="tx">
-      <p class="mono num">07 · How the Repo is built</p>
-      <h2>Three parts, one orbit.</h2>
-      <p>The Repo is the conduit through which the best ideas in the world find India’s outliers.</p>
-      <div class="parts">
-        <a href="/second-brain/" style="--c:var(--acc-2)"><b>The platform</b><span>Every founder’s co-pilot, from first diagnosis to a sharper idea to the first ten customers. Second brains of founders and operators who’ve done it, a skills library and market maps, used from inside her own AI assistant.</span></a>
-        <a href="/awards/" style="--c:var(--saffron)"><b>The Awards and the Summit</b><span>The conduit. Finds outliers on their work, not their pitch, and brings them into one room with the people who’ve built.</span></a>
-        <a href="/directory/" style="--c:var(--acc)"><b>The community</b><span>The core. The shortlist and the winners, in small rooms through the year. Each cohort nominates the next.</span></a>
-      </div>
-    </div>
-    <div class="vis"><svg class="orbit" viewBox="0 0 100 100" role="img" aria-label="Community at the core, the Awards and Summit around it, the platform on the outside">
-      <circle class="o" cx="50" cy="50" r="44"/><circle class="o" cx="50" cy="50" r="30"/><circle class="o" cx="50" cy="50" r="16"/>
-      <circle class="core" cx="50" cy="50" r="5"/>
-      <g class="sat" style="animation-duration:60s"><circle cx="94" cy="50" r="1.6" style="fill:var(--acc-2)"/><circle cx="6" cy="50" r="1"/><circle cx="50" cy="6" r="1"/><circle cx="50" cy="94" r="1.2"/><circle cx="81" cy="81" r=".8"/><circle cx="19" cy="19" r=".8"/></g>
-      <g class="sat" style="animation-duration:38s;animation-direction:reverse"><circle cx="80" cy="50" r="1.8" style="fill:var(--saffron)"/><circle cx="20" cy="50" r="1"/><circle cx="50" cy="20" r="1"/></g>
-      <g class="sat" style="animation-duration:22s"><circle cx="66" cy="50" r="1.4" style="fill:var(--acc)"/><circle cx="34" cy="50" r=".9"/></g>
-      <text x="50" y="62" text-anchor="middle" class="m">Community</text>
-      <text x="50" y="27" text-anchor="middle" class="m">Awards · Summit</text>
-      <text x="50" y="13" text-anchor="middle" class="m">Platform</text>
-    </svg></div>
-  </section>
-
-  <!-- 7b · circles -->
-  <section class="ch" id="c7b" data-t="Four circles">
-    <div class="tx">
-      <p class="mono num">08 · Who it is for</p>
-      <h2>Four circles, <em class="gt">from open to earned.</em></h2>
-      <p>The outer circles are open to anyone. The inner ones are earned by work, and each is smaller and closer than the last. What sits at the centre isn’t content. It is people.</p>
-      <ul class="ring-list">
-        <li style="--c:var(--ink-2)"><b>Everyone</b><span>Open content, the shortlists and browsing. An email unlocks more.</span></li>
-        <li style="--c:var(--acc-2)"><b>Builders</b><span>Founders and operators who apply, verified by real name and LinkedIn.</span></li>
-        <li style="--c:var(--saffron)"><b>The inner circle, about 125</b><span>The Awards and Summit shortlist, by nomination and work.</span></li>
-        <li style="--c:var(--acc)"><b>The Repo Circle, 20 to 25 a year</b><span>The winners. They nominate and mentor the next cohort.</span></li>
-      </ul>
-    </div>
-    <div class="vis"><svg class="rings" viewBox="0 0 100 100" role="img" aria-label="Four nested circles, from everyone outside to the Repo Circle at the centre">
-      <circle cx="50" cy="50" r="46" style="--c:var(--ink-2);--i:0"/><circle cx="50" cy="50" r="33" style="--c:var(--acc-2);--i:1"/><circle cx="50" cy="50" r="20" style="--c:var(--saffron);--i:2"/><circle cx="50" cy="50" r="8" style="--c:var(--acc);--i:3"/>
-      <text x="50" y="9" text-anchor="middle" class="m">Everyone</text><text x="50" y="22" text-anchor="middle" class="m">Builders</text><text x="50" y="35" text-anchor="middle" class="m">Inner circle</text><text x="50" y="51.4" text-anchor="middle" class="m">Repo</text>
-    </svg></div>
-  </section>
-
-  <!-- 8 · year one -->
-  <section class="ch" id="c8" data-t="Year one">
-    <div class="tx">
-      <p class="mono num">09 · Year one, 2027</p>
-      <h2>Find them, bring them together, <em class="gt">stay with them.</em></h2>
-      <p>The first year runs to one date: the Summit in Bengaluru on 17 March 2027.</p>
-      <p class="small">At month twelve we ask three questions. Did the best apply? Did the AI labs and other firms join? Is the cohort still active?</p>
-    </div>
-    <ol class="year">
-      <li style="--i:0"><span class="mono">Early 2027</span><div><b>The front door opens</b><span>The Awards and Summit sites, and open content for everyone: a documentary, a show about building on weekends, and four market maps.</span></div></li>
-      <li style="--i:1"><span class="mono">The first thirty</span><div><b>A community seeded by hand</b><span>About thirty founders, each nominating five. Small, verified, invite only, organised by city, sector and stage.</span></div></li>
-      <li style="--i:2"><span class="mono">Entries</span><div><b>17 awards, free to enter</b><span>Five families. Criteria designed with KPMG and published before entries open. Close: <span class="tbc">date to come</span></span></div></li>
-      <li style="--i:3"><span class="mono">Shortlist</span><div><b>About 125, made public</b><span>Each joins the Repo, with a write-up of their work and someone on our team making introductions.</span></div></li>
-      <li class="big" style="--i:4"><span class="mono">17 March 2027</span><div><b>The Summit, Bengaluru</b><span>About 300 founders, operators and partners for one working day. Winners named. The platform and the community unveiled on stage.</span></div></li>
-      <li style="--i:5"><span class="mono">The year after</span><div><b>The cohort of 20 to 25</b><span>Five or six hard problems with about a dozen mentors, the AI labs, and three gatherings. What they work out goes onto the Repo for every founder.</span></div></li>
-    </ol>
-  </section>
-
-  <!-- 9 · year two -->
-  <section class="ch" id="c9" data-t="Year two">
-    <div class="tx">
-      <p class="mono num">10 · Year two, 2028 <span class="tag">Direction, not decided</span></p>
-      <h2>The platform grows up. <em class="gt">The door opens wider.</em></h2>
-      <p>Year two is where the Repo stops being an event with a website and becomes a place founders use every week. This is where we want to go, to be tested with founders before anything is built.</p>
-    </div>
-    <div class="trio">
-      <div style="--i:0"><span class="mono">Platform</span><b>Fully working</b><span>Second brains from around a hundred founders and operators, the core skills every founder needs, and agents for the circles, all inside the tools founders already use.</span></div>
-      <div style="--i:1"><span class="mono">Community</span><b>Each cohort picks the next</b><span>The first winners nominate and mentor the second year’s. The circle compounds instead of resetting.</span></div>
-      <div style="--i:2"><span class="mono">Summit</span><b>Open to the world</b><span>The second Summit invites founders, investors and operators from outside India to come and see what is being built here.</span></div>
-    </div>
-  </section>
-
-  <!-- 10 · Slush -->
-  <section class="ch" id="c10" data-t="The world comes">
-    <div class="tx">
-      <p class="mono num">11 · What we can learn from Helsinki</p>
-      <h2>Every November, the world flies to Helsinki.</h2>
-      <p>Slush began in 2008 as a small gathering of founders in a dark, cold city most investors skipped. Students ran it. It grew into the week founders and investors cross the world for, and into the way Europe shows the world what it builds.</p>
-      <p>India needs its own. <b style="color:var(--ink);font-weight:500">Not a copy.</b> A place the world travels to, to see how global companies get built from India.</p>
+      <p class="mono num">06 · The world comes here</p>
+      <h2>The world’s best ideas, brought to India. <em class="gt">And the world comes to see.</em></h2>
+      <p>The best founders, operators and ideas from everywhere, in one room in Bengaluru. In time, a place the world travels to, to see how global companies are built from India.</p>
     </div>
     <div class="vis" style="aspect-ratio:2/1.2"><svg class="world" id="world" viewBox="0 0 200 110" role="img" aria-label="Arcs from cities around the world to Bengaluru"></svg></div>
   </section>
 
-  <!-- 11 · Indianness -->
-  <section class="ch" id="c11" data-t="What makes it Indian">
+  <section class="ch" id="c13" data-t="Where it begins">
     <div class="tx">
-      <p class="mono num">12 · What makes it Indian</p>
-      <h2>A mela at the edges. <em class="gt">A baithak at the core.</em></h2>
-      <p>Slush is loud, dark and electric. The Repo should feel like India at its best: open and crowded at the edges, quiet and close where the real work happens.</p>
-    </div>
-    <div class="trio">
-      <div style="--i:0"><span class="mono">The mela</span><b>Everyone can come and look</b><span>Open content, open shortlists, open browsing. Anyone can walk the grounds and see what India is building.</span></div>
-      <div style="--i:1"><span class="mono">The baithak</span><b>Ten people and one host</b><span>The real conversations happen sitting close, around a founder who has been there. No stage, no badges.</span></div>
-      <div style="--i:2"><span class="mono">Guru, and then shishya again</span><b>Pass it on</b><span>Every founder who learns here is expected to teach the next. The winners of one year mentor the next.</span></div>
-    </div>
-  </section>
-
-  <!-- 12 · vision -->
-  <section class="ch solo vision" id="c12" data-t="The vision">
-    <div class="tx">
-      <p class="mono num">13 · Where it goes</p>
-      <h2>The community India’s outliers most want to join. <span class="gt">Then the place the world comes to learn from them.</span></h2>
-      <p>Within three years, the place serious young founders in India most want to be. Over time, a reason for the world to travel to Bengaluru, the way it travels to Helsinki.</p>
-      <div class="measure"><p class="mono" style="margin-bottom:10px">How we’ll know</p><p>If about thirty people go through the Repo and two of them build outlier companies that create jobs in India and earn from abroad, the Repo has done its job.</p></div>
-    </div>
-  </section>
-
-  <!-- 13 · now -->
-  <section class="ch" id="c13" data-t="Where we are">
-    <div class="tx">
-      <p class="mono num">14 · Where we are, December 2026</p>
-      <h2>What is live, and what comes next.</h2>
-      <p>Everything below is a working prototype. Next we take it to about ten founders before building further, then lock the Awards criteria with KPMG and sign the jury.</p>
+      <p class="mono num">07 · Where it begins</p>
+      <h2>It starts with the Awards and the Summit.</h2>
+      <p>Seventeen awards find the outliers on their work. About 125 are shortlisted and 20 to 25 win. On 17 March 2027 they meet in Bengaluru with the founders who’ve done it.</p>
     </div>
     <ul class="live">
-      <li><a href="/"><span class="mono ok">Live</span><b>The Repo home</b><span>The thesis in short, and the letter.</span></a></li>
-      <li><a href="/awards/"><span class="mono ok">Live</span><b>The Awards</b><span>17 awards, judging, who can enter.</span></a></li>
-      <li><a href="/summit/"><span class="mono ok">Live</span><b>The Summit</b><span>17 March 2027, Bengaluru.</span></a></li>
-      <li><a href="/second-brain/"><span class="mono ok">Prototype</span><b>Second Brain</b><span>Ask founders’ second brains.</span></a></li>
-      <li><a href="/wisdom-circle/"><span class="mono ok">Prototype</span><b>Wisdom Circle</b><span>A council for one hard decision.</span></a></li>
-      <li><a href="/skills/"><span class="mono ok">Prototype</span><b>Skills</b><span>Founder skills and connectors.</span></a></li>
-      <li><div><span class="mono nx">Next</span><b>Ten founder reviews</b><span>Every screen tested before more is built.</span></div></li>
-      <li><div><span class="mono nx">Next</span><b>Criteria and jury</b><span>With KPMG, published before entries open.</span></div></li>
+      <li><a href="/awards/"><span class="mono ok">Awards</span><b>For India’s outliers</b><span>17 awards, free to enter.</span></a></li>
+      <li><a href="/summit/"><span class="mono ok">Summit</span><b>17 March 2027</b><span>One working day, Bengaluru.</span></a></li>
     </ul>
   </section>
 
-  <!-- 14 · close -->
-  <section class="ch solo" id="c14" data-t="Back to Ananya">
+  <section class="ch solo" id="c14" data-t="Is it you?">
     <div class="tx">
-      <p class="mono num">15 · Back to Indore</p>
-      <h2>Somewhere in India, tonight, a founder is deciding whether to keep going. <span class="gt">The Repo is for her.</span></h2>
-      <div class="ctas"><a class="cta" href="/awards/">Explore the Awards</a><a class="cta alt" href="/summit/">See the Summit</a><a class="cta alt" href="/second-brain/">Ask a second brain</a></div>
+      <h2>If you are building the next one, <span class="gt">the Repo is for you.</span></h2>
+      <div class="ctas"><a class="cta" href="/awards/">Apply for the Awards</a><a class="cta alt" href="/summit/">See the Summit</a></div>
     </div>
   </section>
 </main>
@@ -483,7 +348,7 @@ main { position: relative; z-index: 1; }
 <footer class="foot">
   <img class="mark" src="/kit/logo/repo.svg" alt="">
   <a href="/">The Repo</a><a href="/awards/">Awards</a><a href="/summit/">Summit</a><a href="/directory/">All pages</a>
-  <span class="sp"></span><span>Thesis v1 · draft for review · © 2026 The Repo</span>
+  <span class="sp"></span><span>Thesis v2 · draft for review · © 2026 The Repo</span>
 </footer>
 
 <script>
@@ -544,7 +409,7 @@ const pX = lon => 8 + (lon - 68) / 26 * 84, pY = lat => 96 - (lat - 7) / 29 * 92
     if (her) s += `<circle class="ring" cx="${pX(lo).toFixed(2)}" cy="${pY(la).toFixed(2)}" r="2"/>`;
     if (her || lit) s += `<text class="clab${her ? ' her lit' : ''}" data-lit="1" x="${(pX(lo) + 2.4).toFixed(2)}" y="${(pY(la) + 1).toFixed(2)}">${n}</text>`;
   });
-  $('#india').innerHTML = s;
+  { const el = $('#india'); if (el) el.innerHTML = s; }
 })();
 
 /* ---------- noise: everything she has ---------- */
@@ -591,8 +456,8 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   if (i === cur) return; cur = i;
   [...rail.children].forEach((a, k) => a.classList.toggle('on', k === i));
   stepEl.textContent = `${String(i).padStart(2, '0')} / ${chs.length - 1}`;
-  if (i === 1) setTimeout(() => $$('#india [data-lit="1"]').forEach((el, k) => setTimeout(() => el.classList.add('lit'), 900 + k * 140)), 0);
-  if (i === 4) { let s = 0; const few = $('#few'); const step = () => { if (cur !== 4) return; s = Math.min(2, s + 1); few.dataset.s = s; $$('#stairs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s == s)); if (s < 2) setTimeout(step, 1800); }; few.dataset.s = 0; setTimeout(step, 1600); }
+  if (chs[i].querySelector('#india')) setTimeout(() => $$('#india [data-lit="1"]').forEach((el, k) => setTimeout(() => el.classList.add('lit'), 900 + k * 140)), 0);
+  if (chs[i].id === 'c4') { let s = 0; const few = $('#few'); const step = () => { if (chs[cur].id !== 'c4') return; s = Math.min(2, s + 1); few.dataset.s = s; $$('#stairs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s == s)); if (s < 2) setTimeout(step, 1800); }; few.dataset.s = 0; setTimeout(step, 1600); }
   chime(i);
 }), { threshold: .45 });
 chs.forEach(c => io.observe(c));
@@ -655,7 +520,7 @@ function setSound(v) {
   try { sessionStorage.setItem('repo-thesis-sound', v ? '1' : '0'); } catch {}
 }
 sndBtn.onclick = () => setSound(!on);
-$('#sndStart').onclick = () => { setSound(true); setTimeout(() => $('#c1').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }), 400); };
+$('#sndStart').onclick = () => { setSound(true); setTimeout(() => $('#c2').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }), 400); };
 document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else if (on) AC.resume(); });
 })();
 </script>
