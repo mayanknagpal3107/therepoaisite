@@ -13,6 +13,7 @@
 <script>(()=>{const s=localStorage.getItem('repo-theme');document.documentElement.dataset.theme=s&&s!=='system'?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
 <script src="/kit/account.js"></script>
 <script src="/community/data.js"></script>
+<script src="/community/members.js"></script>
 </head>
 <body>
 <header class="rn" data-rn="" data-rn-theme="self"></header>
@@ -37,6 +38,7 @@ function inviteFor(c) {
   return m ? { code: c, name: '', phone: '', circle: m[1].toLowerCase(), by: 'a Repo member', note: '', at: Date.now(), status: 'sent' } : null;
 }
 function shell(step, h) {
+  app.className = 'cm';
   app.innerHTML = `${step != null ? `<div class="steps" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div><div class="mono">Step ${step + 1} of ${STEPS.length} · ${STEPS[step]}</div>` : ''}${h}`;
   scrollTo(0, 0);
 }
@@ -169,32 +171,143 @@ function approve() {
 }
 
 /* ---------- member home: the circle, nothing else ---------- */
-const PEOPLE = { inner: [['Meera Iyer', 'Founder, Loomwell · Builder of the Year'], ['Arjun Bhatt', 'Founder, Kiranaflow'], ['Nandini Rao', 'Head Jury'], ['Kabir Mehta', 'Founder, Stackgrid'], ['Tara Sen', 'Founder, Medilane'], ['Rohan Kulkarni', 'Founder, Fieldnote']], outer: [['Ira Khanna', 'Founder, Saltbox'], ['Vikram Shah', 'Founder, Tollpass'], ['Ananya Das', 'Founder, Murmur Labs'], ['Zoya Merchant', 'Founder, Brightpath'], ['Neel Varma', 'Founder, Cartwise'], ['Pooja Rangan', 'Founder, Threadline']] };
+const MEM = window.RC_MEMBERS, byId = Object.fromEntries(MEM.map(m => [m.id, m]));
+const PERK_IC = { star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>', brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>', plus: '<path d="M12 5v14M5 12h14"/>' };
+const ic2 = n => PERK_IC[n] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PERK_IC[n]}</svg>` : ic(n);
+const TABS = [['', 'Home'], ['feed', 'Feed'], ['members', 'Members'], ['intros', 'Intros'], ['perks', 'What you get']];
+const INTRO_STEPS = ['Sent to Repo', 'Repo asked them', 'They said yes', 'WhatsApp group with both of you'];
+const introsLeft = me => me.circle === 'inner' ? Infinity : 2 - (me.intros || []).filter(i => Date.now() - i.at < 30 * 864e5).length;
+
 function home() {
   const me = S().me, C = CIRCLES[me.circle];
   if (window.Repo && Repo.user() && Repo.tier() !== me.circle) Repo.setTier(me.circle);
-  me.sent = me.sent || [];
-  const left = C.invites - me.sent.length;
-  shell(null, `<p class="eb"><i></i>Repo Community</p>
-    <h1>Welcome, ${esc((me.liName || '').split(' ')[0])}.</h1>
-    <p class="lead" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${badge(me.circle)}<span>${S().members[me.circle]} members · ${C.cap} at most</span></p>
-    <div class="card"><div class="who"><span class="av" style="background:var(--wa)">${ic('wa').replace('<svg', '<svg style="width:26px;height:26px"')}</span><span><h3>The ${esc(C.name)} on WhatsApp</h3><span class="muted small">Where the circle actually talks. Repo adds you with ${esc(mask(me.phone))}.</span></span></div>
-      <div class="acts"><button class="btn wa block" id="wa">${ic('wa')}Open the WhatsApp group</button></div></div>
+  me.sent = me.sent || []; me.intros = me.intros || [];
+  const h = location.hash.slice(1), [route, arg] = h.split('/');
+  app.className = 'cm app';
+  const nav = `<nav class="mtabs" aria-label="Community">${TABS.map(([k, t]) => `<a href="#${k}" class="${(route || '') === k || (route === 'm' && k === 'members') ? 'on' : ''}">${t}${k === 'intros' && me.intros.some(i => i.step < 3) ? '<i class="pip"></i>' : ''}</a>`).join('')}</nav>`;
+  const body = route === 'feed' ? feedView(me) : route === 'members' ? membersView(me, arg) : route === 'm' && byId[arg] ? profileView(me, byId[arg]) : route === 'intros' ? introsView(me) : route === 'perks' ? perksView(me) : homeView(me, C);
+  app.innerHTML = `<div class="mhead"><p class="eb"><i></i>Repo Community</p>${badge(me.circle)}</div>${nav}<div class="mbody">${body}</div>`;
+  bindHome(me, C, route, arg);
+}
+window.addEventListener('hashchange', () => { if (S().me && S().me.status === 'approved') { home(); scrollTo(0, 0); } });
+
+const mcard = m => `<a class="mcard" href="#m/${m.id}"><span class="av">${esc(initials(m.n))}</span><span class="mc-b"><b>${esc(m.n)}</b><small>${esc(m.role)}, ${esc(m.co)}</small><small class="mc-w">${esc(m.what)}</small><span class="mc-t">${m.c === 'inner' ? '<em>Inner</em>' : ''}${esc(m.city)} · ${esc(m.stage)}</span></span></a>`;
+
+function homeView(me, C) {
+  const first = (me.liName || '').split(' ')[0], feed = RC_FEED.RAW.filter(f => f.c === me.circle).slice(0, 2);
+  const sugg = MEM.filter(m => m.c === me.circle || me.circle === 'inner').slice(0, 3);
+  return `<h1>Welcome, ${esc(first)}.</h1>
+    <p class="lead">${S().members[me.circle]} members · ${C.cap} at most</p>
+    <div class="card"><div class="who"><span class="av" style="background:var(--wa)">${ic('wa').replace('<svg', '<svg style="width:26px;height:26px"')}</span><span><h3>The ${esc(C.name)} on WhatsApp</h3><span class="muted small">Where the circle talks. Repo adds you with ${esc(mask(me.phone))}.</span></span></div>
+      <div class="acts"><button class="btn wa" id="wa">${ic('wa')}Open the WhatsApp group</button><a class="btn" href="#feed">Read it here, redacted</a></div></div>
+    <div class="card"><div class="sec-h"><h3>Latest in the group</h3><a href="#feed">All</a></div>${feed.map(bubble).join('')}</div>
+    <div class="card"><div class="sec-h"><h3>People you might want to meet</h3><a href="#members">Everyone</a></div><div class="mgrid">${sugg.map(mcard).join('')}</div></div>
     <div class="card"><h3>Coming up</h3>
       <div class="list">
         <div class="li"><span class="ic">${ic('cal')}</span><span style="flex:1"><b>${me.circle === 'inner' ? 'Circle dinner, Bengaluru' : 'Shortlist meetup, Bengaluru'}</b><small>12 to 15 people. Off the record.</small></span><span class="tbd">date to come</span></div>
         <div class="li"><span class="ic">${ic('cal')}</span><span style="flex:1"><b>Repo Summit</b><small>April–May 2027, Bengaluru</small></span><span class="tbd">date to come</span></div>
       </div></div>
-    <div class="card"><h3>In your circle</h3><p class="muted small" style="margin:0">Real names, verified. Numbers stay private; say hello in the group.</p>
-      <div class="list">${PEOPLE[me.circle].map(([n, r]) => `<div class="li"><span class="av sm">${esc(initials(n))}</span><span><b>${esc(n)}</b><small>${esc(r)}</small></span></div>`).join('')}</div>
-      <p class="fine">Demo names. ${S().members[me.circle] - PEOPLE[me.circle].length} more members.</p></div>
-    <form class="card" id="inv"><h3>Invite someone</h3><p class="muted small" style="margin:0 0 14px">${left > 0 ? `You have ${left} invite${left > 1 ? 's' : ''} for the outer circle. Repo checks every invite before it is sent.` : 'You\u2019ve used your invites. Thank you.'}</p>
+    <div class="card"><div class="sec-h"><h3>What you get</h3><a href="#perks">Compare circles</a></div>
+      <div class="list">${RC_PERKS.filter(p => p[me.circle === 'inner' ? 3 : 4]).slice(0, 5).map(p => `<div class="li"><span class="ic">${ic2(p[0])}</span><span><b>${esc(p[1])}</b><small>${esc(perkVal(p, me.circle) || p[2])}</small></span></div>`).join('')}</div></div>
+    ${inviteCard(me, C)}
+    <p class="fine"><a href="#" id="lv">Leave the community (demo reset)</a></p>`;
+}
+const perkVal = (p, c) => { const v = p[c === 'inner' ? 3 : 4]; return v === true ? 'Included' : v === false ? '' : v; };
+
+function perksView(me) {
+  return `<h1>What you get.</h1><p class="lead">Both circles are free and invite only. You're in the ${esc(CIRCLES[me.circle].name)}.</p>
+    <div class="perks"><div class="pk-h"><span></span><span class="${me.circle === 'inner' ? 'you' : ''}">Inner Circle<small>${CIRCLES.inner.cap}</small></span><span class="${me.circle === 'outer' ? 'you' : ''}">Outer Circle<small>${CIRCLES.outer.cap}</small></span></div>
+    ${RC_PERKS.map(p => `<div class="pk-r"><span class="pk-t"><span class="ic">${ic2(p[0])}</span><span><b>${esc(p[1])}</b><small>${esc(p[2])}</small></span></span>${[3, 4].map(i => `<span class="pk-v ${(i === 3) === (me.circle === 'inner') ? 'you' : ''}" data-l="${i === 3 ? 'Inner' : 'Outer'}">${p[i] === true ? `<span class="chk">${ic('check')}Yes</span>` : p[i] === false ? '<span class="n"></span>' : esc(p[i])}</span>`).join('')}</div>`).join('')}</div>
+    <p class="fine">Draft list for Repo to confirm. Seats at dinners and the Summit depend on dates still to come.</p>`;
+}
+
+function membersView(me, filter) {
+  const f = filter || 'all';
+  const tags = [...new Set(MEM.flatMap(m => m.tags))];
+  const list = MEM.filter(m => f === 'all' || m.c === f || m.tags.includes(decodeURIComponent(f)));
+  return `<h1>Members.</h1><p class="lead">Real names, verified. Numbers stay private: ask Repo for an introduction.</p>
+    <div class="fchips">${[['all', 'Everyone'], ['inner', 'Inner Circle'], ['outer', 'Outer Circle']].concat(tags.map(t => [encodeURIComponent(t), t])).map(([k, t]) => `<a href="#members/${k}" class="${f === k ? 'on' : ''}">${esc(t)}</a>`).join('')}</div>
+    <div class="mgrid">${list.map(mcard).join('')}</div>
+    <p class="fine">Demo profiles, fictional people. ${S().members.inner + S().members.outer - MEM.length} more members.</p>`;
+}
+
+function profileView(me, m) {
+  const asked = me.intros.find(i => i.to === m.id);
+  const row = (k, v) => v && (Array.isArray(v) ? v.length : true) ? `<div class="pf-r"><small>${k}</small><span>${Array.isArray(v) ? v.map(x => `<em class="pill">${esc(x)}</em>`).join('') : esc(v)}</span></div>` : '';
+  return `<a class="back" href="#members">${ic('left')}Members</a>
+    <div class="pf-top"><span class="av lg">${esc(initials(m.n))}</span><div><h1 style="margin:0">${esc(m.n)}</h1><p class="lead" style="margin:4px 0 10px">${esc(m.role)}, ${esc(m.co)} · ${esc(m.city)}</p>
+      <div class="pf-badges">${badge(m.c)}<span class="chk">${ic('shield')}ID verified</span><span class="chk">${ic('users')}Real-name LinkedIn</span></div></div></div>
+    <div class="acts" style="margin:0 0 18px">${asked ? `<a class="btn" href="#intros">${ic('send')}Intro ${esc(INTRO_STEPS[asked.step].toLowerCase())}</a>` : `<button class="btn dark" id="ask">${ic('send')}Ask for an introduction</button>`}</div>
+    <div class="card"><h3>What they're building</h3><p style="margin:6px 0 0;line-height:1.55">${esc(m.what)}.</p><p class="muted" style="margin:10px 0 0;line-height:1.55">${esc(m.story)}</p></div>
+    <div class="g2c">
+      <div class="card"><h3>Can help you with</h3><div class="list">${m.help.map(x => `<div class="li"><span class="ic">${ic('check')}</span><span><b style="font-weight:400">${esc(x)}</b></span></div>`).join('')}</div></div>
+      <div class="card"><h3>Looking for</h3><div class="list">${m.looking.map(x => `<div class="li"><span class="ic">${ic('arrow')}</span><span><b style="font-weight:400">${esc(x)}</b></span></div>`).join('')}</div></div>
+    </div>
+    <div class="card pf">${row('Company', m.co + ', founded ' + m.since)}${row('Stage', m.stage)}${row('Team', m.team ? m.team + ' people' : '')}${row('Repo Awards', m.award)}${row('Before this', m.past)}${row('Angel investments', m.angel)}${row('Open to', m.open)}${row('Topics', m.tags)}</div>
+    <p class="fine">Phone number and email are never shown. Introductions go through Repo, and both of you say yes first.</p>`;
+}
+
+function introsView(me) {
+  const left = introsLeft(me);
+  return `<h1>Introductions.</h1><p class="lead">Ask from anyone's profile. Repo asks them first; nobody's number is shared until both of you say yes. ${left === Infinity ? 'Inner Circle: no limit.' : `You have ${Math.max(0, left)} of 2 left this month.`}</p>
+    ${me.intros.length ? me.intros.slice().reverse().map(i => { const m = byId[i.to]; return `<div class="card"><div class="who"><span class="av sm">${esc(initials(m.n))}</span><span style="flex:1"><b style="font-weight:500">${esc(m.n)}</b><br><span class="muted small">${esc(i.ask)} · ${esc(i.time)} · ${RC.ago(i.at)}</span></span><a class="btn sm" href="#m/${m.id}">Profile</a></div>
+      <p class="small" style="margin:12px 0 0;line-height:1.5">"${esc(i.why)}"</p>
+      <ol class="isteps">${INTRO_STEPS.map((s, k) => `<li class="${k <= i.step ? 'on' : ''}">${esc(s)}</li>`).join('')}</ol>
+      ${i.step < 3 ? `<button class="btn sm" data-adv="${esc(i.id)}">Next step (demo)</button>` : `<button class="btn sm wa" data-wa>${ic('wa')}Open the WhatsApp group</button>`}</div>`; }).join('')
+    : `<div class="card"><p class="muted" style="margin:0">No introductions yet. Find someone in <a href="#members">Members</a>.</p></div>`}`;
+}
+
+function bubble(f) {
+  const m = byId[f.who], r = RC_FEED.redact(f.text);
+  const txt = esc(r.text).replace(/\u2063\[(\w+) hidden\]\u2063/g, (x, k) => `<span class="red" title="Removed by Repo">${k} hidden</span>`);
+  return `<div class="bub ${f.who === 'repo' ? 'repo' : ''}">${f.who === 'repo' ? '<span class="av sm rp"><img src="/kit/logo/repo.svg" alt=""></span>' : `<a href="#m/${m.id}" class="av sm" aria-label="${esc(m.n)}">${esc(initials(m.n))}</a>`}
+    <div class="bub-b"><div class="bub-h"><b>${f.who === 'repo' ? 'Repo' : esc(m.n)}</b><span>${esc(f.d)} ${esc(f.t)}</span></div><p>${txt}</p>
+    <div class="bub-f">${f.re.map(x => `<span>${x}</span>`).join('')}<span class="muted">${f.replies} replies</span></div></div></div>`;
+}
+function feedView(me) {
+  const items = RC_FEED.RAW.filter(f => f.c === me.circle);
+  const all = items.flatMap(f => RC_FEED.redact(f.text).hits), cnt = k => all.filter(x => x === k).length;
+  return `<h1>The group, redacted.</h1><p class="lead">The ${esc(CIRCLES[me.circle].name)} WhatsApp group, readable here. Repo strips personal details before anything shows.</p>
+    <div class="card redbox"><div class="who"><span class="ic">${ic('shield')}</span><span style="flex:1"><b style="font-weight:500">Removed from this feed</b><br><span class="muted small">${[['number', 'phone number', 'phone numbers'], ['email', 'email', 'emails'], ['address', 'address', 'addresses'], ['name', 'name of a non-member', 'names of non-members']].map(([k, one, many]) => `${cnt(k)} ${cnt(k) === 1 ? one : many}`).join(' · ')}</span></span></div>
+      <details><summary>How redaction works</summary><p class="muted small">Phone numbers, emails, street addresses and the names of anyone who isn't a member are removed before the feed is shown. Members' names stay, because they agreed to be seen by the circle. Photos, voice notes and documents stay in WhatsApp only. Nothing here can be forwarded or exported.</p></details></div>
+    <div class="feed">${['Today', 'Yesterday'].map(d => `<div class="day"><span>${d}</span></div>${items.filter(f => f.d === d).map(bubble).join('')}`).join('')}</div>
+    <div class="acts"><button class="btn wa block" id="wa">${ic('wa')}Reply in WhatsApp</button></div>`;
+}
+
+function inviteCard(me, C) {
+  const left = C.invites - me.sent.length;
+  return `<form class="card" id="inv"><h3>Invite someone</h3><p class="muted small" style="margin:0 0 14px">${left > 0 ? `You have ${left} invite${left > 1 ? 's' : ''} for the outer circle. Repo checks every invite before it is sent.` : 'You\u2019ve used your invites. Thank you.'}</p>
       ${left > 0 ? `<div class="fld"><label for="in-n">Their full name</label><input class="in" id="in-n" autocomplete="off" required></div><div class="fld"><label for="in-p">Their WhatsApp number</label><input class="in" id="in-p" inputmode="tel" required></div><div class="fld"><label for="in-w">Why them, in one line</label><input class="in" id="in-w" required></div><button class="btn dark block" type="submit">${ic('send')}Send to Repo for a check</button>` : ''}
-      ${me.sent.length ? `<div class="list" style="margin-top:12px">${me.sent.map(s => `<div class="li"><span class="av sm">${esc(initials(s.name))}</span><span style="flex:1"><b>${esc(s.name)}</b><small>${esc(s.why)}</small></span><span class="chk wait">With Repo</span></div>`).join('')}</div>` : ''}</form>
-    <p class="fine"><a href="#" id="lv">Leave the community (demo reset)</a></p>`);
-  $('#wa').onclick = () => toast('The WhatsApp group link comes from Repo. To be confirmed.');
-  const f = $('#inv'); if (left > 0) f.onsubmit = e => { e.preventDefault(); const s = { name: $('#in-n').value.trim(), phone: $('#in-p').value.trim(), why: $('#in-w').value.trim(), at: Date.now() }; me.sent.push(s); const c = RC.code('outer'); S().invites[c] = { code: c, name: s.name, phone: s.phone, circle: 'outer', by: me.liName + ' (' + C.name + ')', note: s.why, at: Date.now(), status: 'check' }; save(); toast('Sent to Repo. They\u2019ll check and send it.'); home(); };
-  $('#lv').onclick = e => { e.preventDefault(); const c = me.code; S().me = null; save(); location.search = '?invite=' + c; };
+      ${me.sent.length ? `<div class="list" style="margin-top:12px">${me.sent.map(s => `<div class="li"><span class="av sm">${esc(initials(s.name))}</span><span style="flex:1"><b>${esc(s.name)}</b><small>${esc(s.why)}</small></span><span class="chk wait">With Repo</span></div>`).join('')}</div>` : ''}</form>`;
+}
+
+function askIntro(me, m) {
+  const left = introsLeft(me);
+  if (left <= 0) { toast('You\u2019ve used this month\u2019s 2 introductions.'); return; }
+  const A = { ask: 'Advice', time: '20 min call' };
+  const pills = (k, list) => `<div class="pills" data-k="${k}">${list.map(x => `<button type="button" class="${A[k] === x ? 'on' : ''}">${x}</button>`).join('')}</div>`;
+  const sc = document.createElement('div'); sc.className = 'scrim';
+  sc.innerHTML = `<form class="sheet" role="dialog" aria-modal="true" aria-label="Ask for an introduction"><button type="button" class="x" aria-label="Close">${ic('x')}</button>
+    <div class="who"><span class="av">${esc(initials(m.n))}</span><span><h3>Meet ${esc(m.n.split(' ')[0])}</h3><span class="muted small">${esc(m.role)}, ${esc(m.co)}</span></span></div>
+    <div class="fld" style="margin-top:18px"><label>What you're asking for</label>${pills('ask', ['Advice', 'Hiring', 'Customers', 'Investment', 'Partnership'])}</div>
+    <div class="fld"><label for="why">Why ${esc(m.n.split(' ')[0])}, in a line or two. They'll read this.</label><textarea class="in ta" id="why" required placeholder="We're hiring our first VP Eng and you've done it twice at our stage."></textarea></div>
+    <div class="fld"><label>How much of their time</label>${pills('time', ['15 min call', '20 min call', 'Coffee', 'Just a WhatsApp chat'])}</div>
+    <button class="btn dark block" type="submit">${ic('send')}Send to Repo</button>
+    <p class="fine">Repo asks ${esc(m.n.split(' ')[0])} first. If they say yes, Repo starts a WhatsApp group with the two of you.${left !== Infinity ? ` ${left} of 2 left this month.` : ''}</p></form>`;
+  document.body.appendChild(sc);
+  const close = () => sc.remove();
+  sc.onclick = e => { if (e.target === sc || e.target.closest('.x')) close(); const b = e.target.closest('.pills button'); if (b) { const g = b.parentElement; A[g.dataset.k] = b.textContent; $$('button', g).forEach(x => x.classList.toggle('on', x === b)); } };
+  addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); removeEventListener('keydown', k); } });
+  setTimeout(() => $('#why', sc).focus(), 50);
+  $('form', sc).onsubmit = e => { e.preventDefault(); me.intros.push({ id: 'i' + Date.now().toString(36), to: m.id, why: $('#why', sc).value.trim(), ask: A.ask, time: A.time, at: Date.now(), step: 0 }); save(); close(); toast('Sent to Repo. You\u2019ll hear back on WhatsApp.'); location.hash = 'intros'; };
+}
+
+function bindHome(me, C, route, arg) {
+  $$('#wa, [data-wa]').forEach(b => b.onclick = () => toast('The WhatsApp group link comes from Repo. To be confirmed.'));
+  const lv = $('#lv'); if (lv) lv.onclick = e => { e.preventDefault(); const c = me.code; S().me = null; save(); location.href = '/community/?invite=' + c; };
+  const ask = $('#ask'); if (ask) ask.onclick = () => askIntro(me, byId[arg]);
+  $$('[data-adv]').forEach(b => b.onclick = () => { const i = me.intros.find(x => x.id === b.dataset.adv); i.step = Math.min(3, i.step + 1); save(); home(); });
+  const f = $('#inv'); if (f && C.invites - me.sent.length > 0) f.onsubmit = e => { e.preventDefault(); const s = { name: $('#in-n').value.trim(), phone: $('#in-p').value.trim(), why: $('#in-w').value.trim(), at: Date.now() }; me.sent.push(s); const c = RC.code('outer'); S().invites[c] = { code: c, name: s.name, phone: s.phone, circle: 'outer', by: me.liName + ' (' + C.name + ')', note: s.why, at: Date.now(), status: 'check' }; save(); toast('Sent to Repo. They\u2019ll check and send it.'); home(); };
 }
 
 function render() {

@@ -207,7 +207,7 @@ const J = [
   { id: 'community', name: 'Inner Circle and Community', shell: 'Focus app · Community', focus: true,
     blurb: 'Invite only, WhatsApp-first. Inner Circle 30 to 50, Outer Circle 150 to 200.',
     arrives: 'A one-person invite on WhatsApp from Repo, the Head Jury or an inner-circle member.',
-    sees: 'Only their circle: the WhatsApp group, what\u2019s coming up, members, their own invites.',
+    sees: 'Only their circle: what they get, the redacted WhatsApp feed, detailed member profiles, introductions, their own invites.',
     never: 'The Repo menu, apps launcher, an application form. No invite, no entry.',
     steps: [
       ['Gets an invite', 'Winners get the Inner Circle, the shortlist gets the Outer Circle. Invites can\u2019t be passed on.', [['/community/admin/', 'admin creates it']], null, null, true],
@@ -217,7 +217,11 @@ const J = [
       ['Verifies a government ID', 'Aadhaar via DigiLocker, PAN or passport. Repo keeps the match, not the document.', [['/community/?invite=RC-INNER-7Q2K', 'in the flow']]],
       ['Agrees to house rules', 'Real names, Chatham House, no selling, no screenshots.', [['/community/?invite=RC-INNER-7Q2K', 'in the flow']]],
       ['Repo checks', 'A person on the Repo team lets them in, usually within 48 hours.', [['/community/admin/', 'review queue']], 'Admin decides', 'admin'],
-      ['Is in', 'The WhatsApp group, dinners and meetups, the circle, and a few invites of their own.', [['/community/', '/community/']]]
+      ['Is in', 'Home: the WhatsApp group, what\u2019s coming up, people to meet, a few invites of their own.', [['/community/', '/community/']]],
+      ['Reads the group, redacted', 'The WhatsApp feed on the web, with phone numbers, emails, addresses and outsiders\u2019 names removed.', [['/community/#feed', 'Feed']]],
+      ['Browses member profiles', 'What each member built, can help with and is looking for. Verified, no numbers shown.', [['/community/#members', 'Members'], ['/community/#m/meera-iyer', 'a profile']]],
+      ['Asks for an introduction', 'Repo asks the other person first; if both say yes, Repo starts a WhatsApp group with the two of them.', [['/community/#intros', 'Intros']]],
+      ['Knows what they get', 'Inner and Outer Circle side by side.', [['/community/#perks', 'What you get']]]
     ] }
 ];
 const COLS = [['Repo menu', 'Awards, Summit, Thesis\u2026'], ['Apps launcher', ''], ['Awards and Summit', ''], ['Second Brain library', ''], ['Admin tools', '']];
