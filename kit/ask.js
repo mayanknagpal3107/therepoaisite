@@ -68,7 +68,7 @@ const css = `
 .ak.open .ak-panel{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .22s,transform .3s cubic-bezier(.22,1,.36,1)}
 .ak-inline .ak-panel{position:relative;inset:auto;width:100%;height:100%;opacity:1;transform:none;pointer-events:auto;visibility:visible;border:0;border-radius:0;box-shadow:none;background:transparent}
 .ak-inline .ak-hi .ak-star{display:none}
-.ak-top{display:flex;align-items:center;gap:10px;padding:14px 12px 12px 18px;border-bottom:1px solid var(--ak-line)}
+.ak-top{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--ak-line)}
 .ak-inline .ak-top{display:none}
 .ak-top b{font-weight:500;font-size:16px;display:block} .ak-top small{display:block;color:var(--ak-mute);font-size:12.5px;margin-top:2px}
 .ak-top .ak-t{flex:1;min-width:0}
@@ -132,7 +132,7 @@ host.className = 'ak' + (inline ? ' ak-inline' : '');
 host.innerHTML = `
   ${inline ? '' : `<button class="ak-fab" type="button" aria-haspopup="dialog" aria-controls="ak-panel">${star()}<span>Ask Repo</span></button>`}
   <section class="ak-panel" id="ak-panel" role="${inline ? 'region' : 'dialog'}" aria-label="Ask Repo"${inline ? '' : ' aria-modal="false"'}>
-    <header class="ak-top">${star()}<div class="ak-t"><b>Ask Repo</b><small>Answers from what The Repo has published</small></div>
+    <header class="ak-top">${star()}<div class="ak-t"><b>Ask Repo</b></div>
       <button class="ak-ib" type="button" data-new title="New conversation" aria-label="New conversation">${I.new}</button>
       <a class="ak-ib" href="/ask/" title="Open full page" aria-label="Open full page">${I.full}</a>
       <button class="ak-ib" type="button" data-close title="Close" aria-label="Close">${I.x}</button></header>
