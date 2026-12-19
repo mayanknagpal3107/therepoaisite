@@ -85,7 +85,6 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
       <h2>Five families. <em>Twenty-seven awards.</em></h2>
       <p class="lede">Each recognises one kind of work, whether you’re building your own company or inside someone else’s. For individuals and very early teams.</p>
       ${finder('preview')}
-      <p class="note">Every award takes applications, with two exceptions. The Grand Jury Prize has no entry: the Grand Jury chooses it from the shortlist. First Angel Cheque is by private invitation.</p>
       ${suggest}
       <p class="after"><a class="go alt" href="/awards/categories/">See all 27 awards ${GO}</a></p>
     </div>
@@ -208,7 +207,6 @@ write('awards/categories/index.html', head({ title: 'The awards · The Repo Awar
       <h1 class="hero-h" data-rise style="margin:0;font:500 clamp(46px,8vw,120px)/.98 var(--font);letter-spacing:-.05em;max-width:14ch">Five families. <span data-a>Twenty-seven awards.</span></h1>
       <p class="sub" style="margin:24px 0 0;max-width:56ch;color:var(--pg-ink-2);font-size:clamp(17px,1.5vw,21px);line-height:1.55">Each recognises one kind of work, whether you’re building your own company or inside someone else’s. For individuals and very early teams. Open any award for its criteria, or apply from its card.</p>
       ${finder('all')}
-      <p class="note">Every award takes applications, with two exceptions. The Grand Jury Prize has no entry: the Grand Jury chooses it from the shortlist. First Angel Cheque is by private invitation.</p>
       ${suggest}
     </div>
   </section>

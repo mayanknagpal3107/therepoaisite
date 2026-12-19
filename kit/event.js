@@ -93,13 +93,11 @@ $$('[data-person]').forEach((el, i) => { el.innerHTML = glyph('person-' + el.dat
 const ARR = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const url = a => `/awards/categories/${a.slug}/`;
 function card(a, i) {
-  const acts = a.entry === 'none'
-    ? `<span class="no">No entry. The Grand Jury chooses it from the shortlist.</span><a href="${url(a)}">See the criteria</a>`
-    : a.entry === 'founder'
-      ? `<button type="button" data-nominate data-award="${esc(a.name)}">Nominate your angel</button><a href="${url(a)}">See the criteria</a>`
-      : `<button type="button" data-apply data-award="${esc(a.name)}">Apply</button><button type="button" data-nominate data-award="${esc(a.name)}">Nominate</button><a href="${url(a)}">See the criteria</a>`;
+  const acts = a.entry === 'none' || a.entry === 'founder'
+    ? `<span class="no">By invitation</span>`
+    : `<button type="button" data-apply data-award="${esc(a.name)}">Apply</button>`;
   return `<article class="card" style="--i:${i}"><div class="top">${glyph(a.slug, a.family)}<span class="tag">${esc(famOf(a.family).name)}</span></div>
-    <h4><a href="${url(a)}">${esc(a.name)}</a></h4><p>${esc(a.line)}</p><div class="acts">${acts}</div></article>`;
+    <h4><a href="${url(a)}">${esc(a.name)}</a></h4><div class="acts">${acts}</div></article>`;
 }
 const finder = $('#finder');
 if (finder && AW.length) {
