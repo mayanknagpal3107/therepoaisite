@@ -100,6 +100,8 @@ const R = {
     'owner-invite': p => go(p, '/second-brain/admin/', 1200),
     'owner-welcome': p => go(p, '/second-brain/studio/?u=sridhar-vembu&invite=demo', 1200),
     'owner-verify': p => go(p, '/second-brain/studio/?u=sridhar-vembu&invite=demo&step=1', 1000),
+    'owner-summary': p => go(p, '/second-brain/studio/?u=sridhar-vembu&invite=demo&step=2', 1200),
+    'owner-try': async p => { await go(p, '/second-brain/studio/?u=sridhar-vembu&invite=demo&step=5', 1200); await p.click('#tq [data-q]:nth-child(3)'); await wait(400); await p.click('#tlog .try [data-no]'); await wait(400); await p.evaluate(() => scrollTo(0, 0)); await wait(300); },
     'owner-interview': async p => { await p.evaluate(() => { T.S.verified['sridhar-vembu'] = { how: 'LinkedIn', at: Date.now() }; ['linkedin', 'youtube', 'podcast', 'website'].forEach(k => { T.S.sources['sridhar-vembu'][k] = true; }); T.save(); }); await go(p, '/second-brain/studio/?u=sridhar-vembu#interview', 1200); },
     'owner-collected': p => go(p, '/second-brain/studio/?u=sridhar-vembu#data', 1200),
     'owner-voice': p => go(p, '/second-brain/studio/?u=sridhar-vembu#voice', 1200),

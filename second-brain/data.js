@@ -131,6 +131,8 @@ const P = [
   th: 'Build deep technology from rural India, stay private and profitable, and invest in people for decades.',
   a: ['Co-founded Zoho, bootstrapped to a global SaaS company', 'Moved to rural Tamil Nadu and built offices in small towns', 'Started Zoho Schools of Learning'],
   ab: ['Bootstrapping at scale', 'Rural R&D', 'Long-term thinking'],
+  no: 'He doesn\u2019t take venture capital, chase quick exits or build only from big cities, and prefers not to spend on heavy marketing before the product earns it.',
+  dec: 'He decides in decades, not quarters: will this still matter in ten years, and can Zoho fund it from its own revenue?',
   pv: [['boot', 'We never took outside money. That freedom let us invest in products for ten years before they paid off.', 'invest in products for ten years'],
        ['saas', 'You don\'t need to be in a big city to build world-class software. Talent exists everywhere; build where people live.', 'Talent exists everywhere']],
   kb: [] },

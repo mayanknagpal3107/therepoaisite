@@ -12,6 +12,23 @@
 <link rel="stylesheet" href="/kit/site-nav.css">
 <script src="/kit/site-nav.js"></script>
 <style>
+.sum-card { border-radius: 22px; background: var(--t-panel); border: 1px solid var(--t-line-2); padding: 18px 20px; margin-bottom: 16px; }
+.sum-card h3 { display: flex; align-items: center; gap: 8px; }
+.sum-para { font-size: 17px; line-height: 1.6; margin: 12px 0 16px; color: var(--t-ink); }
+.sum-para span.ok { background: var(--t-green-bg); border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 2px; }
+.sum-parts { display: grid; gap: 8px; }
+.sum-part { border-radius: 16px; background: var(--t-side); padding: 12px 14px; display: grid; gap: 6px; }
+.sum-part.ok { outline: 1px solid var(--t-green-bg); }
+.sum-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .sum-h b { font-weight: 500; font-size: 14px; }
+.sum-h .tag svg { width: 12px; height: 12px; }
+.sum-t { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--t-ink-2); }
+.try .try-acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
+.subtabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 18px; padding: 4px; border-radius: 999px; background: var(--t-side); width: max-content; max-width: 100%; }
+.subtabs::-webkit-scrollbar { display: none; }
+.subtabs a { flex: none; padding: 8px 14px; border-radius: 999px; font-size: 14px; text-decoration: none; color: var(--t-ink-2); }
+.subtabs a.on { background: var(--t-panel); color: var(--t-ink); font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.gapnote { margin: 10px 2px 0; font-size: 13.5px; line-height: 1.5; color: var(--t-mute); }
+.sum-acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .sb-lite .layers { display: none; }
 .lite-steps ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
 .lite-steps li a { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 16px; text-decoration: none; color: inherit; background: var(--t-side); transition: background .2s; }
@@ -140,7 +157,7 @@ const FSAMPLE = ['Unless customers are already pulling. Then the rule flips.', '
 const QUICK = [0, 2, 4, 5, 7].map(i => [QBANK[i][2], QBANK[i][3], QBANK[i]]);
 function claim(step = 0) {
   $('#hdr').innerHTML = header({ line: true });
-  const steps = ['Welcome', 'Verify', 'Your data', 'Questions', 'Tune', 'Live'];
+  const steps = ['Welcome', 'Verify', 'Your data', 'Questions', 'Tune', 'Try and launch'];
   const bar = `${step === 0 ? `<div class="flow-back">${T.backBtn("Back", "/second-brain/")}</div>` : ""}<div class="steps">${steps.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div><div class="mono">Step ${step + 1} of ${steps.length} \u00b7 ${steps[step]} \u00b7 about ${Math.max(1, 5 - step)} min left</div>`;
   const wrap = h => { $('#app').innerHTML = `<div class="flow"><div class="flow-card">${bar}${h}</div></div>`; loadPhotos(); scrollTo(0, 0); };
   const inv = S.invites[id];
@@ -171,6 +188,8 @@ function claim(step = 0) {
     const groups = ['thesis', 'achievement', 'perspective', 'note', 'answer'].map(k => [k, items.filter(x => x.kind === k)]).filter(([, l]) => l.length);
     const en = (S.enriched || {})[id];
     wrap(`<h2>Here\u2019s what we already have</h2><p class="lead">Before you go further, check everything your second brain would learn from. Remove anything that\u2019s wrong, private or out of date. Every removal is logged.</p>
+      ${summaryHtml()}
+      <div class="mono" style="margin:22px 0 8px">EVERYTHING BEHIND IT</div>
       <div class="soft-card" style="padding:16px 18px;display:flex;align-items:center;gap:16px;margin-bottom:14px"><div class="ring" style="--v:${cov}"><b>${cov}</b></div><div><b style="font-weight:500">Data coverage score</b><div class="muted" style="font-size:14px">${items.length} facts and quotes \u00b7 ${Object.values(S.sources[id]).filter(Boolean).length} sources${en ? ' \u00b7 LinkedIn details added' : ''}</div></div></div>
       ${en ? `<div class="mono" style="margin:0 0 8px">FROM LINKEDIN \u00b7 ${en.fields.length} ADDED</div><div class="src" style="margin-bottom:16px;display:block"><span class="t">${en.fields.filter(([k]) => ['Headline', 'Location', 'Followers', 'Sector'].includes(k)).map(([k, v]) => `<span style="display:inline-block;margin:0 14px 4px 0"><small style="display:inline">${esc(k)}</small> ${esc(v)}</span>`).join('')}</span></div>` : ''}
       ${groups.map(([k, l]) => `<div class="mono" style="margin:0 0 8px">${KLBL[k].toUpperCase()}${l.length > 1 ? 'S' : ''} \u00b7 ${l.length}</div><div style="display:grid;gap:6px;margin-bottom:16px">${l.map(x => `<div class="src"><span class="t">${esc((x.show || x.text).slice(0, 160))}<small>${esc(x.from || '')}</small></span><button class="btn ghost sm" data-rm="${items.indexOf(x)}">${ic('x')}Remove</button></div>`).join('')}</div>`).join('')}
@@ -179,16 +198,23 @@ function claim(step = 0) {
         <div class="mono" style="margin:18px 0 8px">PRIVATE, OPTIONAL</div><div class="optlist" id="pri">${PRIVATE.map(([k, n, i, s]) => srcRow(k, n, i, s)).join('')}</div></details>
       <div class="foot-acts"><button class="btn ghost" id="bk">${ic('left')}Back</button><span class="sp"></span><button class="btn dark lg" id="nx">Looks right, continue</button></div>`);
     $$('[data-rm]').forEach(b => b.onclick = () => { forget([items[+b.dataset.rm]], 'Removed while claiming', 'Claim review'); toast('Removed and logged'); claim(2); });
+    bindSummary(document, () => { const y = scrollY; claim(2); scrollTo(0, y); });
     bindSrc(); $('#bk').onclick = () => claim(1); $('#nx').onclick = () => claim(3);
   }
   if (step === 3) quickQ(0, () => claim(4), () => claim(2), bar);
   if (step === 4) tuneView($('#app'), { flow: true, bar, n: 5, done: () => claim(5), back: () => claim(3) });
   if (step === 5) {
-    wrap(`<div class="bigdone"><canvas class="k-orb" data-orb data-mood="excited"></canvas><h2>${esc(first)}\u2019s second brain is ready</h2><p class="lead">You verified, picked ${Object.values(S.sources[id]).filter(Boolean).length} sources, answered ${S.custom[id].length} questions and rated ${S.tuned[id].good + S.tuned[id].bad} answers.</p>
-      <div class="optlist" style="text-align:left"><button class="opt on" data-vis="public"><span class="ic">${ic('globe')}</span><span><b>Go live for everyone</b><small>Anyone can chat. Signed-up founders get unlimited questions.</small></span></button><button class="opt" data-vis="members"><span class="ic">${ic('users')}</span><span><b>Repo members only</b><small>Shortlist and circle members</small></span></button><button class="opt" data-vis="private"><span class="ic">${ic('lock')}</span><span><b>Keep private for now</b><small>Only you can test it</small></span></button></div>
-      <div class="foot-acts"><button class="btn grad lg block" id="nx">Open my studio</button></div></div>`);
-    let vis = 'public'; $$('[data-vis]').forEach(b => b.onclick = () => { $$('[data-vis]').forEach(x => x.classList.remove('on')); b.classList.add('on'); vis = b.dataset.vis; });
-    $('#nx').onclick = () => { persona.visibility = vis; if (S.invites[id]) S.invites[id].status = vis === 'private' ? 'verified' : 'live'; S.live = S.live || {}; S.live[id] = vis !== 'private'; save(); location.href = `?u=${id}#home`; };
+    /* Mayank, 19 Dec: try it yourself first, with sample questions; if an answer is off, record how you'd
+       answer; then one short choice: launch for Repo members. */
+    wrap(`<h2>Try your second brain first</h2><p class="lead">Ask it what founders would ask. If an answer isn\u2019t right, tell it how you think about it.</p>
+      ${tryHtml()}
+      <div class="foot-acts" style="flex-wrap:wrap"><button class="btn ghost" id="bk">${ic('left')}Back</button><span class="sp"></span><button class="btn soft" id="priv">Not yet</button><button class="btn grad lg" id="nx">${ic('users')}Launch for Repo members</button></div>
+      <p class="fine">Only people Repo has let in can talk to it. You can change this, or pause it, any time.</p>`);
+    bindTry(document);
+    $('#bk').onclick = () => claim(4);
+    const finish = vis => { persona.visibility = vis; if (S.invites[id]) S.invites[id].status = vis === 'private' ? 'verified' : 'live'; S.live = S.live || {}; S.live[id] = vis !== 'private'; save(); toast(vis === 'private' ? 'Kept private. Launch it from your studio when you\u2019re ready.' : 'Launched for Repo members'); setTimeout(() => { location.href = `?u=${id}#home`; }, 600); };
+    $('#nx').onclick = () => finish('members');
+    $('#priv').onclick = () => finish('private');
   }
 }
 function enrich() {
@@ -219,6 +245,50 @@ function quickQ(i, next, back, bar) {
   $('#nx').onclick = () => { const v = get(); if (!v) return toast('Add an answer, or skip'); S.custom[id].push({ q: QUICK[i][0], a: v.text, via: v.mode, at: Date.now() }); draftCard(QUICK[i][2], v.text, '', 'Claim questions'); save(); toast('Drafted a stance card'); quickQ(i + 1, next, back, bar); };
 }
 
+function povFor(q) {
+  const w = new Set(String(q).toLowerCase().match(/[a-z]{4,}/g) || []);
+  const score = v => (v.q.toLowerCase().match(/[a-z]{4,}/g) || []).filter(x => w.has(x)).length + ((D.TOPICS.find(x => x.id === v.t) || {}).name || '').toLowerCase().split(/\W+/).filter(x => x.length > 3 && [...w].some(y => y.startsWith(x.slice(0, 5)))).length * 2;
+  const pv = p.pv.slice().sort((a, b) => score(b) - score(a))[0];
+  const ql = String(q).toLowerCase(), QT = [['raise', /rais|fund|invest|vc\b|money/], ['hire', /hir|team|people/], ['price', /pric|charg|discount/], ['pmf', /product.market|customer|pmf|idea/], ['gtm', /sell|sales|channel|market/], ['scale', /scale|grow/], ['ai', /\bai\b|agent|model/], ['boot', /bootstrap|profit/]].find(([, r]) => r.test(ql));
+  const t = (QT && QT[0]) || (pv && pv.t), dec = TOPIC_DEC[t], no = TOPIC_NO[t];
+  const fp = x => x.replace(/^(\w+?)s\b/, '$1').replace(/\bthey\b/g, 'I').replace(/\btheir\b/g, 'my');
+  const out = [pv ? pv.q : 'My honest answer depends on the stage you\u2019re at.'];
+  if (dec) out.push('So my test is simple: I ' + fp(dec) + '.');
+  if (no) out.push('What I wouldn\u2019t do: ' + no.replace(/\bthey\b/g, 'you') + '.');
+  return out.join(' ');
+}
+/* ---------- try it yourself (claim flow and the Try it tab) ---------- */
+const SAMPLES = () => [...p.ab.slice(0, 2).map(t => 'Tell me about ' + t.toLowerCase()), 'When should a founder not raise money?', 'What did you get wrong about your first hires?'];
+const tryHtml = () => `<div class="chipset" id="tq">${SAMPLES().map(q => `<button class="pill" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  <form id="tf" style="display:flex;gap:8px;margin:12px 0 4px"><input class="input" name="q" placeholder="Or ask your own question"><button class="btn dark" aria-label="Ask">${ic('up')}</button></form>
+  <div id="tlog" style="display:grid;gap:12px;margin-top:14px"></div>`;
+function bindTry(r) {
+  let n = 0;
+  const ask = q => {
+    const res = answer(p, q, { draft: true, test: true }), gap = !!res.uncovered, a = gap ? povFor(q) : styled(res.a), k = n++;
+    $('#tlog', r).insertAdjacentHTML('afterbegin', `<div class="tune try" id="tr${k}" style="padding:16px"><div class="asked">${ic('users')}You asked</div><div class="q" style="font-size:18px">${esc(q)}</div>
+      <div class="draft">${av(p, 28)}<div>${esc(a)}${gap ? `<div class="srcs" style="margin-top:8px"><span class="tag amber">${ic('spark')}Drafted point of view</span><span class="tag">${ic('book')}Not in your data yet</span></div>` : ''}</div></div>
+      <div class="try-acts"><button class="btn ghost sm" data-ok>${ic('thumbUp')}Sounds like me</button><button class="btn ghost sm" data-no>${ic('thumbDown')}Not quite</button></div><div class="try-fix"></div></div>`);
+    const el = $('#tr' + k, r);
+    $('[data-ok]', el).onclick = () => { S.tuned[id].good++; S.custom[id].push({ q, a, via: 'approved', at: Date.now() }); save(); $('.try-acts', el).innerHTML = `<span class="tag green">${ic('check')}Kept</span>`; };
+    $('[data-no]', el).onclick = () => {
+      const fx = $('.try-fix', el);
+      fx.innerHTML = `<div style="margin-top:12px"><b style="font-weight:500">How do you think about it?</b><p class="note" style="margin:2px 0 10px">Record a voice note or type it. Your brain will answer this way from now on.</p><div class="cap"></div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn dark sm" data-sv>Save my answer</button></div></div>`;
+      const get = capture($('.cap', fx), { start: 1, sample: 'The way I think about it: ' + (p.pv[0] ? p.pv[0].q : 'start with customers you can call by name.') });
+      $('[data-sv]', fx).onclick = () => { const v = get(); if (!v) return toast('Record or type your answer first'); S.tuned[id].bad++; S.custom[id].push({ q, a: v.text, via: v.mode, at: Date.now() }); save(); fx.innerHTML = ''; $('.try-acts', el).innerHTML = `<span class="tag green">${ic('check')}Updated with your answer</span>`; toast('Saved. Your brain learned it.'); };
+    };
+  };
+  $$('#tq [data-q]', r).forEach(b => b.onclick = () => { b.disabled = true; ask(b.dataset.q); });
+  $('#tf', r).onsubmit = e => { e.preventDefault(); const q = e.target.q.value.trim(); if (q) { e.target.q.value = ''; ask(q); } };
+  const first = $('#tq [data-q]', r); if (first) { first.disabled = true; ask(first.dataset.q); }
+}
+function vTry(m) {
+  const live = S.live && S.live[id];
+  m.innerHTML = `<div class="ph"><div><h1>Try it</h1><p>Your second brain as founders will see it. If an answer isn\u2019t right, record or type how you think about it.</p></div><div class="acts">${live ? `<span class="tag green">${ic('check')}Live for Repo members</span>` : `<button class="btn grad sm" id="launch">${ic('users')}Launch for Repo members</button>`}</div></div>
+  <div style="max-width:720px">${tryHtml()}</div>`;
+  bindTry(m);
+  const l = $('#launch', m); if (l) l.onclick = () => { persona.visibility = 'members'; S.live = S.live || {}; S.live[id] = true; if (S.invites[id]) S.invites[id].status = 'live'; save(); toast('Launched for Repo members'); vTry(m); };
+}
 /* ---------- the tune deck (good / bad) ---------- */
 function tuneView(host, o = {}) {
   const done = S.tuned[id].done;
@@ -231,9 +301,10 @@ function tuneView(host, o = {}) {
       host.innerHTML = o.flow ? `<div class="flow"><div class="flow-card">${head}<div class="bigdone"><h3 style="font:500 20px var(--font)">All rated</h3></div></div></div>` : `<div class="bigdone card">${ic('check')}<h3 style="font:500 20px var(--font);margin:8px 0">You\u2019re all caught up</h3><p class="muted">${S.tuned[id].good} good, ${S.tuned[id].bad} fixed. New questions arrive as founders chat with your second brain.</p><button class="btn soft" id="again">${ic('refresh')}Review again</button></div>`;
       if (o.flow) return o.done(); $('#again').onclick = () => { S.tuned[id].done = []; save(); tuneView(host, o); }; return;
     }
-    const d = draftFor(item);
+    const raw = item.r || answer(p, item.q, { test: true }), gap = !!raw.uncovered;
+    const d = gap ? povFor(item.q) : draftFor(item);
     const card = `<div class="tune" id="tc"><div class="asked">${ic('users')}A founder might ask</div><div class="q">${esc(item.q)}</div>
-      <div class="draft">${av(p, 28)}<div>${esc(d)}${item.r && item.r.src.length ? `<div class="srcs" style="margin-top:8px">${item.r.src.map(s => `<span class="tag">${ic('book')}${esc(s)}</span>`).join('')}</div>` : ''}</div></div>
+      <div class="draft">${av(p, 28)}<div>${esc(d)}${gap ? `<div class="srcs" style="margin-top:8px"><span class="tag amber">${ic('spark')}Drafted point of view</span><span class="tag">${ic('book')}Not in your data yet</span></div>` : item.r && item.r.src.length ? `<div class="srcs" style="margin-top:8px">${item.r.src.map(s => `<span class="tag">${ic('book')}${esc(s)}</span>`).join('')}</div>` : ''}</div></div>${gap ? `<p class="gapnote">This is how your brain would answer. You haven\u2019t said this in so many words, so it\u2019s drafted from what you have said nearby. Keep it if it\u2019s right; fix it if it isn\u2019t.</p>` : ''}
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost sm" id="lis">${ic('play')}Listen</button></div>
       <div class="verdict"><button class="bad" id="bad">${ic('thumbDown')}Response is bad</button><button class="good" id="good">${ic('thumbUp')}Response is good</button></div></div>
       <div id="fix"></div>`;
@@ -262,15 +333,54 @@ function tuneView(host, o = {}) {
    STUDIO (after verification)
    ===================================================================== */
 const VIEWS = [['home', 'home', 'Home'], ['interview', 'mic', 'Interview'], ['stances', 'target', 'Stance cards'], ['questions', 'inbox', 'Review queue'], ['publish', 'send', 'Publish'], ['tune', 'thumbUp', 'Tune answers'], ['personality', 'spark', 'Voice guide'], ['knowledge', 'book', 'Knowledge'], ['memory', 'grid', 'Memory'], ['conversations', 'users', 'Conversations'], ['profile', 'user', 'Profile'], ['settings', 'gear', 'Settings']];
+/* ---------- profile summary (Mayank, 19 Dec): shown first on "what we have": one paragraph on what they
+   do, what they don't do or prefer not to, achievements, perspectives and how they decide. Each part can
+   be accepted or edited. Parts not in the source data are drafted from their topics and marked as such. */
+const TOPIC_NO = { boot: 'raising outside money before the business needs it', saas: 'assuming great software has to be built in a big city', raise: 'raising before they know what the money would make faster', pmf: 'scaling before customers are pulling', price: 'discounting to win early deals', hire: 'hiring senior people before they know what good looks like', gtm: 'spreading across channels before one of them works', scale: 'adding process before the company needs it', ai: 'building AI features nobody asked for', bharat: 'copying products built for the West without changing them for India', mind: 'pretending things are fine when they aren\u2019t', start: 'starting with a solution and looking for a problem' };
+const TOPIC_DEC = { boot: 'asks whether the company can pay for it from its own revenue', saas: 'starts from where the talent lives and what customers will pay for', raise: 'looks at the problem and how fast the founder learns, not the deck', pmf: 'asks who would be upset if the product went away', price: 'prices on the value delivered, not on cost', hire: 'hires slowly, for slope over pedigree', gtm: 'picks one channel and makes it work before adding another', scale: 'keeps teams small and decisions close to the work', ai: 'starts from the workflow, then asks where AI removes a step', bharat: 'tests with real users outside the metros first', mind: 'separates what they can control from what they can\u2019t', start: 'talks to customers before writing code' };
+function summaryParts() {
+  const t0 = (p.pv[0] || {}).t, t1 = (p.pv[1] || {}).t;
+  const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+  const no = p.no || (TOPIC_NO[t0] && 'They prefer not to see founders ' + TOPIC_NO[t0] + (TOPIC_NO[t1] && t1 !== t0 ? ', or ' + TOPIC_NO[t1] : '') + '.');
+  const dec = p.dec || (TOPIC_DEC[t0] && 'When they make a decision, they ' + TOPIC_DEC[t0] + '.');
+  return [
+    ['do', 'What they do', `${p.n} is ${p.role}. Their approach: ${lc(p.th)}`, false],
+    ['no', 'What they don\u2019t do or prefer not to', no || 'Not clear from public sources yet. Tell us what you avoid.', !p.no],
+    ['ach', 'Achievements', p.a.length ? 'Known for: ' + p.a.map(lc).join('; ') + '.' : 'No achievements found yet.', false],
+    ['pv', 'Perspectives', p.pv.length ? p.pv.slice(0, 2).map(v => '\u201c' + v.q + '\u201d').join(' ') : 'No public perspectives found yet.', false],
+    ['dec', 'How they make decisions', dec || 'Not clear from public sources yet. Tell us how you decide.', !p.dec]
+  ];
+}
+function summaryHtml() {
+  S.summary = S.summary || {}; const sm = S.summary[id] = S.summary[id] || {};
+  const parts = summaryParts().map(([k, l, d, drafted]) => ({ k, l, text: (sm[k] && sm[k].text) || d, ok: !!(sm[k] && sm[k].ok), drafted: drafted && !(sm[k] && sm[k].text) }));
+  const nOk = parts.filter(x => x.ok).length;
+  return `<div class="sum-card"><div class="ph3"><h3>${ic('user')}Your profile, in a paragraph</h3><span class="muted" style="font-size:13px">${nOk} of ${parts.length} accepted</span></div>
+    <p class="sum-para">${parts.map(x => `<span class="${x.ok ? 'ok' : ''}">${esc(x.text)}</span>`).join(' ')}</p>
+    <div class="sum-parts">${parts.map(x => `<div class="sum-part ${x.ok ? 'ok' : ''}" data-sp="${x.k}"><div class="sum-h"><b>${esc(x.l)}</b>${x.drafted ? '<span class="tag amber">Drafted, please check</span>' : ''}${x.ok ? `<span class="tag green">${ic('check')}Accepted</span>` : ''}</div>
+      <p class="sum-t">${esc(x.text)}</p><div class="sum-ed" hidden><textarea class="textarea" rows="3">${esc(x.text)}</textarea></div>
+      <div class="sum-acts"><button class="btn ghost sm" data-se="${x.k}">${ic('edit')}Edit</button>${x.ok ? '' : `<button class="btn dark sm" data-sa="${x.k}">${ic('check')}Accept</button>`}</div></div>`).join('')}</div>
+    ${nOk < parts.length ? `<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn soft sm" id="saall">Accept all</button></div>` : ''}</div>`;
+}
+function bindSummary(r, redraw) {
+  const sm = S.summary[id], cur = k => { const el = $(`[data-sp="${k}"] .sum-t`, r); return el ? el.textContent : ''; };
+  $$('[data-sa]', r).forEach(b => b.onclick = () => { const k = b.dataset.sa, ta = $(`[data-sp="${k}"] .sum-ed`, r); const t = ta.hidden ? cur(k) : $('textarea', ta).value.trim(); sm[k] = { text: t || cur(k), ok: true, at: Date.now() }; save(); toast('Accepted'); redraw(); });
+  $$('[data-se]', r).forEach(b => b.onclick = () => { const k = b.dataset.se, box = $(`[data-sp="${k}"]`, r), ed = $('.sum-ed', box);
+    if (ed.hidden) { ed.hidden = false; $('.sum-t', box).hidden = true; $('textarea', ed).focus(); b.innerHTML = ic('check') + 'Save'; return; }
+    const t = $('textarea', ed).value.trim(); if (!t) return toast('Write something, or keep the draft'); sm[k] = { text: t, ok: true, at: Date.now(), edited: true }; save(); toast('Saved and accepted'); redraw(); });
+  const all = $('#saall', r); if (all) all.onclick = () => { summaryParts().forEach(([k]) => { if (!sm[k] || !sm[k].ok) sm[k] = { text: cur(k), ok: true, at: Date.now() }; }); save(); toast('All accepted'); redraw(); };
+}
 /* ---------- owner studio, light by default (Mayank, 19 Dec): see your data first, then voice,
    do's and don'ts, beliefs, then add more (upload, record audio or video), read a few sample answers,
    publish. No usage numbers. The full studio (conversations, review queue, memory, analytics) is for
    Accel admin only: ?mode=full. ---------- */
 const FULL = qs.get('mode') === 'full';
 document.documentElement.classList.toggle('sb-lite', !FULL);
-const LITE = [['home', 'home', 'Start here'], ['data', 'eye', 'What we collected'], ['voice', 'spark', 'Your voice'], ['interview', 'mic', 'Your beliefs'], ['stances', 'target', 'Belief cards'], ['add', 'plus', 'Add more'], ['tune', 'thumbUp', 'Sample answers'], ['publish', 'send', 'Publish']];
+const LITE = [['home', 'home', 'Start here'], ['data', 'book', 'Data sources'], ['voice', 'spark', 'Train your brain'], ['try', 'chat', 'Try it']];
+const GROUPS = { data: [['data', 'What we collected'], ['add', 'Add a source']], voice: [['voice', 'Voice'], ['interview', 'Beliefs'], ['stances', 'Belief cards'], ['tune', 'Sample answers'], ['publish', 'Publish']] };
+const groupOf = v => Object.keys(GROUPS).find(g => GROUPS[g].some(([k]) => k === v)) || v;
 const NAV = FULL ? VIEWS : LITE;
-const LITE_OK = new Set([...LITE.map(v => v[0]), 'profile', 'settings']);
+const LITE_OK = new Set([...LITE.map(v => v[0]), ...Object.values(GROUPS).flat().map(x => x[0]), 'profile', 'settings']);
 const seen = () => !!((S.seen || {})[id]);
 function vHomeLite(m) {
   const hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
@@ -280,12 +390,13 @@ function vHomeLite(m) {
     ['voice', 'spark', 'Tell us how you speak', 'Your tone, the phrases you use, your do\u2019s and don\u2019ts.', !!(persona.dos || persona.donts || persona.phrase)],
     ['interview', 'mic', 'Share what you believe', 'About 10 minutes of questions that ask for a view, not advice. We draft belief cards.', cards().length >= 3],
     ['stances', 'target', 'Approve your belief cards', nDraft() ? nDraft() + ' waiting for you' : cards().length ? 'Nothing waiting' : 'Drafted from your answers', cards().length > 0 && !nDraft()],
-    ['add', 'plus', 'Add more, if you like', 'Upload a document, record audio or a video, or add a link.', (S.added || []).length > 0],
+    ['add', 'plus', 'Add a source, if you like', 'Upload a document, record audio or a video, or add a link.', (S.added || []).length > 0],
     ['tune', 'thumbUp', 'Read a few sample answers', 'See how your brain answers founders. Fix anything that isn\u2019t you.', S.tuned[id].done.length >= 3],
+    ['try', 'chat', 'Try it, then launch', 'Ask it what founders would ask. Launch it for Repo members.', !!(S.live && S.live[id])],
     ['publish', 'send', 'Publish', live ? 'Live: version ' + live.v + (changes().length ? ', ' + changes().length + ' new changes' : '') : 'Nothing is public until you publish', !!live && !changes().length]];
   const next = steps.find(s => !s[4]);
   m.innerHTML = `<div class="ph"><div><h1>${greet}, ${esc(first)}</h1><p>Your second brain, in your words. Nothing goes public until you publish.</p><button class="handle" id="hdl">${ic('link')}Your link: ${esc(location.host)}/@${esc(p.h)} \u00b7 Copy</button></div>${next ? `<div class="acts"><a class="btn dark sm" href="#${next[0]}">Continue: ${esc(next[2])}${ic('arrow')}</a></div>` : ''}</div>
-  <div class="panel lite-steps"><div class="ph3"><h3>Seven steps</h3><span class="muted" style="font-size:13px">${steps.filter(s => s[4]).length} of ${steps.length} done</span></div>
+  <div class="panel lite-steps"><div class="ph3"><h3>Your steps</h3><span class="muted" style="font-size:13px">${steps.filter(s => s[4]).length} of ${steps.length} done</span></div>
     <ol>${steps.map(([h, i, t, s, d], k) => `<li class="${d ? 'done' : ''} ${next && next[0] === h ? 'next' : ''}"><a href="#${h}"><span class="n">${d ? ic('check') : k + 1}</span><span class="t"><b>${t}</b><small>${esc(s)}</small></span>${ic('arrow')}</a></li>`).join('')}</ol></div>
   <p class="note muted" style="margin-top:14px">Repo\u2019s team can help with any of this. Write to them from the invite message.</p>`;
   $('#hdl').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(T.handleUrl(p)); toast('Copied. Share it once you\u2019ve published.'); };
@@ -296,12 +407,14 @@ function vData(m) {
   const groups = ['thesis', 'achievement', 'perspective', 'note', 'answer'].map(k => [k, items.filter(x => x.kind === k)]).filter(([, l]) => l.length);
   const on = [...PUBLIC, ...PRIVATE].filter(x => S.sources[id][x[0]]);
   m.innerHTML = `<div class="ph"><div><h1>What we collected</h1><p>Everything your second brain learned from, before you joined. Remove anything that\u2019s wrong, private or out of date. It stops using it straight away.</p></div></div>
+  ${summaryHtml()}
   <div class="panel"><div class="ph3"><h3>Where it came from</h3><span class="muted" style="font-size:13px">${on.length} source${on.length === 1 ? '' : 's'}</span></div>
     <div class="chipset" style="margin-top:10px">${on.length ? on.map(([k, n]) => `<span class="pill on">${esc(n)}</span>`).join('') : '<span class="muted">No sources yet</span>'}</div>
     <details style="margin-top:12px"><summary style="cursor:pointer;font-size:14px">Change sources</summary><div class="mono" style="margin:14px 0 8px">FOUND IN PUBLIC</div><div class="optlist">${PUBLIC.map(([k, n, i, s]) => srcRow(k, n, i, s)).join('')}</div><div class="mono" style="margin:18px 0 8px">PRIVATE, OPTIONAL</div><div class="optlist">${PRIVATE.map(([k, n, i, s]) => srcRow(k, n, i, s)).join('')}</div></details></div>
   <div class="panel">${groups.map(([k, l]) => `<div class="mono" style="margin:4px 0 8px">${KLBL[k].toUpperCase()}${l.length > 1 ? 'S' : ''} \u00b7 ${l.length}</div><div style="display:grid;gap:6px;margin-bottom:16px">${l.map(x => `<div class="src"><span class="t">${esc((x.show || x.text).slice(0, 180))}<small>${esc(x.from || '')}</small></span><button class="btn ghost sm" data-rm="${items.indexOf(x)}">${ic('x')}Remove</button></div>`).join('')}</div>`).join('')}</div>
-  <div style="display:flex;justify-content:flex-end"><a class="btn dark" href="#voice">Looks right. Next: your voice${ic('arrow')}</a></div>`;
+  <div style="display:flex;justify-content:flex-end"><a class="btn dark" href="#add">Looks right. Next: add a source${ic('arrow')}</a></div>`;
   $$('[data-rm]', m).forEach(b => b.onclick = () => { forget([items[+b.dataset.rm]], 'Removed by the owner', 'What we collected'); toast('Removed'); vData(m); });
+  bindSummary(m, () => { const y = scrollY; vData(m); scrollTo(0, y); });
   bindSrc(m);
 }
 function vVoice(m) {
@@ -319,12 +432,12 @@ function vAdd(m) {
   const KI = { File: 'file', Audio: 'mic', Video: 'video', Link: 'link' };
   const list = () => (S.added || []).length ? S.added.slice(0, 10).map(x => `<div class="src" style="margin-bottom:8px"><span class="ic">${ic(KI[x.kind] || 'note')}</span><span class="t">${esc(x.title)}<small>${esc(x.kind)} \u00b7 ${fmtAgo(x.at)} ago</small></span></div>`).join('') : '<p class="muted" style="margin:0;font-size:14px">Nothing added yet.</p>';
   const add = (kind, title) => { S.added = S.added || []; S.added.unshift({ kind, title, at: Date.now() }); save(); toast('Added. Your second brain will learn from it.'); $('#alist').innerHTML = list(); $('#aw').innerHTML = ''; };
-  m.innerHTML = `<div class="ph"><div><h1>Add more</h1><p>Optional. Anything where you sound like you: a talk, a memo, a voice note to camera. Only you and Repo see the raw files.</p></div></div>
+  m.innerHTML = `<div class="ph"><div><h1>Add a source</h1><p>Optional. Anything where you sound like you: a talk, a memo, a voice note to camera. Only you and Repo see the raw files.</p></div></div>
   <div class="add-tiles">${[['doc', 'file', 'Upload a document', 'PDF, doc or slides'], ['audio', 'mic', 'Record audio', 'Talk for a minute, or ten'], ['video', 'video', 'Record a video', 'Your camera, in the browser'], ['link', 'link', 'Add a link', 'Podcast, YouTube or an article']].map(([k, i, t, s]) => `<button class="add-tile" data-add="${k}"><span class="ic">${ic(i)}</span><b>${t}</b><small>${s}</small></button>`).join('')}</div>
   <input type="file" id="afile" hidden multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.md">
   <div id="aw"></div>
   <div class="panel" style="margin-top:16px"><div class="ph3"><h3>Added so far</h3></div><div id="alist">${list()}</div></div>
-  <div style="display:flex;justify-content:flex-end;margin-top:12px"><a class="btn ghost" href="#tune">Next: read sample answers${ic('arrow')}</a></div>`;
+  <div style="display:flex;justify-content:flex-end;margin-top:12px"><a class="btn ghost" href="#voice">Next: train your brain${ic('arrow')}</a></div>`;
   const aw = $('#aw'); let stream = null, iv = null;
   const stop = () => { clearInterval(iv); iv = null; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
   const recorder = kind => {
@@ -373,11 +486,11 @@ function studio(view) {
   $('#app').innerHTML = `<div class="studio"><aside class="side">
     ${T.backBtn('Back', '/second-brain/', 'side-back')}
     <div class="me">${av(p, 38)}<div><b>${esc(p.n)}</b><small>${S.live && S.live[id] ? 'Live' : 'Private'} \u00b7 ${esc(persona.visibility || 'public')}</small></div></div>
-    ${FULL ? '<div class="lab">Accel admin view</div>' : ''}${NAV.map(([k, i, t]) => `<a href="#${k}" class="${k === view ? 'on' : ''}">${ic(i)}${t}${k === 'requests' && nReq ? `<span class="n">${nReq}</span>` : ''}${k === 'questions' && nQ ? `<span class="n">${nQ}</span>` : ''}${k === 'stances' && nDraft() ? `<span class="n">${nDraft()}</span>` : ''}${k === 'publish' && changes().length ? `<span class="n">${changes().length}</span>` : ''}</a>`).join('')}
-    ${FULL ? '' : `<div class="lab">Manage</div><a href="#profile" class="${view === 'profile' ? 'on' : ''}">${ic('user')}Profile</a><a href="#settings" class="${view === 'settings' ? 'on' : ''}">${ic('gear')}Settings</a>`}<div class="lab">Your second brain</div><a href="${BASE}profile/?u=${id}&focus=owner">${ic('eye')}View public profile</a><a href="${BASE}profile/?u=${id}&tab=chat&focus=owner">${ic('chat')}Test chat</a>
+    ${FULL ? '<div class="lab">Accel admin view</div>' : ''}${NAV.map(([k, i, t]) => `<a href="#${k}" class="${k === view || (!FULL && k === groupOf(view)) ? 'on' : ''}">${ic(i)}${t}${k === 'requests' && nReq ? `<span class="n">${nReq}</span>` : ''}${k === 'questions' && nQ ? `<span class="n">${nQ}</span>` : ''}${k === 'stances' && nDraft() ? `<span class="n">${nDraft()}</span>` : ''}${k === 'publish' && changes().length ? `<span class="n">${changes().length}</span>` : ''}</a>`).join('')}
+    ${FULL ? '' : `<div class="lab">Manage</div><a href="#profile" class="${view === 'profile' ? 'on' : ''}">${ic('user')}Profile</a><a href="#settings" class="${view === 'settings' ? 'on' : ''}">${ic('gear')}Settings</a>`}${FULL ? `<div class="lab">Your second brain</div><a href="${BASE}profile/?u=${id}&focus=owner">${ic('eye')}View public profile</a><a href="${BASE}profile/?u=${id}&tab=chat&focus=owner">${ic('chat')}Test chat</a>` : ''}
     <div class="live"><b><span class="k-live"></span>Learning</b><span class="muted">${S.custom[id].length} answers from you, ${Object.values(S.sources[id]).filter(Boolean).length} sources</span></div>
-  </aside><section class="main" id="main"></section></div>`;
-  ({ home: FULL ? vHome : vHomeLite, data: vData, voice: vVoice, add: vAdd, interview: vInterview, stances: vStances, publish: vPublish, tune: vTune, personality: vPersona, knowledge: vKnow, memory: vMem, questions: vQ, conversations: vConv, profile: vProf, settings: vSet }[view] || vHome)($('#main'));
+  </aside><section class="main" id="main">${!FULL && GROUPS[groupOf(view)] ? `<nav class="subtabs">${GROUPS[groupOf(view)].map(([k, t]) => `<a href="#${k}" class="${k === view ? 'on' : ''}">${t}</a>`).join('')}</nav>` : ''}<div id="mainv"></div></section></div>`;
+  ({ home: FULL ? vHome : vHomeLite, data: vData, voice: vVoice, add: vAdd, try: vTry, interview: vInterview, stances: vStances, publish: vPublish, tune: vTune, personality: vPersona, knowledge: vKnow, memory: vMem, questions: vQ, conversations: vConv, profile: vProf, settings: vSet }[view] || vHome)($('#mainv'));
   loadPhotos();
 }
 const mindScore = () => Math.min(100, { Rich: 48, Workable: 30, Thin: 8 }[p.cov] + S.custom[id].length * 4 + Object.values(S.sources[id]).filter(Boolean).length * 3);

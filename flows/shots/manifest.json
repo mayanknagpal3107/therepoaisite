@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T08:42:12.540Z",
+ "at": "2026-12-19T08:57:56.178Z",
  "shots": [
   "admin-awards",
   "admin-brains",
@@ -57,6 +57,8 @@
   "owner-publish",
   "owner-share",
   "owner-stances",
+  "owner-summary",
+  "owner-try",
   "owner-verify",
   "owner-voice",
   "owner-welcome",
