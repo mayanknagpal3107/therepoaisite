@@ -69,7 +69,7 @@ function draw() {
     <td><a class="nm" href="${BASE}profile/?u=${p.id}" style="text-decoration:none">${av(p, 34)}<span><b style="font-weight:500">${esc(p.n)}</b><br><small class="muted">${esc(p.im)}</small></span></a></td>
     <td class="muted">${esc(groupName(p.g))}</td><td>${esc(p.role)}</td><td>${covTag(p.cov)}</td>
     <td style="white-space:nowrap"><span class="status-dot ${s}"></span>${LBL[s]}${inv ? `<br><small class="muted">${esc(inv.via)} \u00b7 ${fmtAgo(inv.at)} ago</small>` : ''}</td>
-    <td style="white-space:nowrap;text-align:right">${s === 'draft' ? `<button class="btn dark sm" data-inv="${p.id}">Invite</button>` : `<button class="btn soft sm" data-inv="${p.id}">Resend</button> <a class="btn ghost sm" href="${link(p)}">Open as them</a>`}</td></tr>`; }).join('')}
+    <td style="white-space:nowrap;text-align:right">${s === 'draft' ? `<button class="btn dark sm" data-inv="${p.id}">Invite</button>` : `<button class="btn soft sm" data-inv="${p.id}">Resend</button> <a class="btn ghost sm" href="${link(p)}">Open as them</a>`} <a class="btn ghost sm" href="${BASE}studio/?u=${p.id}&mode=full" target="_blank" rel="noopener" title="Conversations, review queue, memory and usage. Accel admin only.">Full studio</a></td></tr>`; }).join('')}
   </tbody></table></div>
   <p class="demo-note">Prototype. All second brains are illustrative demos from public sources; nobody listed has been contacted.</p>`;
   $$('[data-inv]').forEach(b => b.onclick = () => invite([D.byId[b.dataset.inv]]));
