@@ -28,8 +28,8 @@ const MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 
 const FOCUS = {
   jury: { label: 'Jury', home: '/jury/' },
-  owner: { label: 'Your second brain', home: '/second-brain/studio/' },
-  community: { label: 'Community', home: '/community/' },
+  owner: { label: 'Your second brain', home: '/second-brain/studio/', links: ['awards', 'summit', 'originals'] },
+  community: { label: 'Community', home: '/community/', links: ['awards', 'summit', 'thesis', 'originals', 'platform'] },
   admin: { label: 'Admin', home: '/admin/' }
 };
 const root = document.documentElement;
@@ -62,13 +62,16 @@ function inner({ current = guess(), extra = '', modeAttrs = 'id="mode"' } = {}) 
   const F = focus();
   if (F) {
     const f = FOCUS[F], home = F === 'owner' ? f.home + location.search.replace(/[?&]focus=[^&]*/, '').replace(/^&/, '?') : f.home;
+    const fl = (f.links || []).map(k => LINKS.find(l => l[0] === k)).filter(Boolean).map(([k, t, h]) => `<a href="${h}"${k === current ? ' aria-current="page"' : ''}>${t}</a>`).join('');
     return `<a class="rn-brand rn-focus" href="${home}" aria-label="${f.label} home"><img src="/kit/logo/repo.svg" alt=""><span>The Repo</span><b>${f.label}</b></a>
+  ${fl ? `<nav class="rn-links" aria-label="Main">${fl}</nav>` : ''}
   <span class="rn-sp"></span>
   <span class="rn-right">
     ${extra ? `<span class="rn-extra">${extra}</span>` : ''}
     <button class="rn-ib rn-mode" type="button" ${modeAttrs} aria-label="Switch light or dark">${MOON}${SUN}</button>
     <span data-repo-shell></span>
-  </span>`;
+    ${fl ? `<button class="rn-ib rn-menu" type="button" aria-label="Menu" aria-expanded="false">${MENU}</button>` : ''}
+  </span>${fl ? `<div class="rn-panel" hidden><nav aria-label="Main">${fl}</nav></div>` : ''}`;
   }
   const links = LINKS.map(([k, t, h]) => `<a href="${h}"${k === current ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   return `<a class="rn-brand" href="/" aria-label="The Repo home"><img src="/kit/logo/repo.svg" alt=""><span>The Repo</span></a>

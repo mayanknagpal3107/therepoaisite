@@ -1,4 +1,4 @@
-/* Private nominator flow: /nominate/?k=<token>. A focused page, no Repo platform around it.
+/* Nomination from people who are not Jury: /nominate/?k=<token>. A focused page, no Repo platform around it.
    Nominations go to RepoNominators (localStorage "repo-nominator-inbox"), which the Jury app reads. */
 (() => {
 const A = document.getElementById('app');
@@ -23,7 +23,7 @@ function render() {
     return bind();
   }
   const opts = FAM.map(f => { const list = awards().filter(a => a.family === f.id); return list.length ? `<optgroup label="${esc(f.name)}">${list.map(a => `<option value="${a.slug}">${esc(a.name)}</option>`).join('')}</optgroup>` : ''; }).join('');
-  A.innerHTML = top + `<p class="eb">Private nomination link</p>
+  A.innerHTML = top + `<p class="eb">Nomination from people who are not Jury</p>
     <h1>${esc(first())}, who should the jury look at?</h1>
     <p class="lede">The Repo Awards honour India's outlier founders and operators, found early. You know people we don't. Name them here; this link is just for you${me.org ? `, ${esc(me.org)}` : ''}.</p>
     <div class="meta"><span class="tag blue">${me.limit ? `${Math.max(0, left)} of ${me.limit} nominations left` : 'No limit'}</span><span class="tag">${me.awards.length ? me.awards.length + ' award' + (me.awards.length > 1 ? 's' : '') : 'Any award'}</span><span class="tag">Entries close 8 February</span></div>
