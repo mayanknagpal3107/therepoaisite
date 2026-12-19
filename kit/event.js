@@ -221,3 +221,6 @@ addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimat
 addEventListener('resize', onScroll);
 onScroll();
 })();
+
+/* rings: draw in when seen */
+{ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .2 }); document.querySelectorAll('.crowd').forEach(el => io.observe(el)); }

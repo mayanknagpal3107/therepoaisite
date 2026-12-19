@@ -4,6 +4,7 @@
 // Run:  node tools/build-events.mjs
 import fs from 'node:fs';
 import { agendaHTML, speakersHTML } from './summit-agenda.mjs';
+import { crowdHTML } from './crowd.mjs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { head, nav, mbar, foot, tail, esc } from './event-shell.mjs';
@@ -128,10 +129,17 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
     </div>
   </section>
 
+${crowdHTML({ id: 'circle', n: '04', eyebrow: 'The Inner Circle', title: 'Who you join <em>on the inside.</em>', lede: 'The awards are the door. Inside is a circle that gets smaller and closer the further in you go.', groups: [
+  { label: 'The Repo community', sub: 'Founders and operators across India and APAC who learn from The Repo.' },
+  { label: 'The shortlist', sub: 'Everyone the juries shortlist: a place at the Summit, a listing and a write-up of their work.' },
+  { label: 'Mentors and jurors', sub: 'People who have built companies, giving time to the cohort through the year.' },
+  { label: 'The winners', sub: 'A year as The Repo’s cohort: hard problems in small groups, the AI labs, three gatherings.' },
+  { label: 'Grand Jury Prize', sub: 'One, chosen by the Grand Jury from across the whole shortlist.' }
+], note: 'Each ring is a place you earn with your work.' })}
   <!-- Fold 5 · How it's judged -->
   <section class="sec" id="judged">
     <div class="wrap">
-      <p class="eyebrow"><b>04</b> · How it’s judged</p>
+      <p class="eyebrow"><b>05</b> · How it’s judged</p>
       <h2>Judged by people you’d want to be <em>judged by.</em></h2>
       <p class="lede">The Repo sets what each award rewards. The juries alone decide who wins.</p>
       <ol class="path" aria-label="The path of an entry">
@@ -152,7 +160,7 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
   <!-- Fold 6 · Who can enter -->
   <section class="sec tight" id="enter">
     <div class="wrap">
-      <p class="eyebrow"><b>05</b> · Who can enter</p>
+      <p class="eyebrow"><b>06</b> · Who can enter</p>
       <h2>Who can <em>enter.</em></h2>
       <div class="split" style="margin-top:40px">
         <ul class="elig">
@@ -180,7 +188,7 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
 
   <section class="sec tight" id="questions">
     <div class="wrap">
-      <p class="eyebrow"><b>06</b> · Top questions</p>
+      <p class="eyebrow"><b>07</b> · Top questions</p>
       <h2>Before you <em>enter.</em></h2>
       ${faq(awardsFaq, 'Awards')}
       <p class="after"><a class="more" href="#" data-soon="The full list of questions is coming soon.">All questions ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
@@ -355,11 +363,17 @@ ${agendaHTML('02', `<ol class="ag-rooms">
         <li>${viz(8, 1)}<b>Craft workshops</b><span>One hour on a single craft, such as hiring, pricing or go-to-market.</span></li>
         <li>${viz(12, 3)}<b>Sector rooms</b><span>Rooms by sector, for questions specific to your market.</span></li>
         <li>${viz(2, 1)}<b>One-on-ones</b><span>Matched ahead of the day with people relevant to what you’re building.</span></li>
-      </ol>`)}${speakersHTML('03')}
+      </ol>`)}${speakersHTML('03')}${crowdHTML({ id: 'crowd', n: '04', eyebrow: 'Who’s in the room', title: 'A small room, <em>chosen with care.</em>', lede: 'Around three hundred people, and every one of them is there to work. Most are founders.', groups: [
+  { count: '~180', label: 'Founders building now', sub: 'From the idea stage to scaled companies, selected by the council.' },
+  { count: '~50', label: 'Operators', sub: 'People who have run product, growth, hiring and finance at companies that scaled.' },
+  { count: '~30', label: 'Hosts and speakers', sub: 'Founders and operators who have done it, each leading a room.' },
+  { count: '~25', label: 'Investors', sub: 'Partners from firms across stages, there to help rather than to pitch.' },
+  { count: '~15', label: 'Ecosystem builders', sub: 'The people behind India’s public rails, policy and communities.' }
+], note: 'Illustrative numbers, to be confirmed. The final room is set by the council.' })}
   <!-- Fold · Once you're in: the Summit app -->
   <section class="sec" id="app">
     <div class="wrap">
-      <p class="eyebrow"><b>04</b> · Once you’re in</p>
+      <p class="eyebrow"><b>05</b> · Once you’re in</p>
       <h2>Selected founders get <em>the Summit app.</em></h2>
       <p class="lede">Your pass, your day and the people worth meeting, in one place from the moment you’re invited.</p>
       <div class="sa-shots">
@@ -372,7 +386,7 @@ ${agendaHTML('02', `<ol class="ag-rooms">
   <!-- Fold 4 · The hosts, and what the day asks of you -->
   <section class="sec tight" id="hosts">
     <div class="wrap">
-      <p class="eyebrow"><b>05</b> · The hosts</p>
+      <p class="eyebrow"><b>06</b> · The hosts</p>
       <h2>Good company builds <em>great companies.</em></h2>
       <p class="lede">The rooms are hosted by founders and operators who have built and scaled companies in India and beyond.</p>
       ${people(8, ' p4', 'host')}
@@ -390,7 +404,7 @@ ${agendaHTML('02', `<ol class="ag-rooms">
   <!-- Fold 5 · Who it's for, and how to apply -->
   <section class="sec" id="for">
     <div class="wrap">
-      <p class="eyebrow"><b>06</b> · Who it’s for</p>
+      <p class="eyebrow"><b>07</b> · Who it’s for</p>
       <h2>Invite only. <em>A few seats.</em></h2>
       <div class="split" style="margin-top:40px">
         <ul class="elig">
@@ -422,7 +436,7 @@ ${agendaHTML('02', `<ol class="ag-rooms">
 
   <section class="sec tight" id="questions">
     <div class="wrap">
-      <p class="eyebrow"><b>07</b> · Top questions</p>
+      <p class="eyebrow"><b>08</b> · Top questions</p>
       <h2>Before you <em>apply.</em></h2>
       ${faq(summitFaq, 'Summit')}
       <p class="after"><a class="more" href="#" data-soon="The full list of questions is coming soon.">All questions ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
