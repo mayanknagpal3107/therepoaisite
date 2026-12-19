@@ -359,11 +359,11 @@ window.JURY_DEMO_PACKETS = [
     }, { at: '2026-12-06T15:05:00.000Z' })
 ];
 
-/* jurors, head jury and administrators (fictional) */
+/* jurors, grand jury and administrators (fictional) */
 window.JURY_USERS = [
   { id: 'u-meera', name: 'Meera Iyer', role: 'jury', org: 'Jury · Repo Awards', email: 'meera@jury.therepo.in', active: true },
   { id: 'u-kabir', name: 'Kabir Mehta', role: 'jury', org: 'Jury · Repo Awards', email: 'kabir@jury.therepo.in', active: true },
-  { id: 'u-nandini', name: 'Nandini Rao', role: 'head_jury', org: 'Head Jury · Repo Awards', email: 'nandini@jury.therepo.in', active: true },
+  { id: 'u-nandini', name: 'Nandini Rao', role: 'grand_jury', org: 'Grand Jury · Repo Awards', email: 'nandini@jury.therepo.in', active: true },
   { id: 'u-tara', name: 'Tara Sen', role: 'jury', org: 'Jury · Repo Awards', email: 'tara@jury.therepo.in', active: true, reserve: true },
   { id: 'u-priya', name: 'Priya Menon', role: 'admin', org: 'Administrator · KPMG', email: 'priya.menon@kpmg.example', active: true },
   { id: 'u-repo', name: 'Repo Awards team', role: 'admin', org: 'Administrator · The Repo', email: 'awards@therepo.in', active: true }

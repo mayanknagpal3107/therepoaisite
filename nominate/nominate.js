@@ -40,7 +40,7 @@ function render() {
       <label class="fld" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="ok" required style="margin-top:3px"><span style="text-transform:none;letter-spacing:0;font:inherit;font-size:14px;color:var(--ink2);line-height:1.5">I'm nominating in good faith, and I'm happy for the Repo team to contact me about it.</span></label>
       <button class="b blue wide" style="min-height:50px">Send nomination</button>
     </form>`}
-    <div class="steps3"><div><b>1. You nominate</b>A name and a reason is enough.</div><div><b>2. We invite them</b>They apply, so the jury reads their own words.</div><div><b>3. The jury decides</b>Every nomination is reviewed by the Head Jury.</div></div>
+    <div class="steps3"><div><b>1. You nominate</b>A name and a reason is enough.</div><div><b>2. We invite them</b>They apply, so the jury reads their own words.</div><div><b>3. The jury decides</b>Every nomination is reviewed by the Grand Jury.</div></div>
     ${sentList(sent)}
     <p class="foot">The Repo · a not-for-profit for India's outlier founders. This link is private: please don't share it.</p>`;
   bind();

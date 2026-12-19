@@ -288,12 +288,12 @@ P['nominations/overview'] = () => {
     .sort((a, b) => String(b.at).localeCompare(String(a.at)));
   return `<div class="kpis"><div class="kpi"><small>Nominator links</small><b>${N.filter(n => n.active !== false).length}</b><span>${N.filter(n => n.active === false).length} turned off</span></div>
       <div class="kpi"><small>Via private links</small><b>${I.length}</b><span>land as pending</span></div>
-      <div class="kpi"><small>By the jury</small><b>${JN.length}</b><span>${JN.filter(n => n.status === 'pending').length} waiting for the Head Jury</span></div></div>
+      <div class="kpi"><small>By the jury</small><b>${JN.length}</b><span>${JN.filter(n => n.status === 'pending').length} waiting for the Grand Jury</span></div></div>
     <div class="acts" style="margin-top:16px"><a class="b dark" href="#nominations/links">${ic('link')}Create a nominator link</a><a class="b" href="#nominations/pipeline">Nominee pipeline</a></div>
     <h2>All nominations</h2>
     <div class="list"><div class="row h" style="--cols:minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,1fr) auto"><span>Nominee</span><span>Award</span><span>Nominated by</span><span>Status</span></div>
       ${rows.map(r => `<div class="row" style="--cols:minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,1fr) auto"><span class="who">${av(r.name)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></span><span class="m">${esc(awardName(r.award))}</span><span class="m">${esc(r.by)}<small>${esc(r.kind)} · ${fmtD(r.at)}</small></span><span class="r"><span class="chip ${r.st === 'active' ? 'ok' : r.st === 'pending' ? 'warn' : ''}">${r.st === 'active' ? 'On the list' : esc(r.st)}</span></span></div>`).join('') || '<p class="empty">No nominations yet. Open the Jury app once to load the demo data, or send a nominator link.</p>'}</div>
-    <p class="note"><b>The rule:</b> there are no public nominations on the Awards pages. Jury and Head Jury nominate inside the Jury app (Head Jury straight onto the list, jurors as pending). Industry leaders outside the jury get a private link at <code>/nominate/?k=…</code> with their own award list and limit.</p>`;
+    <p class="note"><b>The rule:</b> there are no public nominations on the Awards pages. Jury and Grand Jury nominate inside the Jury app (Grand Jury straight onto the list, jurors as pending). Industry leaders outside the jury get a private link at <code>/nominate/?k=…</code> with their own award list and limit.</p>`;
 };
 
 /* ---- Summit App ---- */

@@ -222,18 +222,20 @@ body.jy { background: var(--bg); color: var(--ink); font-family: var(--font); -w
 .rc { cursor: pointer; }
 .rc.c1 { border: 2px solid var(--gold-line); }
 .rc.c2 { border: 2px solid var(--silver); }
+.rc.c3 { border: 2px solid var(--bronze, #b0794a); }
 .rc.off { opacity: .45; cursor: not-allowed; }
 .rc .badge { position: absolute; top: 12px; right: 12px; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 4px 10px; display: inline-flex; gap: 6px; align-items: center; }
 .rc.c1 .badge { background: var(--gold); color: #fff; }
 .rc.c2 .badge { background: var(--silver); color: #fff; }
+.rc.c3 .badge { background: var(--bronze, #b0794a); color: #fff; }
 .rc .sel { margin-top: 14px; background: var(--soft); border-radius: 10px; padding: 9px; font-size: 13.5px; color: var(--mute); }
-.rc.c1 .sel, .rc.c2 .sel { color: var(--ink); font-weight: 500; }
+.rc.c1 .sel, .rc.c2 .sel, .rc.c3 .sel { color: var(--ink); font-weight: 500; }
 .confirmbar { position: sticky; bottom: 16px; margin-top: 22px; z-index: 5; }
 .confirmbar .b { width: 100%; min-height: 54px; font-size: 16px; box-shadow: var(--shadow); }
 .choice { display: flex; gap: 12px; align-items: center; padding: 12px 14px; }
 .choice + .choice { border-top: 1px solid var(--line); }
 .choice .m { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 13px; flex: none; }
-.choice .m.g { background: var(--gold); } .choice .m.s { background: var(--silver); }
+.choice .m.g, .choice .m.m1 { background: var(--gold); } .choice .m.s, .choice .m.m2 { background: var(--silver); } .choice .m.m3 { background: var(--bronze, #b0794a); }
 .choice small { display: block; font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
 .choice b { font-weight: 500; }
 .choice em { display: block; font-style: normal; color: var(--mute); font-size: 13px; }
@@ -292,7 +294,7 @@ body.jy { background: var(--bg); color: var(--ink); font-family: var(--font); -w
 .tw { border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: auto; }
 .rl { display: inline-block; font: 500 12px var(--mono); padding: 3px 8px; border-radius: 6px; background: var(--brand-bg); color: var(--brand); white-space: nowrap; }
 .rl.admin { background: var(--gold-bg); color: var(--gold); }
-.rl.head_jury { background: var(--green-bg); color: var(--green); }
+.rl.grand_jury { background: var(--green-bg); color: var(--green); }
 .rl.applicant { background: var(--soft); color: var(--mute); }
 .ax { display: inline-block; font: 500 12px var(--mono); padding: 3px 8px; border-radius: 6px; background: var(--soft); color: var(--ink2); white-space: nowrap; }
 .js { font: 12px/1.55 var(--mono); color: var(--mute); word-break: break-word; max-width: 420px; }

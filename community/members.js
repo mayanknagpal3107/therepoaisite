@@ -29,7 +29,7 @@ window.RC_MEMBERS = [
     story: 'Built the first credit model on sachet-sized UPI data. 41,000 stores, losses under 2%.',
     help: ['Lending licences and NBFC partners', 'Risk models on thin data', 'Raising a Series B'], looking: ['A Head of Risk', 'Angel deals in rural fintech'], open: ['Intros', 'Angel investing'],
     past: ['Risk, Bajaj Finserv'], angel: ['Tiffinbox', 'Ledgerly', 'Sutra Pay'], tags: ['Fintech', 'Credit'] },
-  { id: 'nandini-rao', n: 'Nandini Rao', c: 'inner', role: 'Head Jury, Repo Awards', co: 'Two-time founder', what: 'Built and sold Fieldkit (2011) and Clearcase (2018)', city: 'Bengaluru', since: 2011, stage: 'Exited twice', team: null, award: 'Head Jury 2027',
+  { id: 'nandini-rao', n: 'Nandini Rao', c: 'inner', role: 'Grand Jury, Repo Awards', co: 'Two-time founder', what: 'Built and sold Fieldkit (2011) and Clearcase (2018)', city: 'Bengaluru', since: 2011, stage: 'Exited twice', team: null, award: 'Grand Jury 2027',
     story: 'Sold two companies, now backs first-time founders with a cheque and a weekly call.',
     help: ['Selling a company', 'Founder\u2013board fights', 'Pricing'], looking: ['Founders before their first cheque'], open: ['Office hours', 'Angel investing'],
     past: ['Founder, Fieldkit (acq. 2016)', 'Founder, Clearcase (acq. 2022)'], angel: ['22 companies'], tags: ['Exits', 'Boards', 'Pricing'] },

@@ -18,7 +18,7 @@ const SEED = () => ({
   invites: {
     'RC-INNER-7Q2K': { code: 'RC-INNER-7Q2K', name: 'Aisha Naidu', phone: '+91 98450 12345', circle: 'inner', by: 'Repo team', note: 'Winner, Builder of the Year', at: Date.now() - 864e5 * 2, status: 'sent' },
     'RC-OUTER-4M9P': { code: 'RC-OUTER-4M9P', name: 'Aisha Naidu', phone: '+91 98450 12345', circle: 'outer', by: 'Repo team', note: 'Shortlisted, Awards 2027', at: Date.now() - 864e5, status: 'sent' },
-    'RC-INNER-2HXA': { code: 'RC-INNER-2HXA', name: 'Rohan Kulkarni', phone: '+91 99000 41120', circle: 'inner', by: 'Nandini Rao (Head Jury)', note: 'Jury referral', at: Date.now() - 864e5 * 4, status: 'sent' }
+    'RC-INNER-2HXA': { code: 'RC-INNER-2HXA', name: 'Rohan Kulkarni', phone: '+91 99000 41120', circle: 'inner', by: 'Nandini Rao (Grand Jury)', note: 'Jury referral', at: Date.now() - 864e5 * 4, status: 'sent' }
   },
   /* people waiting for a Repo check, newest first */
   queue: [

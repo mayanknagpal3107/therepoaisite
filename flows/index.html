@@ -303,7 +303,7 @@ const J = [
     ] },
   { id: 'community', name: 'Community (Inner Circle and Outer Circle)', shell: 'All of Repo, plus their circle', focus: false,
     blurb: 'Invite only, WhatsApp-first. Awards shortlist and Summit picks get the Outer Circle (150 to 200); winners and people who\u2019ve made it get the Inner Circle (30 to 50).',
-    arrives: 'A one-person WhatsApp invite from Repo, the Head Jury or an inner-circle member.',
+    arrives: 'A one-person WhatsApp invite from Repo, the Grand Jury or an inner-circle member.',
     sees: 'All of Repo, with upgraded access to the Second Brain and Originals. Plus the community forum (the redacted WhatsApp feed), the WhatsApp group, their profile on Repo, member profiles and intros, and closed-door events.',
     never: 'Admin tools, the Jury app. No invite, no entry.',
     live: [['/community/?invite=RC-INNER-7Q2K', 'Start with an invite']],
@@ -328,15 +328,15 @@ const J = [
     sees: 'Only the Jury app: categories, nominees, dossiers, nominations, voting, results.',
     never: 'The Repo menu, apps launcher, Ask Repo, Awards marketing pages, Second Brain, Community.',
     live: [['/jury/', 'Start']],
-    note: 'Demo users: Meera Iyer or Kabir Mehta (Jury), Nandini Rao (Head Jury), Priya Menon (Admin). Any password.',
+    note: 'Demo users: Meera Iyer or Kabir Mehta (Jury), Nandini Rao (Grand Jury), Priya Menon (Admin). Any password.',
     steps: [
-      { id: 'ju-added', ph: 'Invited', t: 'Is added by an admin', tr: 'The admin adds them as Jury or Head Jury.', on: '/jury/#/admin/users', shot: '-', off: true },
+      { id: 'ju-added', ph: 'Invited', t: 'Is added by an admin', tr: 'The admin adds them as Jury or Grand Jury.', on: '/jury/#/admin/users', shot: '-', off: true },
       { id: 'ju-open', ph: 'Sign in', t: 'Opens the Jury app', tr: 'The invite link. Two role cards and a sign-in. No Repo menu.', on: '/jury/', shot: 'jury-open' },
-      { id: 'ju-signin', ph: 'Sign in', t: 'Signs in', tr: 'Their own username, as Jury or Head Jury.', on: '/jury/#/login/<role>', shot: 'jury-signin' },
+      { id: 'ju-signin', ph: 'Sign in', t: 'Signs in', tr: 'Their own username, as Jury or Grand Jury.', on: '/jury/#/login/<role>', shot: 'jury-signin' },
       { id: 'ju-read', ph: 'Evaluate', t: 'Reads nominees and dossiers', tr: 'Applications that passed eligibility. Each answer sits under its KPMG criterion, with the evidence beside it.', on: '/jury/#/jury/nominees', shot: 'jury-nominees', ho: ['From the Awards journey', 'awards'] },
       { id: 'ju-nom', ph: 'Evaluate', t: 'Nominates anyone', tr: 'Someone who didn\u2019t apply. Recorded as "Nominated by" them.', on: '/jury/#/jury/nominate', shot: 'jury-nominate' },
       { id: 'ju-vote', ph: 'Vote', t: 'Votes', tr: 'Voting opens. First and second choice per award.', on: '/jury/#/jury/ranking', shot: 'jury-vote' },
-      { id: 'ju-results', ph: 'Results', t: 'Sees results', tr: 'The admin publishes. Head Jury also approves, comments and tracks progress.', on: '/jury/#/jury/results', shot: 'jury-results', ho: ['Winners go to the circles', 'community'] }
+      { id: 'ju-results', ph: 'Results', t: 'Sees results', tr: 'The admin publishes. Grand Jury also approves, comments and tracks progress.', on: '/jury/#/jury/results', shot: 'jury-results', ho: ['Winners go to the circles', 'community'] }
     ] },
   { id: 'owner', name: 'Second Brain owner', shell: 'Their studio, plus Originals, Awards and Summit', focus: true,
     blurb: 'Someone who shares what they know. Repo drafts their second brain; they check the data, tell us how they speak and what they believe, add more if they like, and publish. Kept light on purpose.',
