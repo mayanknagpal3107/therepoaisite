@@ -67,9 +67,10 @@ const R = {
   founder: { account: null, steps: {
     'founder-home': async p => { await go(p, '/', 400); await p.mouse.wheel(0, 1); await p.keyboard.press('Shift'); await wait(1600); await p.evaluate(() => scrollTo(0, 0)); await wait(400); },
     'founder-ask': p => go(p, '/ask/', 900),
+    'awards-page': p => go(p, '/awards/', 1000),
     'founder-award': p => go(p, '/awards/categories/builder-of-the-year/', 900),
     'founder-signin': async p => { await go(p, '/awards/', 600); await p.evaluate(() => Repo.signIn()); await wait(500); },
-    'founder-apply': async p => { await p.evaluate(a => localStorage.setItem('repo-account', JSON.stringify(a)), AISHA); await go(p, '/awards/apply/?award=builder-of-the-year', 1500); },
+    'founder-apply': async p => { await p.evaluate(a => localStorage.setItem('repo-account', JSON.stringify(a)), AISHA); await go(p, '/awards/apply/?award=builder-of-the-year', 9000); },
     'awards-done': async p => { await p.evaluate(() => { RepoProfile.setApp('awards', { stage: 'done', cats: ['builder-of-the-year', 'first-angel-cheque'], ref: 'RA27-K4Q2M', submittedAt: new Date().toISOString() }); }); await go(p, '/awards/apply/', 1500); },
     'founder-summit': p => go(p, '/summit/', 1000),
     'founder-learn': p => go(p, '/second-brain/', 1200),
@@ -144,7 +145,7 @@ const R = {
   } },
   summit: { account: null, steps: {
     'summit-signin': p => go(p, '/summit/apply/', 900),
-    'summit-mode': async p => { await p.evaluate(a => localStorage.setItem('repo-account', JSON.stringify(a)), AISHA); await go(p, '/summit/apply/', 900); },
+    'summit-mode': async p => { await p.evaluate(a => localStorage.setItem('repo-account', JSON.stringify(a)), AISHA); await go(p, '/summit/apply/', 4200); },
     'summit-profile': async p => { await p.click('[data-act=pick][data-mode=form]'); await wait(4200); await p.fill('[data-profile="person.phone"]', '+91 98450 21734'); await wait(300); },
     'summit-stage': async p => { await p.click('.nav-b .go.pri'); await wait(300); await p.click('[data-stage=seed]'); await wait(400); },
     'summit-ai': async p => { await p.click('[data-act=mode][data-mode=ai]'); await wait(900); await p.click('[data-act=ai-sample]'); await wait(1100); await p.fill('#ai-in', 'Saathi went live with the Karnataka farmer helpline on 12 August'); await wait(300); },

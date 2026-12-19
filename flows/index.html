@@ -110,6 +110,18 @@ section { margin-top: clamp(56px, 8vw, 96px); scroll-margin-top: 140px; }
 .jb svg { width: 15px; height: 15px; flex: none; }
 .jb:hover { border-color: var(--ink); }
 .jb.pri { background: var(--ink); color: var(--pg); border-color: var(--ink); }
+.cj-row .thumb { display: none; } .show-shots .cj-row .thumb { display: block; }
+.cj-row { grid-template-columns: minmax(0, 1fr) !important; } .show-shots .cj-row { grid-template-columns: 150px minmax(0, 1fr) !important; }
+@media (max-width: 760px) { .show-shots .cj-row { grid-template-columns: 110px minmax(0, 1fr) !important; } }
+.cj-row .thumb.none { display: none !important; }
+.jb.go { position: relative; isolation: isolate; min-height: 48px; padding: 0 22px; border: 0; color: #fff; font-weight: 600; font-size: 15px; background: linear-gradient(110deg, #4285F4, #9B72CB 45%, #D96570 75%, #4285F4) 0 0 / 250% 100%; box-shadow: 0 6px 22px -6px rgba(155, 114, 203, .65), inset 0 1px 0 rgba(255,255,255,.25); animation: jb-flow 6s linear infinite; transition: transform .2s, box-shadow .2s; }
+.jb.go::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%) -150% 0 / 60% 100% no-repeat; animation: jb-shine 3.2s ease-in-out infinite; z-index: -1; pointer-events: none; mix-blend-mode: overlay; }
+.jb.go:hover { transform: translateY(-1px); box-shadow: 0 10px 30px -6px rgba(155, 114, 203, .8), inset 0 1px 0 rgba(255,255,255,.3); border: 0; }
+@keyframes jb-flow { to { background-position: 250% 0; } }
+@keyframes jb-shine { 0%, 40% { background-position: -150% 0; } 80%, 100% { background-position: 250% 0; } }
+@media (prefers-reduced-motion: reduce) { .jb.go, .jb.go::after { animation: none; } }
+.jb.shotb svg { width: 16px; height: 16px; }
+.jb.shotb[aria-expanded="true"] { border-color: var(--ink); }
 .jb.sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
 .jnote { margin: 10px 0 0; font-size: 13.5px; color: var(--mute); }
 .thumb { display: block; width: 100%; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; padding: 0; margin: 2px 0 10px; background: var(--sunk); cursor: zoom-in; }
@@ -218,14 +230,14 @@ const J = [
     arrives: 'Someone shared it with them on email or WhatsApp, or they found it online.',
     sees: 'All of Repo: Awards, Summit, Thesis, Originals, Second Brain, Ask Repo.',
     never: 'Admin tools, the Jury app, other people\u2019s applications.',
-    live: [['/awards/apply/?award=builder-of-the-year', 'Start application']],
+    live: [['/awards/', 'Start application']],
     steps: [
       { id: 'aw-hear', ph: 'Discover', t: 'Hears about the Awards', tr: 'A Repo Original, a post by a juror or a past winner, a friend\u2019s share.', on: '/originals/, LinkedIn, X, WhatsApp', shot: 'consumer-originals' },
-      { id: 'aw-land', ph: 'Discover', t: 'Lands on Repo', tr: 'The link. The home page puts the Awards and the Summit side by side.', on: '/', shot: 'founder-home' },
-      { id: 'aw-ask', ph: 'Consider', t: 'Asks Repo a question', tr: '"Who can enter?", "Is it free?". The Ask Repo button or the ask box under the FAQs.', on: 'Ask Repo, /ask/', shot: 'founder-ask' },
+      { id: 'aw-land', ph: 'Discover', t: 'Lands on the Awards page', tr: 'The link goes straight to the Awards page: who it is for, the 27 awards, the jury, the dates.', on: '/awards/', shot: 'awards-page' },
       { id: 'aw-pick', ph: 'Consider', t: 'Picks an award', tr: '5 families, 27 awards. Each page says who it is for and what the jury looks at.', on: '/awards/categories/<award>/', shot: 'founder-award' },
-      { id: 'aw-signin', ph: 'Join', t: 'Signs in once', tr: 'Pressing Apply. LinkedIn, ChatGPT or email, then a few short questions.', on: 'Repo sign-in', shot: 'founder-signin' },
-      { id: 'aw-apply', ph: 'Apply', t: 'Applies', tr: '"Is this you?", consent, then talk it through with the guide or fill in the form. Up to 3 awards, with KPMG\u2019s evidence for each.', on: '/awards/apply/', shot: 'founder-apply' },
+      { id: 'aw-ask', ph: 'Consider', t: 'Asks Repo a question', tr: '"Who can enter?", "Is it free?". The Ask Repo button or the ask box under the FAQs.', on: 'Ask Repo, /ask/', shot: 'founder-ask' },
+      { id: 'aw-signin', ph: 'Join', t: 'Presses Apply, then signs in', tr: 'Apply on the Awards page or an award page. LinkedIn, ChatGPT or email. Already signed in? This step is skipped.', on: 'Repo sign-in', shot: 'founder-signin' },
+      { id: 'aw-apply', ph: 'Apply', t: 'Checks what Repo knows, then applies', tr: '"Is this you?" from their sign-in and public data, consent, then talk it through with the guide or fill in the form. Up to 3 awards, with KPMG\u2019s evidence for each.', on: '/awards/apply/', shot: 'founder-apply' },
       { id: 'aw-sent', ph: 'Wait', t: 'Application received', tr: 'Submitting. A reference number, a copy by email and WhatsApp, and what happens next. They can edit until entries close.', on: '/awards/apply/ (received)', shot: 'awards-done' },
       { id: 'aw-meanwhile', ph: 'Wait', t: 'Uses the rest of Repo meanwhile', tr: 'The received page: their profile is already filled in for the Summit and the Second Brain.', on: '/summit/, /second-brain/', shot: 'founder-learn', ho: ['Second Brain journey', 'brain'] },
       { id: 'aw-jury', ph: 'Decision', t: 'Eligibility check, then the jury', tr: 'KPMG checks eligibility; the category jury reads the dossier and votes.', on: 'Jury app (they never see it)', shot: 'jury-nominees', ho: ['Jury journey', 'jury'] },
@@ -238,12 +250,12 @@ const J = [
     arrives: 'Someone shared it with them on email or WhatsApp, or they found it online.',
     sees: 'All of Repo, their application and waitlist place. The Summit app once invited.',
     never: 'Admin tools, the council\u2019s review, the Summit app before the invite.',
-    live: [['/summit/apply/', 'Start application']],
+    live: [['/summit/', 'Start application']],
     steps: [
       { id: 'su-hear', ph: 'Discover', t: 'Sees someone going', tr: 'A founder\u2019s "I\u2019m going" card on LinkedIn, X or WhatsApp, or a Repo Original.', on: 'Social, /originals/', shot: 'summitapp-share' },
       { id: 'su-page', ph: 'Discover', t: 'Reads the Summit page', tr: '"A working day with founders who\u2019ve done it." Invite only, seed to Series B.', on: '/summit/', shot: 'founder-summit' },
-      { id: 'su-signin', ph: 'Join', t: 'Signs in and checks "Is this you?"', tr: 'Pressing Apply. One Repo account; anything from an Awards application comes along.', on: '/summit/apply/', shot: 'summit-profile' },
-      { id: 'su-mode', ph: 'Apply', t: 'Chooses how to apply', tr: 'Talk it through with AI, fill in the form, or draft it with their own ChatGPT or Claude.', on: '/summit/apply/', shot: 'summit-mode' },
+      { id: 'su-signin', ph: 'Join', t: 'Presses Apply, then signs in', tr: 'Apply on the Summit page. One Repo account: LinkedIn, ChatGPT or email. Already signed in? This step is skipped.', on: '/summit/apply/', shot: 'summit-signin' },
+      { id: 'su-mode', ph: 'Apply', t: 'Sees what Repo knows, picks how to apply', tr: 'Their name, role, company and city from sign-in or an Awards application. Then talk it through with AI, fill in the form, or draft it with their own ChatGPT or Claude.', on: '/summit/apply/', shot: 'summit-mode' },
       { id: 'su-ai', ph: 'Apply', t: 'Talks it through', tr: 'AI mode asks only what\u2019s still empty, by voice or text, and fills the form as they go.', on: '/summit/apply/ (AI mode)', shot: 'summit-ai' },
       { id: 'su-video', ph: 'Apply', t: 'Records a short video', tr: 'Required. Up to 90 seconds: record, upload or a link.', on: '/summit/apply/', shot: 'summit-video' },
       { id: 'su-proof', ph: 'Apply', t: 'Adds proof they\u2019re building', tr: 'Website, demo, GitHub commits, behind the scenes.', on: '/summit/apply/ (Proof panel)', shot: 'summit-proof' },
@@ -378,12 +390,20 @@ let HAVE = new Set(), SHOT_AT = '';
 const sid = s => s.shot || s.id;
 const jx = id => J.find(j => j.id === id);
 const phases = j => [...new Set(j.steps.map(s => s.ph))];
+const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6l1.5-2h4l1.5 2"/></svg>';
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-shots]'); if (!b) return;
+  const sec = document.getElementById(b.dataset.shots), on = !sec.classList.contains('show-shots');
+  sec.classList.toggle('show-shots', on); b.setAttribute('aria-expanded', on);
+  b.querySelector('span').textContent = on ? 'Hide screenshots' : 'See journey through screenshots';
+  if (on) { const t = sec.querySelector('.thumb[data-gal]'); t && t.click(); }
+});
 function renderJourneys() {
   document.getElementById('journeys').innerHTML = J.map((j, ji) => {
     const shots = j.steps.filter(s => HAVE.has(sid(s))), PH = phases(j);
     return `<section id="${j.id}" style="--c:var(--c-${j.id})">
   <div class="jhead"><div><span class="tag"><span class="dot"></span>Journey ${ji + 1} · ${esc(j.shell)}</span><h2>${esc(j.name)}</h2>
-    <div class="jacts">${j.live.map(([h, l], i) => `<a class="jb ${i ? '' : 'pri'}" href="${h}" target="_blank" rel="noopener">${l}${OUT}</a>`).join('')}</div>
+    <div class="jacts">${j.live.map(([h, l], i) => `<a class="jb ${i ? '' : 'pri go'}" href="${h}" target="_blank" rel="noopener"><span>${l}</span>${OUT}</a>`).join('')}${shots.length ? `<button class="jb shotb" type="button" data-shots="${j.id}" aria-expanded="false">${CAM}<span>See journey through screenshots</span></button>` : ''}</div>
     ${j.note ? `<p class="jnote">${esc(j.note)}</p>` : ''}</div>
   <div class="facts"><div><small>Arrives from</small>${esc(j.arrives)}</div><div><small>Sees</small>${esc(j.sees)}</div>${j.never !== '-' ? `<div><small>Never sees</small>${esc(j.never)}</div>` : ''}</div></div>
   <div class="cj-phases">${PH.map((p, i) => `<a href="#${j.id}-${i}"><b>${i + 1}</b>${esc(p)}</a>`).join(`<span class="cj-ar">${ARR}</span>`)}</div>

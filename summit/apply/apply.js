@@ -408,12 +408,29 @@ function flashSaved() { const s = $('.saved'); if (!s) return; s.classList.add('
    the reply back, and every ### block lands in the right field.
    ===================================================================== */
 const modeSeg = () => `<div class="seg" role="group" aria-label="How you answer"><button data-act="mode" data-mode="form" aria-pressed="${S.mode !== 'ai'}">${ic('edit')}<span>Form</span></button><button data-act="mode" data-mode="ai" aria-pressed="${S.mode === 'ai'}">${ic('spark')}<span>AI mode</span></button></div>`;
+/* already signed in: show what Repo knows, so they never sign in or retype it */
+function knownCard() {
+  const u = Repo.user(), via = u.via || 'LinkedIn';
+  const rows = [['person.title', 'Role'], ['company.name', 'Company'], ['company.oneLiner', 'What it does'], ['person.city', 'City'], ['person.email', 'Email']]
+    .map(([p, l]) => [l, RP.val(p)]).filter(r => String(r[1] || '').trim());
+  const aw = RP.app('awards').stage;
+  return `<section class="known" aria-label="What we already know">
+    <div class="kn-h"><span class="kn-av">${esc((RP.val('person.name') || u.name || '?').split(' ').map(w => w[0]).slice(0, 2).join(''))}</span>
+      <div><b>${esc(RP.val('person.name') || u.name || '')}</b><small>Signed in with ${esc(via)}. You don\u2019t need to sign in again.</small></div>
+      <button class="lnk sm" data-act="notme">Not you?</button></div>
+    ${!RP.enriched() ? `<p class="fine" style="margin-top:12px"><span class="dots"><i></i><i></i><i></i></span> Reading your ${esc(via)} profile\u2026</p>` : ''}
+    ${rows.length ? `<dl>${rows.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    <p class="fine">${ic('spark')} ${aw ? 'Carried over from your Awards application. ' : ''}This fills your application. You can change any of it in the first step.</p>
+  </section>`;
+}
 function renderPick() {
+  if (!RP.enriched() && !renderPick.busy) { renderPick.busy = true; RP.enrich((Repo.user().via) || 'LinkedIn', () => { if (!S.mode && Repo.user()) renderPick(); }, .4).then(() => { persist(); if (!S.mode && Repo.user()) renderPick(); }); }
   const first = (RP.val('person.name') || Repo.user().name || '').split(' ')[0];
   A.className = 'sa sa-pick';
   A.innerHTML = siteNav() + `<main class="pick">
     <p class="eyebrow"><b>The Repo Summit 2027</b> · Apply for a seat</p>
     <h1>Welcome, ${esc(first)}. <span>How would you like to apply?</span></h1>
+    ${knownCard()}
     <div class="picks">
       <button class="pk ai" data-act="pick" data-mode="ai"><em class="tag">Recommended</em><span class="ico">${ic('mic')}${ic('chat')}${ic('cam')}</span><b>Talk it through with AI</b><small>Answer by voice or text, like a conversation. The guide fills your application as you talk, and you check every word before it goes.</small><i>About 8 minutes</i></button>
       <button class="pk" data-act="pick" data-mode="form"><span class="ico">${ic('edit')}</span><b>Fill in the form</b><small>Seven short steps. Your profile is already filled in from your sign-in.</small><i>About 10 minutes</i></button>
@@ -673,6 +690,7 @@ A.addEventListener('click', e => {
     case 'ai-mic': VOICE ? stopVoice() : startVoice(); break;
     case 'ai-form': S.mode = 'form'; S.step = b.dataset.step; persist(); renderFlow(); scrollTo({ top: 0 }); break;
     case 'ai-review': S.mode = 'form'; S.step = 'review'; persist(); renderFlow(); scrollTo({ top: 0 }); break;
+    case 'notme': if (confirm('Sign out and start again with another account?')) { Repo.signOut(); location.reload(); } break;
     case 'sso': Repo.signIn({ quick: true, via: b.dataset.via === 'Email' ? null : b.dataset.via, reason: 'Sign in to apply for the Summit', sub: 'One Repo account for the Summit, the Awards and the platform.', then: () => { S.step = S.step || 'you'; persist(); render(); } }); break;
     case 'theme': { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = t; localStorage.setItem('repo-theme', t); break; }
     case 'proofs': { const m = modal(`<div class="md-h">${ic('bolt')}<b>Proof you\u2019re building</b><button class="sa-ib sm" data-close aria-label="Close">${ic('x')}</button></div><div class="pfs compact">${PROOF.map(p => proofCard(p, true)).join('')}</div>`); m.addEventListener('click', ev => { const p = ev.target.closest('[data-proof]'), u = ev.target.closest('[data-unproof]'); if (p) openProof(p.dataset.proof); if (u) { S.proofs = S.proofs.filter(x => x.k !== u.dataset.unproof); persist(); closeModal(); refresh(); } }); break; }
