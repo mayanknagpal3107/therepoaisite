@@ -110,6 +110,7 @@ section { margin-top: clamp(56px, 8vw, 96px); scroll-margin-top: 140px; }
 .jb svg { width: 15px; height: 15px; flex: none; }
 .jb:hover { border-color: var(--ink); }
 .jb.pri { background: var(--ink); color: var(--pg); border-color: var(--ink); }
+#journeys section:not(.show-shots) .cj, #journeys section:not(.show-shots) > .note { display: none; }
 .cj-row .thumb { display: none; } .show-shots .cj-row .thumb { display: block; }
 .cj-row { grid-template-columns: minmax(0, 1fr) !important; } .show-shots .cj-row { grid-template-columns: 150px minmax(0, 1fr) !important; }
 @media (max-width: 760px) { .show-shots .cj-row { grid-template-columns: 110px minmax(0, 1fr) !important; } }
@@ -392,6 +393,8 @@ const jx = id => J.find(j => j.id === id);
 const phases = j => [...new Set(j.steps.map(s => s.ph))];
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6l1.5-2h4l1.5 2"/></svg>';
 document.addEventListener('click', e => {
+  const ph = e.target.closest('.cj-phases a');
+  if (ph) { const sec = ph.closest('section'); if (!sec.classList.contains('show-shots')) { const sb = sec.querySelector('[data-shots]'); sec.classList.add('show-shots'); if (sb) { sb.setAttribute('aria-expanded', true); sb.querySelector('span').textContent = 'Hide screenshots'; } } return; }
   const b = e.target.closest('[data-shots]'); if (!b) return;
   const sec = document.getElementById(b.dataset.shots), on = !sec.classList.contains('show-shots');
   sec.classList.toggle('show-shots', on); b.setAttribute('aria-expanded', on);
