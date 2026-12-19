@@ -40,7 +40,7 @@ const DEFAULTS = [
   { id: 'deeptech', name: 'Deep Tech Council', blurb: 'For hardware, EV, space and other long, capital-heavy builds from India.', builtin: true,
     seats: [['believer', 'anand-mahindra'], ['bootstrapped', 'sridhar-vembu'], ['funded', 'tarun-mehta'], ['investor', 'karthik-reddy'], ['founder', 'pawan-kumar-chandana'], ['expert', 'mohandas-pai', 'policy and capital']] },
   { id: 'creator', name: 'Creator and Media Council', blurb: 'For audience-led businesses: content, community, courses and media.', builtin: true,
-    seats: [['believer', 'nikhil-kamath'], ['bootstrapped', 'ankur-warikoo'], ['funded', 'shradha-sharma'], ['investor', 'siddhartha-ahluwalia'], ['founder', 'raj-shamani'], ['expert', 'amit-varma', 'ideas and audience']] },
+    seats: [['believer', 'nikhil-kamath'], ['bootstrapped', 'shantanu-deshpande'], ['funded', 'harkirat-singh'], ['investor', 'siddhartha-ahluwalia'], ['founder', 'raj-shamani'], ['expert', 'amit-varma', 'ideas and audience']] },
 ].map(c => ({ ...c, seats: c.seats.map(([role, pid, field]) => ({ role, pid, field: field || '' })) }));
 
 const KEY = 'repo-wisdom-councils';

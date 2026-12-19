@@ -6,19 +6,6 @@ window.TWIN_KB = Object.assign(window.TWIN_KB || {}, {
     ['content founders', 'Founders who share what they learn get customers, hires and investors.', 'Talks'],
     ['learning from guests', 'Every guest teaches me something. Ask simple questions.', 'Podcast']
   ],
-  'ankur-warikoo': [
-    ['failure', 'My first startup failed. Failure taught me more than success.', 'Book: Do Epic Shit'],
-    ['personal finance founders', 'Founders should manage personal finances well. Stress about money hurts decisions.', 'Videos'],
-    ['creator business', 'Creators can build real businesses with courses and communities.', 'Interviews']
-  ],
-  'shradha-sharma': [
-    ['tell your story', 'Every founder has a story. Tell it honestly.', 'YourStory talks'],
-    ['women founders', 'Women founders need more visibility and capital.', 'Talks']
-  ],
-  'varun-mayya': [
-    ['ai tools founders', 'Use AI tools to do more with a smaller team.', 'YouTube videos'],
-    ['creator founder', 'Creators can be founders. Distribution is your edge.', 'Interviews']
-  ],
   'harkirat-singh': [
     ['learn code', 'Learn by building. Projects teach more than tutorials.', 'YouTube'],
     ['open source careers', 'Open source contributions get you hired.', 'Videos']

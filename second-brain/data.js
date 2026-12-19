@@ -394,24 +394,15 @@ const P = [
 { id: 'raj-shamani', n: 'Raj Shamani', g: 'edu', role: 'Host, Figuring Out', sec: 'Media, creator', cov: 'Rich', st: ['—', '18K', '2,207,167', '100+', '20 (20), own channel 23.6M'], w: 'Raj Shamani', x: 'rajshamani',
   th: 'Consistency builds audience, and audience builds opportunity.', a: ['Hosts the Figuring Out podcast', 'Built one of India\'s biggest creator audiences', 'Runs a family FMCG business'], ab: ['Building an audience', 'Personal brand for founders'],
   pv: [['gtm', 'Founders who build in public get customers, hires and investors coming to them. Start posting before you think you are ready.', 'Start posting before you think you are ready']], kb: [] },
-{ id: 'ankur-warikoo', n: 'Ankur Warikoo', g: 'edu', role: 'Creator and author', sec: 'Media, education', cov: 'Rich', st: ['Site, uncounted', '33.6K', '2,648,274', '23', '20 (12), own channel 7.2M'], w: 'Ankur Warikoo', x: 'warikoo',
-  th: 'Share what you learn, including failures. Honesty builds trust at scale.', a: ['Co-founded nearbuy', 'Author of Do Epic Shit', 'Creator with millions of followers'], ab: ['Failure', 'Personal finance for founders', 'Creator business'],
-  pv: [['mind', 'I shut down my startup and said so publicly. Talking honestly about failure made more people trust me, not fewer.', 'Talking honestly about failure']], kb: [] },
 { id: 'nikhil-kamath', n: 'Nikhil Kamath', g: 'edu', role: 'Co-founder, Zerodha and True Beacon; host, WTF', sec: 'Fintech, media', cov: 'Rich', st: ['—', '1,059', '1,782,259', '100+', '20 (19), own channel 2.39M'], w: 'Nikhil Kamath', x: 'nikhilkamathcio',
   th: 'Learn by asking simple questions of people who know. Curiosity is a moat.', a: ['Co-founded Zerodha', 'Co-founded True Beacon and Gruhas', 'Hosts the WTF podcast'], ab: ['Asking good questions', 'Investing in founders'],
   pv: [['start', 'I never finished school. Most of what I know came from asking people smarter than me the obvious questions.', 'asking people smarter than me']], kb: [] },
-{ id: 'varun-mayya', n: 'Varun Mayya', g: 'edu', role: 'Founder, Scenes; creator', sec: 'AI, media', cov: 'Rich', st: ['—', '—', '94,144', '7', '20 (19), own channel 1.2M'], x: 'VarunMayya',
-  th: 'AI rewards people who ship quickly and stay generalists.', a: ['Founded several startups, including Avalon Labs', 'Built a large tech audience on YouTube'], ab: ['AI tools for founders', 'Creator-founders'],
-  pv: [['ai', 'Small teams with AI can now do what used to need fifty people. The bottleneck is taste, not headcount.', 'The bottleneck is taste']], kb: [] },
 { id: 'harkirat-singh', n: 'Harkirat Singh', g: 'edu', role: 'Founder, 100xDevs', sec: 'Education, developer', cov: 'Rich', st: ['—', '17.1K', '116,206', '0', '19 (7), own channel 620K'], x: 'kirat_tw',
   th: 'Developers learn best by building real projects in public.', a: ['Founded 100xDevs', 'Built a large developer audience on YouTube'], ab: ['Learning to code', 'Open source careers'],
   pv: [['hire', 'Hire people who ship open source. A public GitHub tells you more than a resume.', 'A public GitHub']], kb: [] },
 { id: 'shantanu-deshpande', n: 'Shantanu Deshpande', g: 'edu', role: 'Founder, Bombay Shaving Company', sec: 'D2C, consumer', cov: 'Rich', st: ['—', '—', '261,542', '19', 'Own channel 455K'],
   th: 'Building a consumer brand is a long grind. Talk honestly about it.', a: ['Founded Bombay Shaving Company', 'Hosts conversations with founders on his channel'], ab: ['D2C brands', 'Founder grind'],
   pv: [['mind', 'Building a brand is not glamorous. Most days are about fixing operations and holding the team together.', 'fixing operations']], kb: [] },
-{ id: 'shradha-sharma', n: 'Shradha Sharma', g: 'edu', role: 'Founder and CEO, YourStory', sec: 'Media', cov: 'Rich', st: ['—', '24K', '2,216,103', '38', '19 (10)'], w: 'Shradha Sharma', x: 'SharmaShradha',
-  th: 'Every founder\'s story matters. Stories inspire the next generation to start.', a: ['Founded YourStory', 'Has told thousands of Indian startup stories'], ab: ['Telling your story', 'Women founders'],
-  pv: [['gtm', 'Your story is your strongest pitch. People back people before they back products.', 'People back people']], kb: [] },
 { id: 'amit-varma', n: 'Amit Varma', g: 'edu', role: 'Host, The Seen and the Unseen', sec: 'Media, economics', cov: 'Rich', st: ['Site, uncounted', '25.4K', '—', '100+', 'Own show, not sampled'], w: 'Amit Varma', x: 'amitvarma',
   th: 'Look at second-order effects: the unseen consequences of policies and choices.', a: ['Hosts The Seen and the Unseen podcast', 'Writer and teacher of writing'], ab: ['Second-order thinking', 'Writing clearly'],
   pv: [['mind', 'Every decision has seen and unseen effects. Founders should ask what they give up, not just what they gain.', 'what they give up']], kb: [] },
@@ -444,7 +435,7 @@ const IMPACT = {
   'ritesh-arora': 'Bootstrapped BrowserStack to global scale', 'baskar-subramanian': 'Built Amagi, cloud TV', 'raviteja-dodda': 'Built MoEngage', 'nakul-aggarwal': 'Co-built BrowserStack engineering',
   'sharad-sharma': 'Co-founded iSPIRT, product nation', 'avinash-raghava': 'Built SaaSBOOMi founder community', 'kiran-jonnalagadda': 'Co-founded Hasgeek', 'haresh-chawla': 'Ex-CEO Network18, True North', 'kailash-nadh': 'Runs Zerodha tech, open source',
   'sanjay-swamy': 'Prime Venture Partners, India Stack fintech', 'ritesh-banglani': 'Co-founded Stellaris', 'shekhar-kirani': 'Accel partner for Indian SaaS', 'manav-garg': 'Built Eka, co-founded Together Fund', 'rohit-bansal': 'Co-built Snapdeal, Titan Capital', 'prashanth-prakash': 'Accel partner, startup policy', 'dev-khare': 'Lightspeed India partner', 'shailendra-singh': 'Peak XV MD, started Surge', 'anand-daniel': 'Accel partner',
-  'raj-shamani': 'Figuring Out, 23M+ subscribers', 'ankur-warikoo': 'Author of Do Epic Shit, 7M+ subscribers', 'shradha-sharma': 'Founded YourStory', 'varun-mayya': 'AI creator-founder, 1M+ subscribers', 'harkirat-singh': 'Teaches 600K+ developers', 'shantanu-deshpande': 'Built Bombay Shaving Company', 'amit-varma': 'The Seen and the Unseen', 'siddhartha-ahluwalia': 'The Neon Show, Neon Fund',
+  'raj-shamani': 'Figuring Out, 23M+ subscribers', 'harkirat-singh': 'Teaches 600K+ developers', 'shantanu-deshpande': 'Built Bombay Shaving Company', 'amit-varma': 'The Seen and the Unseen', 'siddhartha-ahluwalia': 'The Neon Show, Neon Fund',
   'sam-altman': 'Leads OpenAI, ex-YC president', 'elon-musk': 'Built Tesla and SpaceX', 'paul-graham': 'Co-founded Y Combinator', 'patrick-collison': 'Co-founded Stripe', 'steve-blank': 'Invented customer development', 'jason-fried': 'Built Basecamp, calm companies', 'dhh': 'Created Ruby on Rails', 'joel-spolsky': 'Built Stack Overflow and Trello',
   'derek-sivers': 'Built CD Baby, gave it away', 'rob-walling': 'Built MicroConf and TinySeed', 'jason-cohen': 'Built WP Engine', 'patrick-mckenzie': 'Explains how money moves', 'mayank-nagpal': 'Building Repo'
 };
@@ -470,11 +461,11 @@ const DEEP = [
   ['When should I <mark class="hl">raise prices</mark>, and how do I tell customers?', 'price', ['patrick-mckenzie', 'jason-cohen', 'rob-walling']],
   ['What do seed investors in India <mark class="hl">actually look for</mark>?', 'raise', ['karthik-reddy', 'ritesh-banglani', 'anand-daniel', 'avnish-bajaj']],
   ['How do I build on <mark class="hl">UPI and India Stack</mark>?', 'bharat', ['nandan-nilekani', 'pramod-varma', 'sanjay-swamy', 'harshil-mathur']],
-  ['How small can my team stay <mark class="hl">with AI</mark>?', 'ai', ['varun-mayya', 'sam-altman', 'dhh', 'kailash-nadh']],
-  ['How did you keep going after a <mark class="hl">failed startup</mark>?', 'mind', ['ankur-warikoo', 'vani-kola', 'derek-sivers']]
+  ['How small can my team stay <mark class="hl">with AI</mark>?', 'ai', ['sam-altman', 'dhh', 'kailash-nadh', 'harkirat-singh']],
+  ['How did you keep going after a <mark class="hl">failed startup</mark>?', 'mind', ['vani-kola', 'derek-sivers', 'kunal-shah']]
 ];
 const STARTERS = ['What would you do in my first 90 days?', 'How did you find your first 10 customers?', 'What is your biggest mistake as a founder?', 'How do you think about fundraising?'];
 /* home page faces: recognisable global, Indian global-builders and local leaders mixed; institutions, AI and global companies first; about 30% women */
-const FEATURED = ['nandan-nilekani', 'sam-altman', 'falguni-nayar', 'nithin-kamath', 'elon-musk', 'prukalpa-sankar', 'aravind-srinivas', 'sridhar-vembu', 'vani-kola', 'paul-graham', 'girish-mathrubootham', 'shradha-sharma', 'deepinder-goyal', 'anand-mahindra', 'harshil-mathur'];
+const FEATURED = ['nandan-nilekani', 'sam-altman', 'falguni-nayar', 'nithin-kamath', 'elon-musk', 'prukalpa-sankar', 'aravind-srinivas', 'sridhar-vembu', 'vani-kola', 'paul-graham', 'girish-mathrubootham', 'deepinder-goyal', 'anand-mahindra', 'harshil-mathur'];
 return { GROUPS, TOPICS, ALL, byId, QUICK, DEEP, STARTERS, FEATURED };
 })();
