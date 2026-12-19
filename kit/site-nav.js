@@ -58,7 +58,7 @@ function guess() {
   return '';
 }
 
-function inner({ current = guess(), extra = '', modeAttrs = 'id="mode"' } = {}) {
+function inner({ current = guess(), extra = '', modeAttrs = 'id="mode"', noAdmin = false } = {}) {
   const F = focus();
   if (F) {
     const f = FOCUS[F], home = F === 'owner' ? f.home + location.search.replace(/[?&]focus=[^&]*/, '').replace(/^&/, '?') : f.home;
@@ -79,12 +79,12 @@ function inner({ current = guess(), extra = '', modeAttrs = 'id="mode"' } = {}) 
   <span class="rn-sp"></span>
   <span class="rn-right">
     ${extra ? `<span class="rn-extra">${extra}</span>` : ''}
-    <a class="rn-admin" href="/admin/"${current === 'admin' ? ' aria-current="page"' : ''}>Admin</a>
+    ${noAdmin ? '' : `<a class="rn-admin" href="/admin/"${current === 'admin' ? ' aria-current="page"' : ''}>Admin</a>`}
     <button class="rn-ib rn-mode" type="button" ${modeAttrs} aria-label="Switch light or dark">${MOON}${SUN}</button>
     <span data-repo-shell></span>
     <button class="rn-ib rn-menu" type="button" aria-label="Menu" aria-expanded="false">${MENU}</button>
   </span>
-  <div class="rn-panel" hidden><nav aria-label="Main">${links}<a href="/admin/"${current === 'admin' ? ' aria-current="page"' : ''}>Admin</a></nav></div>`;
+  <div class="rn-panel" hidden><nav aria-label="Main">${links}${noAdmin ? '' : `<a href="/admin/"${current === 'admin' ? ' aria-current="page"' : ''}>Admin</a>`}</nav></div>`;
 }
 
 function html(o = {}) {
