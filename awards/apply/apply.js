@@ -241,8 +241,7 @@ function paintProfile(again) {
     <p class="lead">${fin ? (again ? 'We already know you from Repo. Check that it is still right; anything you change updates the Summit and Second Brain too.' : 'Tick what is right, edit what is not. Nothing is used until you continue.') : 'Pulling what is already public, so you never fill a form.'}</p>
     <ol class="grp">${grp}</ol>
     ${enr ? `<details class="bts" ${fin ? '' : 'open'}><summary>${fin ? ic('check') : '<b class="spin"></b>'}Behind the scenes · ${enr.log.length} of 11 checks</summary><ol>${log}</ol></details>` : ''}
-    ${fin ? `<div class="tally"><div><b>${checked}</b> of ${present.length} details checked <button class="lnk" data-act="okall">Check all</button></div>${notFound ? `<small>${ic('alert')}${notFound} not found. Add now, or the guide will ask later.</small>` : ''}</div>
-    <button class="go pri wide" data-act="profile-ok">Looks right, continue ${ic('arrow')}</button>
+    ${fin ? `<button class="go pri wide" data-act="profile-ok">Looks right, continue ${ic('arrow')}</button>
     <button class="go alt wide" data-act="notme">${ic('user')}This isn’t me</button>` : ''}`;
   const name = RP.val('person.name') || u.name, init = name.split(/\s+/).map(w => w[0]).slice(0, 2).join('');
   const cn = RP.val('company.name');
