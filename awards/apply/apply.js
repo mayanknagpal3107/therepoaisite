@@ -397,7 +397,7 @@ function formFor(sec, compact) {
     <div class="grid">${PERSON.map(([p, l]) => field(p, l)).join('')}</div>${itemHTML('about.video', ABOUT_VIDEO)}${compact ? '' : cta}`;
   if (sec.id === 'company') return `<p class="kick"><b>02</b> · About the company</p><h2 class="q">The company, <span>as the jury will see it.</span></h2>
     <div class="grid">${COMPANY.map(([p, l]) => field(p, l)).join('')}</div>${itemHTML('company.cert', CERT)}${compact ? '' : cta}`;
-  if (sec.id === 'categories') return categoriesHTML(compact) + (compact ? '' : `<div class="cta between nav-b"><button class="go alt" data-act="sec" data-sec="company">${ic('back')}Back</button><span class="sp"></span><button class="lnk" data-act="browse">${S.browse ? 'Show my suggestions' : 'None of these quite right? Browse the full list.'}</button><button class="go acc" data-act="next" ${S.cats.length ? '' : 'disabled'}>Continue to evidence ${ic('arrow')}</button></div>`);
+  if (sec.id === 'categories') return categoriesHTML(compact) + (compact ? '' : `<div class="cta between nav-b"><button class="go alt" data-act="sec" data-sec="company">${ic('back')}Back</button><span class="sp"></span><button class="lnk" data-act="browse">${S.browse ? 'Show my suggestions' : 'None of these quite right? Browse the full list.'}</button><button class="go acc" data-act="next">Continue to evidence ${ic('arrow')}</button></div>`);
   if (sec.id === 'review') return reviewHTML();
   const a = award(sec.cat), ss = catSecs(sec.cat), n = ss.filter(s => !s.step.entry).findIndex(s => s.id === sec.id) + 1, tot = ss.filter(s => !s.step.entry).length;
   const st = sec.step;
@@ -481,7 +481,7 @@ function reviewHTML(compact) {
   const card = (lbl, body, sec, warn) => `<div class="rv ${warn ? 'warn' : ''}"><div class="rh"><span>${lbl}</span><button class="lnk" data-act="sec" data-sec="${sec}">Edit</button></div>${body}</div>`;
   const ev = S.cats.map(sl => { const ss = catSecs(sl), n = ss.filter(secDone).length; return `<b>${esc(shortName(award(sl)))} · <span class="${n < ss.length ? 'bad' : ''}">${n} of ${ss.length}</span></b>`; }).join('');
   const d = S.decl || {};
-  const ok = !miss.length && d.a && d.b;
+  const ok = true; /* Mayank, 19 Dec: nothing is mandatory in this version; people can explore and submit with gaps */
   return `${compact ? '' : `<p class="kick"><b>05</b> · Review &amp; submit</p><h2 class="q big">Does this reflect <em class="acc">where you are now?</em><span>Check your details and the context you want us to consider.</span></h2>`}
     <div class="rvs">
       ${card('About you', `<b>${esc(name)} · ${esc(t)}</b><small>${get('about.video') ? 'Intro video added' : '<span class="bad">Intro video still to add</span>'}</small>`, 'about', !secDone(secById('about')))}
@@ -795,7 +795,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'say') { t.style.height = 'auto'; t.style.height = Math.min(160, t.scrollHeight) + 'px'; return; }
   if (t.dataset.consent) { S.consentDraft = S.consentDraft || {}; S.consentDraft[t.dataset.consent] = t.checked; persist(); $('[data-act="consent-ok"]').disabled = !CONSENT.filter(x => x.req).every(x => S.consentDraft[x.k]); return; }
-  if (t.dataset.decl) { S.decl = S.decl || {}; S.decl[t.dataset.decl] = t.checked; persist(); const b = $('[data-act="submit"]'); if (b) b.disabled = !(S.decl.a && S.decl.b && !allMissing().length); return; }
+  if (t.dataset.decl) { S.decl = S.decl || {}; S.decl[t.dataset.decl] = t.checked; persist(); return; }
   if (t.dataset.profile) { soon(); clearTimeout(t._r); t._r = setTimeout(() => { paintRail(); if (S.mode === 'guided') paintChat(); }, 500); return; }
   const k = t.dataset.k; if (!k) return;
   if (t.dataset.row != null) { const rows = S.ans[k] || []; rows[+t.dataset.row][t.dataset.f] = t.value; S.ans[k] = rows; soon(); }
@@ -818,14 +818,14 @@ function quickAct(q) {
   const a = nextAsk(); if (!a) return;
   if (q === 'yes') { S.ans[a.kind === 'confirm-person' ? 'g.person' : 'g.company'] = 1; S.chat.push({ who: 'me', t: 'Yes, that’s right' }); persist(); return aiSay(); }
   if (q === 'fix') { S.chat.push({ who: 'me', t: 'Change something' }); return aiSay(() => S.chat.push({ who: 'ai', t: `Tell me what to change, like “we’re 12 people now” or “I’m based in Pune”. Or edit it in ${innerWidth > 1100 ? 'your draft on the right' : 'your draft'}.` })); }
-  if (q === 'cats-ok') { if (!S.cats.length) return toast('Pick at least one award first.'); S.ans['g.cats'] = 1; S.chat.push({ who: 'me', t: S.cats.map(s => shortName(award(s))).join(', '), saved: 'Award categories', sec: 'categories' }); persist(); return aiSay(); }
+  if (q === 'cats-ok') { S.ans['g.cats'] = 1; S.chat.push({ who: 'me', t: S.cats.map(s => shortName(award(s))).join(', '), saved: 'Award categories', sec: 'categories' }); persist(); return aiSay(); }
   if (q === 'to-review') { S.mode = 'form'; S.sec = 'review'; persist(); return renderApp(); }
   if (q === 'rec') return recorder(a.key);
   if (q === 'vlink') return linkPrompt(a.key);
   if (q === 'upload') { const i = document.createElement('input'); i.type = 'file'; i.accept = a.kind === 'video' ? 'video/*' : '.pdf,application/pdf'; i.onchange = () => a.kind === 'video' ? (i.dataset.videoIn = a.key, document.dispatchEvent(Object.assign(new Event('change'), {})), (() => { const f = i.files[0]; if (!f) return; gotVideo(a.key, { kind: 'upload', name: f.name, size: f.size }, URL.createObjectURL(f)); })()) : gotFile(a.key, i.files[0]); i.click(); return; }
   if (q.startsWith('yn-')) { setAns(a.key, q.slice(3)); S.chat.push({ who: 'me', t: q.slice(3), saved: labelOf(a.key), sec: S.sec }); return aiSay(); }
   if (q === 'table-ok') { S.ans['g.' + a.key] = 1; S.chat.push({ who: 'me', t: 'The list is right', saved: labelOf(a.key), sec: S.sec }); persist(); return aiSay(); }
-  if (q === 'person-ok') { if (!filled(a.it, get(a.key))) return toast('Add a name and an email first.'); S.chat.push({ who: 'me', t: `${get(a.key).name}, ${get(a.key).role || ''}`, saved: labelOf(a.key), sec: S.sec }); return aiSay(); }
+  if (q === 'person-ok') { if (!filled(a.it, get(a.key))) S.skip[a.key] = 1; S.chat.push({ who: 'me', t: filled(a.it, get(a.key)) ? `${get(a.key).name}, ${get(a.key).role || ''}` : 'I’ll add them later', saved: labelOf(a.key), sec: S.sec }); return aiSay(); }
   if (q === 'sample') return answer(sampleFor(a.key), { sample: true });
   if (q === 'skip') { S.skip[a.key] = 1; if (a.optional) S.ans['g.' + a.key] = 1; S.chat.push({ who: 'me', t: a.optional ? 'Skip' : 'Skip for now' }); persist(); return aiSay(() => !a.optional && S.chat.push({ who: 'ai', t: 'No problem. It’s on your review list, so you won’t miss it.', note: true })); }
 }
@@ -849,7 +849,7 @@ document.addEventListener('click', e => {
     case 'pick-mode': S.mode = b.dataset.mode; S.sec = S.sec || 'about'; go('app'); break;
     case 'mode': if (voice.on) stopVoice(false); S.mode = b.dataset.mode; persist(); renderApp(); break;
     case 'sec': case 'sec-form': if (act === 'sec-form') S.mode = 'form'; openSec(b.dataset.sec); if (act === 'sec-form') renderApp(); break;
-    case 'next': { const nx = nextSec(); if (S.sec === 'categories' && !S.cats.length) return toast('Pick at least one award.'); openSec(nx.id); break; }
+    case 'next': { const nx = nextSec(); openSec(nx.id); break; }
     case 'drawer': document.body.classList.toggle('drawer'); break;
     case 'cat': {
       const sl = b.dataset.slug, i = S.cats.indexOf(sl);
@@ -873,7 +873,7 @@ document.addEventListener('click', e => {
     case 'dl': { const blob = new Blob([JSON.stringify(packet(), null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `repo-awards-${(S.ref || 'draft').toLowerCase()}.json`; a.click(); break; }
     case 'close': closeModal(); break;
     case 'submit': {
-      if (allMissing().length || !(S.decl && S.decl.a && S.decl.b)) return;
+      if (!S.cats.length) S.cats.push(ENTERABLE.find(a => a.slug === 'builder-of-the-year') ? 'builder-of-the-year' : ENTERABLE[0].slug); /* assume one award so the demo can move on */
       S.ref = S.ref || 'RA27-' + Math.random().toString(36).slice(2, 7).toUpperCase(); S.submittedAt = new Date().toISOString(); S.stage = 'done';
       RP.submitToJury(packet()); persist(); render(); scrollTo({ top: 0 }); break;
     }

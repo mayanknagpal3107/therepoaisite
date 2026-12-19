@@ -4,7 +4,7 @@
      -> 1 You          "Is this you?", filled from LinkedIn / ChatGPT (shared profile)
      -> 2 Stage        early (idea to seed) or later (Series A on); the questions change
      -> 3 What you're building   questions for that stage (questions.js)
-     -> 4 Your video   required: record, upload or a link
+     -> 4 Your video   record, upload or a link (nothing is mandatory in this version)
      -> 5 Proof        at least one: website, the idea, a demo, GitHub commits, behind the scenes
      -> 6 Why the Summit         why now, what you want, what success looks like, expectations
      -> 7 Review and send
@@ -167,7 +167,7 @@ function renderFlow() {
         ${({ you: stepYou, stage: stepStage, build: stepBuild, video: stepVideo, proof: stepProof, why: stepWhy, review: stepReview }[st.id])()}
         <div class="nav-b">
           ${i > 0 ? `<button class="go alt" data-go="${STEPS[i - 1].id}">${ic('back')}Back</button>` : '<span></span>'}
-          ${st.id === 'review' ? `<button class="go acc" data-act="send" ${allMissing().length || !S.agree ? 'disabled' : ''}>Send my application ${ic('arrow')}</button>` : `<button class="go pri" data-go="${STEPS[i + 1].id}">${missing(st.id).length ? 'Continue, finish later' : 'Continue'} ${ic('arrow')}</button>`}
+          ${st.id === 'review' ? `<button class="go acc" data-act="send">Send my application ${ic('arrow')}</button>` : `<button class="go pri" data-go="${STEPS[i + 1].id}">${missing(st.id).length ? 'Continue, finish later' : 'Continue'} ${ic('arrow')}</button>`}
         </div>
       </main>
       <aside class="side" aria-label="Proof that you're building">${proofPanel()}</aside>
@@ -225,7 +225,7 @@ function stepWhy() {
 let rec = null;
 function stepVideo() {
   const v = S.video;
-  return `<p class="lead">Up to 90 seconds, in your own words: who you are, what you\u2019re building and why you. Phone video is perfect. This one is required.</p>
+  return `<p class="lead">Up to 90 seconds, in your own words: who you are, what you\u2019re building and why you. Phone video is perfect.</p>
     ${v ? `<div class="vid-done">
         ${VIDEO_URL ? `<video src="${VIDEO_URL}" controls playsinline></video>` : `<div class="vid-ph">${ic('film')}<span>${v.kind === 'link' ? 'Linked video' : 'Video added'}</span></div>`}
         <div><b>${esc(v.kind === 'link' ? v.url : v.name)}</b><span>${v.kind === 'rec' ? `Recorded here · ${v.secs || 0}s` : v.kind === 'file' ? `Uploaded · ${esc(v.size || '')}` : 'Link'}</span>
@@ -462,7 +462,7 @@ function askText(a) {
   if (a.kind === 'stage') return `Where is ${esc(RP.val('company.name') || 'the company')} today? Early and later stage founders get different questions.`;
   if (a.p) { const t = P_ASK[a.p]; return typeof t === 'function' ? t() : t || `What should I put down for ${esc(a.l.toLowerCase())}?`; }
   if (a.q) return `${esc(a.q.q)}${a.q.hint ? `<small>${esc(a.q.hint)}</small>` : ''}`;
-  if (a.kind === 'video') return `Now the one thing that\u2019s required: a short video. Up to 90 seconds, in your own words: who you are, what you\u2019re building and why you. Phone video is perfect.`;
+  if (a.kind === 'video') return `Now a short video. Up to 90 seconds, in your own words: who you are, what you\u2019re building and why you. Phone video is perfect.`;
   if (a.kind === 'proof') return `Show the council you\u2019re building. Add at least one: your website, the idea written up, a demo, your GitHub commits, or behind the scenes. The council looks at this first.`;
   return `That\u2019s everything. I\u2019ve filled in your whole application on the right. Check it, give your OK, and send it to the council.`;
 }
@@ -699,7 +699,7 @@ A.addEventListener('click', e => {
     case 'vid-sample': S.video = { kind: 'link', url: 'loom.com/share/aisha-bhashaos-intro', name: 'Sample intro video' }; persist(); renderFlow(); break;
     case 'vid-clear': S.video = null; VIDEO_URL = null; persist(); renderFlow(); break;
     case 'send': {
-      if (allMissing().length || !S.agree) return;
+      /* Mayank, 19 Dec: nothing is mandatory in this version; people can explore and send with gaps */
       S.status = 'sent'; S.sentAt = Date.now();
       S.total = 1180 + (hash(RP.val('person.email') || 'x') % 240);
       S.place = 520 + (hash((RP.val('person.email') || 'x') + 'p') % 180);
