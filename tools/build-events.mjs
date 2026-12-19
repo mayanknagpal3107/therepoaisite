@@ -3,6 +3,7 @@
 // Copy is from Hari's "The Repo website: Awards and Summit pages" (Awards page v2 and the Summit page, final).
 // Run:  node tools/build-events.mjs
 import fs from 'node:fs';
+import { agendaHTML, speakersHTML } from './summit-agenda.mjs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { head, nav, mbar, foot, tail, esc } from './event-shell.mjs';
@@ -367,10 +368,11 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
     </div>
   </section>
 
+${agendaHTML('03')}${speakersHTML('04')}
   <!-- Fold 4 · The hosts, and what the day asks of you -->
   <section class="sec tight" id="hosts">
     <div class="wrap">
-      <p class="eyebrow"><b>03</b> · The hosts</p>
+      <p class="eyebrow"><b>05</b> · The hosts</p>
       <h2>Good company builds <em>great companies.</em></h2>
       <p class="lede">The rooms are hosted by founders and operators who have built and scaled companies in India and beyond.</p>
       ${people(8, ' p4', 'host')}
@@ -388,7 +390,7 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
   <!-- Fold 5 · Who it's for, and how to apply -->
   <section class="sec" id="for">
     <div class="wrap">
-      <p class="eyebrow"><b>04</b> · Who it’s for</p>
+      <p class="eyebrow"><b>06</b> · Who it’s for</p>
       <h2>Invite only. <em>A few seats.</em></h2>
       <div class="split" style="margin-top:40px">
         <ul class="elig">
@@ -420,7 +422,7 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
 
   <section class="sec tight" id="questions">
     <div class="wrap">
-      <p class="eyebrow"><b>05</b> · Top questions</p>
+      <p class="eyebrow"><b>07</b> · Top questions</p>
       <h2>Before you <em>apply.</em></h2>
       ${faq(summitFaq, 'Summit')}
       <p class="after"><a class="more" href="#" data-soon="The full list of questions is coming soon.">All questions ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
