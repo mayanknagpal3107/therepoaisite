@@ -345,3 +345,20 @@ button.cd { cursor: pointer; font: inherit; width: 100%; }
 .steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; }
 .mcp { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--pg-2); border: 1px solid var(--pg-line); }
 .mcp code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font: 500 13px var(--mono); }
+/* curated meetings, requests, AI picks */
+.mt-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .mt-top .btn .ic { width: 16px; height: 16px; }
+.cur { display: inline-flex; align-items: center; gap: 4px; font: 500 10.5px/22px var(--mono); font-style: normal; text-transform: uppercase; padding: 0 9px; border-radius: 11px; background: var(--ev-soft); color: var(--ev-acc); flex: none; }
+.cur .ic { width: 12px; height: 12px; }
+.cur-n { display: flex; align-items: center; gap: 8px; } .cur-n .ic { color: var(--ev-acc); width: 15px; height: 15px; }
+.rq-p { border: 0; background: none; padding: 0; text-align: left; color: var(--pg-ink); cursor: pointer; font-family: var(--font); }
+.sh .plist { margin: 0; }
+.recs { gap: 2px; background: linear-gradient(135deg, var(--ev-soft), var(--pg-2)); }
+.recs > small { color: var(--ev-acc); margin-bottom: 6px; } .recs > small .ic { width: 14px; height: 14px; }
+.rc { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--pg-line); }
+.rc-b { flex: 1; display: grid; grid-template-columns: 46px 1fr; gap: 8px; border: 0; background: none; padding: 0; text-align: left; color: var(--pg-ink); cursor: pointer; font-family: var(--font); }
+.rc-b time { font: 500 12.5px var(--mono); color: var(--pg-mute); padding-top: 2px; }
+.rc-b span { display: grid; gap: 2px; } .rc-b b { font: 500 14.5px/1.3 var(--font); } .rc-b i { font-style: normal; font-size: 13px; color: var(--pg-mute); line-height: 1.4; }
+.sx-ib.sm-ib { width: 34px; height: 34px; background: var(--pg); } .sx-ib.sm-ib .ic { width: 16px; height: 16px; } .sx-ib.sm-ib.on { background: var(--ev-acc); color: var(--ev-on); }
+.recs .lnk { margin-top: 6px; }
+.g-s.rec:not(.bm) { border-style: dashed; border-color: var(--ev-acc); }
+.g-s small .ic { width: 12px; height: 12px; color: var(--ev-acc); }
