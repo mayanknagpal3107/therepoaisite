@@ -282,7 +282,7 @@ function renderConsent() {
     </div>
     <ul class="clist">${CONSENT.map(x => `<li><label class="cb"><input type="checkbox" data-consent="${x.k}" ${c[x.k] ? 'checked' : ''}><span class="box">${ic('check')}</span><span><b>${x.t}${x.req ? '' : ' <em>optional</em>'}</b><small>${x.d}</small></span></label></li>`).join('')}</ul>
     <div class="cfoot"><span class="fine">${ic('lock')}Data stored in India · DPDP Act 2023 consent · Read the <a href="#" data-act="soon">Terms of use</a> and <a href="#" data-act="soon">Privacy policy</a></span>
-      <span class="sp"></span><button class="go alt" data-act="back-profile">${ic('back')}Back</button><button class="go acc" data-act="consent-ok" ${CONSENT.filter(x => x.req).every(x => c[x.k]) ? '' : 'disabled'}>I agree and continue ${ic('arrow')}</button></div>
+      <span class="sp"></span><button class="go alt" data-act="back-profile">${ic('back')}Back</button><button class="go acc" data-act="consent-ok">I agree and continue ${ic('arrow')}</button></div>
   </main>`;
 }
 
@@ -794,7 +794,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'say') { t.style.height = 'auto'; t.style.height = Math.min(160, t.scrollHeight) + 'px'; return; }
-  if (t.dataset.consent) { S.consentDraft = S.consentDraft || {}; S.consentDraft[t.dataset.consent] = t.checked; persist(); $('[data-act="consent-ok"]').disabled = !CONSENT.filter(x => x.req).every(x => S.consentDraft[x.k]); return; }
+  if (t.dataset.consent) { S.consentDraft = S.consentDraft || {}; S.consentDraft[t.dataset.consent] = t.checked; persist();  return; }
   if (t.dataset.decl) { S.decl = S.decl || {}; S.decl[t.dataset.decl] = t.checked; persist(); return; }
   if (t.dataset.profile) { soon(); clearTimeout(t._r); t._r = setTimeout(() => { paintRail(); if (S.mode === 'guided') paintChat(); }, 500); return; }
   const k = t.dataset.k; if (!k) return;
@@ -844,7 +844,7 @@ document.addEventListener('click', e => {
     case 'profile-ok': [...PROFILE_ROWS.person, ...PROFILE_ROWS.company].forEach(([p]) => RP.val(p) && RP.confirm(p)); enr = null; go(RP.consented('awards', 'ai') ? (S.mode ? 'app' : 'mode') : 'consent'); break;
     case 'notme': if (confirm('Sign out and start again with another account?')) { RP.reset(); RP.setApp('awards', {}); Repo.signOut(); location.reload(); } break;
     case 'back-profile': go('profile'); break;
-    case 'consent-ok': RP.agree('awards', CONSENT.filter(x => S.consentDraft[x.k]).map(x => x.k)); go(S.mode ? 'app' : 'mode'); break;
+    case 'consent-ok': RP.agree('awards', CONSENT.filter(x => (S.consentDraft || {})[x.k]).map(x => x.k)); go(S.mode ? 'app' : 'mode'); break;
     case 'see-consent': go('consent'); break;
     case 'pick-mode': S.mode = b.dataset.mode; S.sec = S.sec || 'about'; go('app'); break;
     case 'mode': if (voice.on) stopVoice(false); S.mode = b.dataset.mode; persist(); renderApp(); break;
