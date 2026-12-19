@@ -5,7 +5,7 @@
    Writes /flows/shots/<step id>.jpg and /flows/shots/manifest.json.
    RULE (Mayank): any change that affects a journey updates /flows/ and
    reruns this script, so the flows page is always current.
-   Step ids must match the `id` of each step in the J list in flows/index.html.
+   Shot ids must match the `shot` (or `id`) of each stage in the J list in flows/index.html.
    ===================================================================== */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -70,6 +70,7 @@ const R = {
     'founder-award': p => go(p, '/awards/categories/builder-of-the-year/', 900),
     'founder-signin': async p => { await go(p, '/awards/', 600); await p.evaluate(() => Repo.signIn()); await wait(500); },
     'founder-apply': async p => { await p.evaluate(a => localStorage.setItem('repo-account', JSON.stringify(a)), AISHA); await go(p, '/awards/apply/?award=builder-of-the-year', 1500); },
+    'awards-done': async p => { await p.evaluate(() => { RepoProfile.setApp('awards', { stage: 'done', cats: ['builder-of-the-year', 'first-angel-cheque'], ref: 'RA27-K4Q2M', submittedAt: new Date().toISOString() }); }); await go(p, '/awards/apply/', 1500); },
     'founder-summit': p => go(p, '/summit/', 1000),
     'founder-learn': p => go(p, '/second-brain/', 1200),
     'founder-handle': p => go(p, '/@sridharvembu', 1200),
@@ -99,13 +100,22 @@ const R = {
     'owner-invite': p => go(p, '/second-brain/admin/', 1200),
     'owner-welcome': p => go(p, '/second-brain/studio/?u=sridhar-vembu&invite=demo', 1200),
     'owner-verify': p => go(p, '/second-brain/studio/?u=sridhar-vembu&invite=demo&step=1', 1000),
-    'owner-data': p => go(p, '/second-brain/studio/?u=sridhar-vembu&invite=demo&step=2', 1200),
-    'owner-questions': p => go(p, '/second-brain/studio/?u=sridhar-vembu&invite=demo&step=3', 1000),
-    'owner-interview': async p => { await p.evaluate(() => { T.S.verified['sridhar-vembu'] = { how: 'LinkedIn', at: Date.now() }; T.save(); }); await go(p, '/second-brain/studio/?u=sridhar-vembu#interview', 1200); },
+    'owner-interview': async p => { await p.evaluate(() => { T.S.verified['sridhar-vembu'] = { how: 'LinkedIn', at: Date.now() }; ['linkedin', 'youtube', 'podcast', 'website'].forEach(k => { T.S.sources['sridhar-vembu'][k] = true; }); T.save(); }); await go(p, '/second-brain/studio/?u=sridhar-vembu#interview', 1200); },
+    'owner-collected': p => go(p, '/second-brain/studio/?u=sridhar-vembu#data', 1200),
+    'owner-voice': p => go(p, '/second-brain/studio/?u=sridhar-vembu#voice', 1200),
     'owner-stances': p => go(p, '/second-brain/studio/?u=sridhar-vembu#stances', 1200),
+    'owner-add': async p => { await go(p, '/second-brain/studio/?u=sridhar-vembu#add', 1000); await p.click('[data-add=audio]'); await wait(300); await p.click('#rb'); await wait(3300); },
+    'owner-answers': p => go(p, '/second-brain/studio/?u=sridhar-vembu#tune', 1200),
     'owner-publish': p => go(p, '/second-brain/studio/?u=sridhar-vembu#publish', 1200),
-    'owner-review': p => go(p, '/second-brain/studio/?u=sridhar-vembu#questions', 1200),
+    'owner-home': p => go(p, '/second-brain/studio/?u=sridhar-vembu#home', 1200),
     'owner-share': p => go(p, '/second-brain/profile/?u=sridhar-vembu&focus=owner', 1400)
+  } },
+  brain: { account: null, steps: {
+    'brain-signin': p => go(p, '/second-brain/profile/?u=sridhar-vembu&tab=chat', 1500),
+    'brain-chat': async p => { await p.evaluate(a => localStorage.setItem('repo-account', JSON.stringify(a)), AISHA); await go(p, '/second-brain/profile/?u=sridhar-vembu&tab=chat&q=' + encodeURIComponent('How do you think about pricing in the first year?'), 4000); },
+    'brain-ttw': async p => { await go(p, '/second-brain/profile/?u=sridhar-vembu', 1200); await p.click('#ttw'); await wait(700); },
+    'brain-skills': p => go(p, '/skills/', 1200),
+    'brain-circle': p => go(p, '/wisdom-circle/', 1400)
   } },
   community: { account: AISHA, steps: {
     'community-invite': p => go(p, '/community/?invite=RC-INNER-7Q2K', 700),
