@@ -591,3 +591,28 @@ a.qs, a.dd, a.who-chip, a.cl-item, a.task, .pv a.head, a.opt { text-decoration: 
 .flow-back .back-btn .tip { display: none; }
 .flow-back .back-btn:hover { background: var(--t-sunk); }
 .sec-h .ctl { align-items: center; } .sec-h .show-all { margin-right: 6px; white-space: nowrap; }
+.dd-grid .dd-more { display: none; } .dd-load { display: flex; justify-content: center; margin-top: 16px; }
+/* council cards: heading, then big faces */
+#wc { grid-auto-columns: calc((100% - 32px) / 3); }
+.wcard { display: flex; flex-direction: column; gap: 22px; min-height: 380px; padding: 26px 24px 20px; border-radius: 28px; text-decoration: none; color: var(--t-ink); background: var(--t-panel); border: 1px solid var(--t-line-2); box-shadow: var(--t-shadow); transition: transform .2s var(--ease), box-shadow .2s; position: relative; overflow: hidden; }
+.wcard::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--t-grad); }
+.wcard:hover { transform: translateY(-3px); box-shadow: var(--t-shadow-lg); }
+.wcard h3 { font: 400 clamp(24px, 2.4vw, 30px)/1.1 var(--font); letter-spacing: -.02em; margin: 0; }
+.wc-faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; flex: 1; align-content: center; }
+.wc-faces figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wc-faces .av { --s: 72px; width: 72px; height: 72px; border-radius: 50%; box-shadow: 0 0 0 3px var(--t-panel), 0 0 0 4px var(--t-line-2); }
+.wc-faces figcaption { font-size: 13px; color: var(--t-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.wc-foot { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--t-mute); }
+@media (max-width: 900px) { #wc { grid-auto-columns: 82%; } }
+/* per-card tints (skills + councils) */
+.tint0 { --tint: #4285f4; } .tint1 { --tint: #9b72cb; } .tint2 { --tint: #d96570; } .tint3 { --tint: #1e8e3e; } .tint4 { --tint: #e8a317; } .tint5 { --tint: #12a4af; }
+.wcard[class*="tint"] { background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 14%, var(--t-panel)), var(--t-panel) 70%); }
+.wcard[class*="tint"]::before { background: var(--tint); }
+.skcard { display: flex; flex-direction: column; gap: 14px; min-height: 240px; padding: 24px; border-radius: 28px; text-decoration: none; color: var(--t-ink); border: 1px solid color-mix(in srgb, var(--tint, #4285f4) 30%, var(--t-line-2)); background: linear-gradient(160deg, color-mix(in srgb, var(--tint, #4285f4) 18%, var(--t-panel)), var(--t-panel) 75%); position: relative; transition: transform .2s var(--ease); }
+.skcard:hover { transform: translateY(-3px); }
+.skcard h3 { font: 400 clamp(22px, 2.2vw, 28px)/1.15 var(--font); letter-spacing: -.02em; margin: 0; }
+.skcard ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.skcard li { font-family: var(--mono); font-size: 11.5px; color: color-mix(in srgb, var(--tint, #4285f4) 70%, var(--t-ink)); background: color-mix(in srgb, var(--tint, #4285f4) 12%, transparent); padding: 4px 9px; border-radius: 999px; }
+.skcard .circ { margin-top: auto; align-self: flex-end; }
+#sk { grid-auto-columns: calc((100% - 32px) / 3); }
+@media (max-width: 900px) { #sk { grid-auto-columns: 82%; } }

@@ -98,13 +98,13 @@ function home() {
   ${qsCards.length ? `<div class="sec-h"><h2>Start with a question</h2>${carCtl('qs')}</div>
   <div class="carousel" id="qs">${qsCards.map(([t, tp, by]) => { const p = P[by]; return `<a class="qs" href="#q=${encodeURIComponent(t)}&t=${tp}"><h3>${esc(t)}</h3><div><div class="from">Answered by</div><div class="who"><span class="who-chip">${av(p, 26)}<span><b>${esc(p.n.split(' ')[0])}</b>, ${esc(p.role.split(',')[0])}</span></span><span class="circ">${ic('arrow')}</span></div></div></a>`; }).join('')}</div>` : ''}
   ${ddCards.length ? `<div class="sec-h"><h2>Questions founders sit with</h2></div>
-  <div class="dd-grid">${ddCards.map(([q, tp, ids]) => `<a class="dd" href="#q=${encodeURIComponent(q.replace(/<[^>]+>/g, ''))}&t=${tp}"><p>${q}</p><div class="meta"><span><span class="stack">${ids.slice(0, 3).map(i => av(P[i], 24)).join('')}</span>${ids.length + 8} answers with sources</span><span class="circ">${ic('edit')}</span></div></a>`).join('')}</div>` : ''}
+  <div class="dd-grid" id="ddg">${ddCards.map(([q, tp, ids], i) => `<a class="dd${i >= 4 ? ' dd-more' : ''}" href="#q=${encodeURIComponent(q.replace(/<[^>]+>/g, ''))}&t=${tp}"><p>${q}</p><div class="meta"><span><span class="stack">${ids.slice(0, 3).map(i => av(P[i], 24)).join('')}</span>${ids.length + 8} answers with sources</span><span class="circ">${ic('edit')}</span></div></a>`).join('')}</div>${ddCards.length > 4 ? `<div class="dd-load"><button class="btn ghost" id="ddMore">Load more questions</button></div>` : ''}` : ''}
   <div class="sec-h"><h2>In the library${topic !== 'all' ? ' \u00b7 ' + esc(topicName(topic)) : ''}</h2>${carCtl('tw', '#people')}</div>
   <div class="carousel five" id="tw">${brains.slice(0, 15).map(twinCard).join('')}</div>
   ${window.WC ? `<div class="sec-h"><h2>Think it through with a council</h2><a class="btn ghost sm" href="/wisdom-circle/">All councils</a></div>
-  <div class="carousel" id="wc">${WC.all().map(c => { const ps = WC.peopleOf(c); return `<a class="qs" href="/wisdom-circle/?c=${encodeURIComponent(c.id)}"><h3>${esc(c.name)}</h3><p class="note" style="margin:6px 0 0;font-size:13px">${esc(c.blurb || '')}</p><div><div class="from">Wisdom Circle</div><div class="who"><span class="stack">${ps.slice(0, 5).map(p => av(p, 26)).join('')}</span><span class="circ">${ic('arrow')}</span></div></div></a>`; }).join('')}</div>` : ''}
+  <div class="carousel" id="wc">${WC.all().map(c => { const ps = WC.peopleOf(c); return `<a class="wcard tint${WC.all().indexOf(c) % 6}" href="/wisdom-circle/?c=${encodeURIComponent(c.id)}"><h3>${esc(c.name)}</h3><div class="wc-faces">${ps.slice(0, 6).map(p => `<figure>${av(p, 72)}<figcaption>${esc(p.n.split(' ')[0])}</figcaption></figure>`).join('')}</div><div class="wc-foot"><span>${ps.length} seats · Wisdom Circle</span><span class="circ">${ic('arrow')}</span></div></a>`; }).join('')}</div>` : ''}
   ${window.REPO_SKILLS ? `<div class="sec-h"><h2>Skills: how the best founders work</h2><a class="btn ghost sm" href="/skills/" target="_blank" rel="noopener">All skills ${ic('arrow')}</a></div>
-  <div class="carousel" id="sk">${REPO_SKILLS.groups.map(g => { const n = REPO_SKILLS.skills.filter(k => k.group === g.id && k.tier === 'outlier').length; return `<a class="qs" href="/skills/#${encodeURIComponent(g.id)}" target="_blank" rel="noopener"><h3>${esc(g.name)}</h3><p class="note" style="margin:6px 0 0;font-size:13px">${esc(g.line)}</p><div><div class="from">Skills \u00b7 ${n} to install</div><div class="who"><span class="muted" style="font-size:12px">Opens in a new tab</span><span class="circ">${ic('arrow')}</span></div></div></a>`; }).join('')}</div>` : ''}
+  <div class="carousel" id="sk">${REPO_SKILLS.groups.map((g, gi) => { const ks = REPO_SKILLS.skills.filter(k => k.group === g.id && k.tier === 'outlier'); return `<a class="skcard tint${gi % 6}" href="/skills/#${encodeURIComponent(g.id)}" target="_blank" rel="noopener"><h3>${esc(g.name)}</h3><ul>${ks.map(k => `<li>/${esc(k.id)}</li>`).join('')}</ul><span class="circ">${ic('arrow')}</span></a>`; }).join('')}</div>` : ''}
   <div class="sec-h"><h2>In their words${topic !== 'all' ? ' \u00b7 ' + esc(topicName(topic)) : ''}</h2><a class="btn ghost sm" href="#people">All ${D.ALL.length - 1} people</a></div>
   <div class="feed" id="feed">${feed.slice(0, feedN).map(pvCard).join('')}</div>
   ${feed.length > feedN ? `<div style="text-align:center;margin-top:20px"><button class="btn soft" id="more">Show more</button></div>` : ''}
@@ -221,6 +221,7 @@ function route() {
 window.addEventListener('hashchange', route);
 route();
 })();
+document.addEventListener('click', e => { const b = e.target.closest('#ddMore'); if (!b) return; const hid = [...document.querySelectorAll('#ddg .dd-more')]; hid.slice(0, 4).forEach(x => x.classList.remove('dd-more')); if (hid.length <= 4) b.parentNode.remove(); });
 </script>
 </body>
 </html>
