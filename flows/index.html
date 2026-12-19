@@ -34,7 +34,10 @@ section { margin-top: clamp(56px, 8vw, 96px); scroll-margin-top: 140px; }
 .who { position: sticky; top: 64px; z-index: 20; display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; margin: 0 0 8px; background: var(--pg); scrollbar-width: none; }
 .who::-webkit-scrollbar { display: none; }
 .who a { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px 0 12px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: 15px; white-space: nowrap; }
-.who a:hover, .who a.on { border-color: var(--ink); }
+.who a:hover { border-color: var(--ink); }
+.who a.on { background: var(--ink); color: var(--pg); border-color: var(--ink); }
+#journeys > section { display: none; margin-top: 28px; } #journeys > section.on { display: block; }
+@media (min-width: 900px) { .who { flex-wrap: wrap; overflow: visible; } }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
 @media (max-width: 560px) { .who { top: 60px; } }
 
@@ -179,23 +182,18 @@ section { margin-top: clamp(56px, 8vw, 96px); scroll-margin-top: 140px; }
   <h1>Every person. <em>Every journey.</em></h1>
   <p class="lede">One journey for each kind of person, from first hearing of Repo to the waitlist and beyond. Every stage says what triggers it and where it happens. Founders see the whole Repo; the jury, nominators, second brain owners and circle members each get one focused app with nothing else in it.<span class="upd">Updated 19 Dec 2026: separate journeys for Awards and Summit founders, the Second Brain user, the circles, the jury, the admin and a lighter Second Brain owner studio.</span></p>
 
-  <nav class="who" id="who" aria-label="Jump to a journey"></nav>
+  <nav class="who" id="who" role="tablist" aria-label="Pick a journey"></nav>
 
 
-  <section id="map">
-    <h2>How the journeys connect</h2>
-    <p class="sub">Each card opens that person's flow. The lines under it are the handoffs, where one person's step starts someone else's.</p>
-    <div class="map" id="nodes"></div>
-    <div class="hand" id="hand"></div>
-  </section>
+
+
+  <div id="journeys" role="tabpanel"></div>
 
   <section id="sees">
     <h2>Who sees what</h2>
     <p class="sub">The focused apps hide the rest of Repo. Admins see everything, because they run it.</p>
     <div class="scroll-x"><table class="mx" id="mx"></table></div>
   </section>
-
-  <div id="journeys"></div>
 
 
   <p class="foot">Prototype: live links open the demo on this site in a new tab. Demo code for OTPs: <b>2027</b>. Sign-ins are simulated and stay in your browser. <span id="shot-at"></span></p>
@@ -219,10 +217,10 @@ const NOM = '/nominate/?k=nm-demo.eyJuIjoiUml0dSBEZXNhaSIsIm8iOiJOb3J0aHN0YXIgQW
 const J = [
   { id: 'awards', name: 'Founder applying for the Awards', shell: 'Full Repo', focus: false,
     blurb: 'Hears about the Awards, applies for up to three, waits while KPMG and the jury read, and is shortlisted, wins or tries again next year.',
-    arrives: 'A Repo Original, a juror or past winner posting, a friend, the home page.',
+    arrives: 'Someone shared it with them on email or WhatsApp, or they found it online.',
     sees: 'All of Repo: Awards, Summit, Thesis, Originals, Second Brain, Ask Repo.',
     never: 'Admin tools, the Jury app, other people\u2019s applications.',
-    live: [['/awards/', 'Start at the Awards'], ['/awards/apply/?award=builder-of-the-year', 'Jump to the application']],
+    live: [['/awards/apply/?award=builder-of-the-year', 'Start application']],
     steps: [
       { id: 'aw-hear', ph: 'Discover', t: 'Hears about the Awards', tr: 'A Repo Original, a post by a juror or a past winner, a friend\u2019s share.', on: '/originals/, LinkedIn, X, WhatsApp', shot: 'consumer-originals' },
       { id: 'aw-land', ph: 'Discover', t: 'Lands on Repo', tr: 'The link. The home page puts the Awards and the Summit side by side.', on: '/', shot: 'founder-home' },
@@ -234,15 +232,15 @@ const J = [
       { id: 'aw-meanwhile', ph: 'Wait', t: 'Uses the rest of Repo meanwhile', tr: 'The received page: their profile is already filled in for the Summit and the Second Brain.', on: '/summit/, /second-brain/', shot: 'founder-learn', ho: ['Second Brain journey', 'brain'] },
       { id: 'aw-jury', ph: 'Decision', t: 'Eligibility check, then the jury', tr: 'KPMG checks eligibility; the category jury reads the dossier and votes.', on: 'Jury app (they never see it)', shot: 'jury-nominees', ho: ['Jury journey', 'jury'] },
       { id: 'aw-result', ph: 'Decision', t: 'Shortlisted, wins, or not this year', tr: 'The admin publishes results. About 125 shortlisted, 20 to 25 winners, announced at the Summit.', on: 'Email and WhatsApp', shot: 'jury-results' },
-      { id: 'aw-circle', ph: 'Beyond', t: 'Invited to a circle', tr: 'Shortlist: the Outer Circle. Winners: the Inner Circle. A one-person WhatsApp invite.', on: '/community/?invite=<code>', shot: 'founder-invited', ho: ['Circles journey', 'community'] },
+      { id: 'aw-circle', ph: 'Beyond', t: 'Invited to a circle', tr: 'Shortlist: the Outer Circle. Winners: the Inner Circle. A one-person WhatsApp invite.', on: '/community/?invite=<code>', shot: 'founder-invited', ho: ['Community journey', 'community'] },
       { id: 'aw-give', ph: 'Beyond', t: 'Nominates the next cohort', tr: 'A private nominator link the following year.', on: '/nominate/?k=<link>', shot: 'nominator-open', loop: 'Brings next year\u2019s applicants into Discover' }
     ] },
   { id: 'summit', name: 'Founder applying for the Summit', shell: 'Full Repo, then the Summit app', focus: false,
     blurb: 'Applies for a seat at the invite-only Summit, joins the waitlist, shares to move up, and once invited lives in the Summit app.',
-    arrives: 'An "I\u2019m going" card from another founder, a Repo Original, the Summit page.',
+    arrives: 'Someone shared it with them on email or WhatsApp, or they found it online.',
     sees: 'All of Repo, their application and waitlist place. The Summit app once invited.',
     never: 'Admin tools, the council\u2019s review, the Summit app before the invite.',
-    live: [['/summit/apply/', 'Apply for a seat'], ['/summit-app/', 'Open the Summit app']],
+    live: [['/summit/apply/', 'Start application']],
     steps: [
       { id: 'su-hear', ph: 'Discover', t: 'Sees someone going', tr: 'A founder\u2019s "I\u2019m going" card on LinkedIn, X or WhatsApp, or a Repo Original.', on: 'Social, /originals/', shot: 'summitapp-share' },
       { id: 'su-page', ph: 'Discover', t: 'Reads the Summit page', tr: '"A working day with founders who\u2019ve done it." Invite only, seed to Series B.', on: '/summit/', shot: 'founder-summit' },
@@ -260,14 +258,14 @@ const J = [
       { id: 'su-guide', ph: 'Summit app', t: 'Talks to the AI guide', tr: 'What would make the day great, what they\u2019re working on.', on: '/summit-app/', shot: 'summitapp-host' },
       { id: 'su-people', ph: 'Summit app', t: 'Finds people to meet', tr: 'Swipe with "why you two". A match becomes a meeting on their agenda.', on: '/summit-app/ (People)', shot: 'summitapp-people' },
       { id: 'su-day', ph: 'Summit app', t: 'The day itself', tr: 'What\u2019s on now, the WhatsApp group, updates from the room.', on: '/summit-app/ (Today)', shot: 'summitapp-today' },
-      { id: 'su-after', ph: 'Beyond', t: 'After the Summit', tr: 'Some get a circle invite; everyone keeps the platform and can nominate next year.', on: '/community/, /nominate/', shot: 'community-home', ho: ['Circles journey', 'community'], loop: 'Their "I went" posts bring next year\u2019s founders' }
+      { id: 'su-after', ph: 'Beyond', t: 'After the Summit', tr: 'Some get a circle invite; everyone keeps the platform and can nominate next year.', on: '/community/, /nominate/', shot: 'community-home', ho: ['Community journey', 'community'], loop: 'Their "I went" posts bring next year\u2019s founders' }
     ] },
   { id: 'brain', name: 'Founder using the Second Brain', shell: 'Full Repo', focus: false,
     blurb: 'Asks the second brains of founders who\u2019ve done it, picks up skills, and brings hard calls to a Wisdom Circle. Works whether they arrive here first or come from the Awards or the Summit.',
-    arrives: 'A /@username link, the Awards or Summit pages after applying, or the top bar.',
+    arrives: 'Someone shared it with them on email or WhatsApp, or they found it online.',
     sees: 'All of Repo. The same account as the Awards and the Summit.',
     never: 'Admin tools, anyone\u2019s studio, other people\u2019s chats.',
-    live: [['/second-brain/', 'Open the Second Brain'], ['/@sridharvembu', 'Talk to one founder\u2019s brain']],
+    live: [['/second-brain/', 'Start']],
     steps: [
       { id: 'br-link', ph: 'Discover', t: 'Gets a /@username link', tr: 'A founder shares "talk to my brain" on LinkedIn, X or WhatsApp.', on: '/@username', shot: 'founder-handle' },
       { id: 'br-from', ph: 'Discover', t: 'Or comes from the Awards or the Summit', tr: 'The application-received page and the Summit waitlist both point here. Already signed in.', on: 'Awards received page, Summit waitlist', shot: 'summit-eco', ho: ['Summit journey', 'summit'] },
@@ -280,12 +278,12 @@ const J = [
       { id: 'br-wc', ph: 'Use', t: 'Brings a hard call to a Wisdom Circle', tr: 'A council of second brains debates their question.', on: '/wisdom-circle/', shot: 'brain-circle' },
       { id: 'br-own', ph: 'Beyond', t: 'Gets a second brain of their own', tr: 'Repo invites people whose experience others ask for.', on: 'Private invite link', shot: 'owner-welcome', ho: ['Owner journey', 'owner'] }
     ] },
-  { id: 'community', name: 'Shortlisted or winner: Outer and Inner Circle', shell: 'Focus app · Community', focus: true,
+  { id: 'community', name: 'Community (Inner Circle and Outer Circle)', shell: 'Focus app · Community', focus: true,
     blurb: 'Invite only, WhatsApp-first. Awards shortlist and Summit picks get the Outer Circle (150 to 200); winners and people who\u2019ve made it get the Inner Circle (30 to 50).',
     arrives: 'A one-person WhatsApp invite from Repo, the Head Jury or an inner-circle member.',
     sees: 'Only their circle: what they get, the redacted WhatsApp feed, member profiles, intros, their own invites.',
     never: 'The Repo menu, apps launcher, Ask Repo, an application form. No invite, no entry.',
-    live: [['/community/?invite=RC-INNER-7Q2K', 'Open an inner-circle invite']],
+    live: [['/community/?invite=RC-INNER-7Q2K', 'Start with an invite']],
     note: 'Demo code: 2027. At the end, "Approve me (demo)" lets you in.',
     steps: [
       { id: 'ci-result', ph: 'Trigger', t: 'Is shortlisted or wins', tr: 'The admin publishes Awards results, or the Summit council picks them.', on: 'Jury app, admin portal', shot: 'jury-results', ho: ['Awards journey', 'awards'] },
@@ -303,10 +301,10 @@ const J = [
     ] },
   { id: 'jury', name: 'Jury member', shell: 'Focus app · Jury', focus: true,
     blurb: 'Reads dossiers, nominates people, confirms nominations and votes. Nothing else.',
-    arrives: 'An invite from the Repo admin (KPMG runs the process).',
+    arrives: 'An invite on email.',
     sees: 'Only the Jury app: categories, nominees, dossiers, nominations, voting, results.',
     never: 'The Repo menu, apps launcher, Ask Repo, Awards marketing pages, Second Brain, Community.',
-    live: [['/jury/', 'Open the Jury app'], ['/jury/#/login/head_jury', 'Sign in as Head Jury']],
+    live: [['/jury/', 'Start']],
     note: 'Demo users: Meera Iyer or Kabir Mehta (Jury), Nandini Rao (Head Jury), Priya Menon (Admin). Any password.',
     steps: [
       { id: 'ju-added', ph: 'Invited', t: 'Is added by an admin', tr: 'The admin adds them as Jury or Head Jury.', on: '/jury/#/admin/users', shot: 'jury-added', off: true },
@@ -319,24 +317,24 @@ const J = [
     ] },
   { id: 'owner', name: 'Second Brain owner', shell: 'Focus app · Your second brain', focus: true,
     blurb: 'Someone who shares what they know. Repo drafts their second brain; they check the data, tell us how they speak and what they believe, add more if they like, and publish. Kept light on purpose.',
-    arrives: 'A private invite link from Repo, on WhatsApp or email.',
-    sees: 'Seven steps: what we collected, their voice, their beliefs, belief cards, add more, sample answers, publish. Plus profile and settings.',
-    never: 'Usage numbers, conversations, the review queue, memory logs (that full studio is for Accel admin only), the Repo menu, Ask Repo, other second brains.',
-    live: [['/second-brain/studio/?u=sridhar-vembu&invite=demo', 'Open a demo invite']],
+    arrives: 'An invite on email.',
+    sees: 'Four tabs: Start here, Data sources (what we collected, add a source), Train your brain (voice, beliefs, belief cards, sample answers, publish) and Try it. Plus profile and settings.',
+    never: 'Usage numbers, conversations, the review queue, memory logs (that full studio is for Accel admin only), a public profile link, the Repo menu, Ask Repo, other second brains.',
+    live: [['/second-brain/studio/?u=sridhar-vembu&invite=demo', 'Start with an invite']],
     note: 'Demo code: 2027.',
     steps: [
       { id: 'ow-invite', ph: 'Invite', t: 'Repo drafts it and sends a link', tr: 'Accel admin drafts the brain from public talks and writing, then invites them.', on: '/second-brain/admin/', shot: 'owner-invite', off: true },
       { id: 'ow-welcome', ph: 'Invite', t: 'Opens the link', tr: 'The invite. What Repo already has, and "nothing goes live until you say so".', on: '/second-brain/studio/?invite=<code>', shot: 'owner-welcome' },
       { id: 'ow-verify', ph: 'Invite', t: 'Verifies it\u2019s them', tr: 'LinkedIn, or a code by SMS.', on: 'Studio, step 2', shot: 'owner-verify' },
       { id: 'ow-summary', ph: 'See the data', t: 'Reads their profile in one paragraph', tr: 'First thing after verifying: what they do, what they don\u2019t do or prefer not to, achievements, perspectives and how they decide. Accept or edit each part.', on: 'Studio, step 3', shot: 'owner-summary' },
-      { id: 'ow-data', ph: 'See the data', t: 'Checks everything behind it', tr: 'Every fact, quote and source. Remove anything wrong or private.', on: 'Studio: What we collected', shot: 'owner-collected' },
-      { id: 'ow-voice', ph: 'Voice', t: 'Tells us how they speak', tr: 'Tone sliders, phrases they use, words they\u2019d never say, do\u2019s and don\u2019ts, topics for a person.', on: 'Studio: Your voice', shot: 'owner-voice' },
-      { id: 'ow-beliefs', ph: 'Beliefs', t: 'Shares what they believe', tr: 'About 10 minutes of questions that ask for a view: advice they think is wrong, decision rules, scars, a changed mind.', on: 'Studio: Your beliefs', shot: 'owner-interview' },
-      { id: 'ow-cards', ph: 'Beliefs', t: 'Approves belief cards', tr: 'Each answer becomes a card: position, when it applies, the exception. Cards override everything else.', on: 'Studio: Belief cards', shot: 'owner-stances' },
-      { id: 'ow-add', ph: 'Add more', t: 'Uploads or records, if they like', tr: 'Upload a document, record audio, record a video, or add a link.', on: 'Studio: Add more', shot: 'owner-add' },
-      { id: 'ow-answers', ph: 'Try and launch', t: 'Rates sample answers', tr: 'Questions founders ask. Where they haven\u2019t spoken, the brain still gives a point of view and marks it "not in your data yet". Good, or fix it.', on: 'Studio: Sample answers', shot: 'owner-answers' },
-      { id: 'ow-try', ph: 'Try and launch', t: 'Tries it, then launches for Repo members', tr: 'Sample questions and their own. "Not quite" asks them to record or type how they think about it. One button launches it for Repo members.', on: 'Studio, last step', shot: 'owner-try' },
-      { id: 'ow-publish', ph: 'Try and launch', t: 'Publishes later changes', tr: 'Draft, test chat, publish, with version history.', on: 'Studio: Publish', shot: 'owner-publish' },
+      { id: 'ow-data', ph: 'See the data', t: 'Checks everything behind it', tr: 'Every fact, quote and source. Remove anything wrong or private.', on: 'Studio: Data sources', shot: 'owner-collected' },
+      { id: 'ow-add', ph: 'See the data', t: 'Adds a source, if they like', tr: 'Upload a document, record audio, record a video, or add a link.', on: 'Studio: Data sources, Add a source', shot: 'owner-add' },
+      { id: 'ow-voice', ph: 'Train your brain', t: 'Tells us how they speak', tr: 'Tone sliders, phrases they use, words they\u2019d never say, do\u2019s and don\u2019ts, topics for a person.', on: 'Studio: Train your brain, Voice', shot: 'owner-voice' },
+      { id: 'ow-beliefs', ph: 'Train your brain', t: 'Shares what they believe', tr: 'About 10 minutes of questions that ask for a view: advice they think is wrong, decision rules, scars, a changed mind.', on: 'Studio: Train your brain, Beliefs', shot: 'owner-interview' },
+      { id: 'ow-cards', ph: 'Train your brain', t: 'Approves belief cards', tr: 'Each answer becomes a card: position, when it applies, the exception. Cards override everything else.', on: 'Studio: Train your brain, Belief cards', shot: 'owner-stances' },
+      { id: 'ow-answers', ph: 'Try and launch', t: 'Rates sample answers', tr: 'Questions founders ask. Where they haven\u2019t spoken, the brain still gives a point of view and marks it "not in your data yet". Good, or fix it.', on: 'Studio: Train your brain, Sample answers', shot: 'owner-answers' },
+      { id: 'ow-try', ph: 'Try and launch', t: 'Tries it, then launches for Repo members', tr: 'Sample questions and their own. "Not quite" asks them to record or type how they think about it. One button launches it for Repo members.', on: 'Studio, last step, and the Try it tab', shot: 'owner-try' },
+      { id: 'ow-publish', ph: 'Try and launch', t: 'Publishes later changes', tr: 'Draft, test chat, publish, with version history.', on: 'Studio: Train your brain, Publish', shot: 'owner-publish' },
       { id: 'ow-home', ph: 'Manage', t: 'Comes back any time', tr: 'The same link. "Start here" shows the seven steps and what\u2019s left.', on: '/second-brain/studio/', shot: 'owner-home' },
       { id: 'ow-share', ph: 'Manage', t: 'Shares their /@username link', tr: '"Talk to my brain." They preview their public profile without seeing anyone else\u2019s.', on: '/@username', shot: 'owner-share', ho: ['Founders talk to it', 'brain'] }
     ] },
@@ -345,7 +343,7 @@ const J = [
     arrives: 'The Admin link in the top bar. The portal hides the rest of Repo; "Back to site" takes them out.',
     sees: 'The admin portal, and the full Second Brain studio for any owner. The full site when they go back.',
     never: '-',
-    live: [['/admin/', 'Open the admin portal'], ['/admin/#summit', 'Review Summit applications']],
+    live: [['/admin/', 'Start']],
     steps: [
       { id: 'ad-hub', ph: 'Open', t: 'Opens the admin portal', tr: 'The Admin link. One bar with "Back to site", a tab for every programme.', on: '/admin/', shot: 'admin-hub' },
       { id: 'ad-awards', ph: 'Awards', t: 'Reviews Awards applications', tr: 'New applications; one click opens the dossier in the Jury app.', on: '/admin/#awards', shot: 'admin-awards', ho: ['Awards journey', 'awards'] },
@@ -355,14 +353,14 @@ const J = [
       { id: 'ad-app', ph: 'Summit', t: 'Posts to the Summit app', tr: 'Announcements for invited founders, with a phone preview.', on: '/admin/#summit-app', shot: 'admin-summit-app' },
       { id: 'ad-brains', ph: 'Platform', t: 'Invites second brain owners', tr: 'Drafts a brain from public sources and sends a private link. Opens the full studio when needed.', on: '/admin/#brain', shot: 'admin-brains', ho: ['Owner journey', 'owner'] },
       { id: 'ad-skills', ph: 'Platform', t: 'Checks the Skill Library', tr: 'Every skill and connector, and how a change gets published.', on: '/admin/#skills', shot: 'admin-skills' },
-      { id: 'ad-comm', ph: 'Community', t: 'Invites and lets people in', tr: 'Creates invites, then checks WhatsApp, LinkedIn and ID.', on: '/admin/#community', shot: 'admin-community', ho: ['Circles journey', 'community'] }
+      { id: 'ad-comm', ph: 'Community', t: 'Invites and lets people in', tr: 'Creates invites, then checks WhatsApp, LinkedIn and ID.', on: '/admin/#community', shot: 'admin-community', ho: ['Community journey', 'community'] }
     ] },
   { id: 'nominator', name: 'Private nominator', shell: 'Focus page · Nominate', focus: true,
     blurb: 'An industry leader who isn\u2019t on the jury, with a private link to name people for the Awards.',
     arrives: 'A private link from the Repo admin.',
     sees: 'One page: who they can nominate, for which awards, and what they already sent.',
     never: 'The Repo menu, apps launcher, Ask Repo, the jury, other people\u2019s nominations.',
-    live: [[NOM, 'Open a demo nominator link']],
+    live: [[NOM, 'Start with a link']],
     steps: [
       { id: 'no-link', ph: 'Invite', t: 'Gets a private link', tr: 'The admin makes it, with allowed awards and a limit.', on: '/jury/#/admin/nominators', shot: 'nominator-link', off: true },
       { id: 'no-open', ph: 'Nominate', t: 'Opens the link', tr: '"Who should the jury look at?" and how many are left. No sign-in.', on: '/nominate/?k=<link>', shot: 'nominator-open' },
@@ -374,18 +372,7 @@ const COLS = [['Repo menu', ''], ['Apps launcher', ''], ['Ask Repo', ''], ['Awar
 const SEES = { awards: [1, 1, 1, 1, 1, 0], summit: [1, 1, 1, 1, 1, 0], brain: [1, 1, 1, 1, 1, 0], community: [0, 0, 0, 0, 0, 0], jury: [0, 0, 0, 0, 0, 0], owner: [0, 0, 0, 0, 0, 0], admin: [1, 1, 0, 1, 1, 1], nominator: [0, 0, 0, 0, 0, 0] };
 const OWN = { awards: 'The whole site and their application', summit: 'The whole site, their waitlist place, then the Summit app', brain: 'The whole site', community: 'Their circle', jury: 'Jury app', owner: 'Their studio (seven steps)', admin: 'Admin portal with Back to site, and the full owner studio', nominator: 'One nomination page' };
 
-document.getElementById('who').innerHTML = J.map(j => `<a href="#${j.id}" style="--c:var(--c-${j.id})"><span class="dot"></span>${esc(j.name)}</a>`).join('');
-document.getElementById('nodes').innerHTML = J.map(j => `<a class="node" href="#${j.id}" style="--c:var(--c-${j.id})"><span class="shell ${j.focus ? 'focus' : ''}">${j.focus ? 'Focus app' : j.id === 'admin' ? 'Full + admin' : 'Full Repo'}</span><b>${esc(j.name)}</b><span>${esc(j.blurb)}</span></a>`).join('');
-const name = id => `<i style="--c:var(--c-${id})"><span class="dot"></span>${esc(J.find(j => j.id === id).name)}</i>`;
-document.getElementById('hand').innerHTML = [
-  ['awards', 'applies; KPMG checks eligibility, then the', 'jury', 'reads the dossier and votes'],
-  ['jury', 'results are published; the shortlist and winners join the', 'community', 'by WhatsApp invite'],
-  ['summit', 'waits in batches; the council in the', 'admin', 'portal invites, then the Summit app opens'],
-  ['awards', 'and Summit applicants are pointed to the', 'brain', 'with the same account'],
-  ['admin', 'drafts and sends an invite to a', 'owner', 'who checks it and publishes'],
-  ['owner', 'publishes; founders on the', 'brain', 'journey talk to it'],
-  ['admin', 'sends a private link to a', 'nominator', 'whose picks land with the jury']
-].map(([a, t, b, t2]) => `<div>${name(a)}<span>${esc(t)}</span>${ARR}${name(b)}<span>${esc(t2)}</span></div>`).join('');
+document.getElementById('who').innerHTML = J.map(j => `<a href="#${j.id}" role="tab" style="--c:var(--c-${j.id})"><span class="dot"></span>${esc(j.name)}</a>`).join('');
 document.getElementById('mx').innerHTML = `<thead><tr><th>Person</th>${COLS.map(c => `<th>${c[0]}</th>`).join('')}<th>Their own app</th></tr></thead><tbody>${J.map(j => `<tr><td><span style="display:inline-flex;gap:8px;align-items:center;--c:var(--c-${j.id})"><span class="dot"></span>${esc(j.name)}</span></td>${(SEES[j.id] || COLS.map(() => '?')).map(v => v === '?' ? '<td class="own">tbc</td>' : `<td>${v ? '<span class="y" aria-label="Yes"></span>' : '<span class="n" aria-label="No"></span>'}</td>`).join('')}<td class="own">${OWN[j.id]}</td></tr>`).join('')}</tbody>`;
 
 const SHOT = id => `/flows/shots/${id}.jpg`;
@@ -397,8 +384,8 @@ function renderJourneys() {
   document.getElementById('journeys').innerHTML = J.map((j, ji) => {
     const shots = j.steps.filter(s => HAVE.has(sid(s))), PH = phases(j);
     return `<section id="${j.id}" style="--c:var(--c-${j.id})">
-  <div class="jhead"><div><span class="tag"><span class="dot"></span>Journey ${ji + 1} · ${esc(j.shell)}</span><h2>${esc(j.name)}</h2><p class="sub" style="margin:0">${esc(j.blurb)}</p>
-    <div class="jacts">${j.live.map(([h, l], i) => `<a class="jb ${i ? '' : 'pri'}" href="${h}" target="_blank" rel="noopener">${l}${OUT}</a>`).join('')}${shots.length ? `<button class="jb" type="button" data-gal="${j.id}">${IMG}See ${shots.length} screenshots</button>` : ''}</div>
+  <div class="jhead"><div><span class="tag"><span class="dot"></span>Journey ${ji + 1} · ${esc(j.shell)}</span><h2>${esc(j.name)}</h2>
+    <div class="jacts">${j.live.map(([h, l], i) => `<a class="jb ${i ? '' : 'pri'}" href="${h}" target="_blank" rel="noopener">${l}${OUT}</a>`).join('')}</div>
     ${j.note ? `<p class="jnote">${esc(j.note)}</p>` : ''}</div>
   <div class="facts"><div><small>Arrives from</small>${esc(j.arrives)}</div><div><small>Sees</small>${esc(j.sees)}</div>${j.never !== '-' ? `<div><small>Never sees</small>${esc(j.never)}</div>` : ''}</div></div>
   <div class="cj-phases">${PH.map((p, i) => `<a href="#${j.id}-${i}"><b>${i + 1}</b>${esc(p)}</a>`).join(`<span class="cj-ar">${ARR}</span>`)}</div>
@@ -442,11 +429,18 @@ function openGal(jid, at) {
 }
 document.addEventListener('click', e => { const g = e.target.closest('[data-gal]'); if (g) openGal(g.dataset.gal, g.dataset.at); });
 
-/* highlight the journey in view */
-const chips = [...document.querySelectorAll('#who a')];
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) chips.forEach(c => c.classList.toggle('on', c.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
-function observe() { io.disconnect(); J.forEach(j => io.observe(document.getElementById(j.id))); }
-observe();
+/* chips are tabs: one journey at a time (Mayank, 19 Dec). #<journey> opens it; #<journey>-<n> opens it at that phase. */
+function select(scroll) {
+  const h = location.hash.slice(1), m = h.match(/^([a-z]+)(?:-(\d+))?$/), j = m && J.find(x => x.id === m[1]) ? m[1] : J[0].id;
+  document.querySelectorAll('#who a').forEach(c => { const on = c.getAttribute('href') === '#' + j; c.classList.toggle('on', on); c.setAttribute('aria-selected', on); if (on && scroll) c.scrollIntoView({ block: 'nearest', inline: 'center' }); });
+  document.querySelectorAll('#journeys > section').forEach(sec => sec.classList.toggle('on', sec.id === j));
+  if (!scroll) return;
+  const el = m && m[2] != null ? document.getElementById(h) : document.getElementById('journeys');
+  if (el) { const y = el.getBoundingClientRect().top + scrollY - document.getElementById('who').offsetHeight - 84; scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }
+}
+function observe() { select(false); }
+addEventListener('hashchange', () => select(true));
+select(!!location.hash);
 })();
 </script>
 </body>
