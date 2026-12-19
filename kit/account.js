@@ -61,15 +61,14 @@ const APPS = [
   { id: 'summit', name: 'Summit', href: '/summit/', sub: 'April–May 2027, Bengaluru', icon: 'users', group: 'Belong' },
   { id: 'summitapp', name: 'Summit app', href: '/summit-app/', sub: 'For invited founders', icon: 'users', group: 'Belong' },
   { id: 'community', name: 'Community', href: '/community/', sub: 'Invite-only circles', icon: 'users', group: 'Belong' },
-  { id: 'work', name: 'Working files', href: '/work/', sub: 'PRDs, deck and docs', icon: 'file' }
+  { id: 'flows', name: 'Customer journey', href: '/flows/', sub: 'User flows for every person', icon: 'file' }
 ];
 const ADMIN = [
   { name: 'Admin portal', href: '/admin/', sub: 'Every programme and app, in tabs', icon: 'shield' },
   { name: 'Second Brain admin', href: '/second-brain/admin/', sub: 'Invites and owners', icon: 'shield' },
   { name: 'Wisdom Circle admin', href: '/wisdom-circle/admin/', sub: 'Create and edit councils', icon: 'gear' },
   { name: 'Jury app', href: '/jury/', sub: 'Dossiers, voting and audit trail', icon: 'trophy' },
-  { name: 'Community admin', href: '/community/admin/', sub: 'Invites and member checks', icon: 'users' },
-  { name: 'User flows', href: '/flows/', sub: 'Every journey, step by step', icon: 'file' }
+  { name: 'Community admin', href: '/community/admin/', sub: 'Invites and member checks', icon: 'users' }
 ];
 const P = {
   home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
