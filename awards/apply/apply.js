@@ -530,25 +530,17 @@ function juryPreview() {
 function renderDone() {
   A.className = 'ap ap-done';
   const first = (RP.val('person.name') || '').split(' ')[0];
-  const sm = RP.missing('summit'), sb = RP.missing('secondBrain'), sa = RP.missing('summitApp');
-  const ready = (ids, n) => `${n - ids.length} of ${n} details ready`;
   A.innerHTML = siteNav() + `<main class="fin">
     <div class="seal" aria-hidden="true">${S.cats.map(sl => glyph(sl, award(sl).family)).join('')}</div>
     <p class="eyebrow"><b>Application received</b> · ${esc(S.ref)}</p>
     <h1>Thank you, ${esc(first)}.<span>The jury will read your work.</span></h1>
     <p class="lead">You applied for ${S.cats.map(sl => `<b>${esc(award(sl).name)}</b>`).join(S.cats.length > 2 ? ', ' : ' and ')}. We sent a copy to ${esc(RP.val('person.email'))}${RP.val('person.phone') ? ' and WhatsApp' : ''}. You can edit it until entries close.</p>
     <ol class="next">
-      <li class="did"><b>Submitted</b><span>Today</span></li>
-      <li><b>Eligibility check</b><span>Against KPMG’s criteria, before any juror reads it</span></li>
-      <li><b>Category jury</b><span>Recommends the shortlist across all awards</span></li>
-      <li><b>Winners</b><span>Announced at The Repo Summit, Bengaluru</span></li>
+      <li class="did"><b>Submitted</b></li>
+      <li><b>Eligibility check</b></li>
+      <li><b>Category jury</b></li>
+      <li><b>Winners</b></li>
     </ol>
-    <section class="reuse"><h2>Your Repo profile is ready for the rest of Repo</h2><p>Anything you fixed here is already filled in elsewhere. You will not type it again.</p>
-      <div class="apps3">
-        <a href="/summit/"><b>Summit</b><small>${ready(sm, RP.NEEDS.summit.length)}</small><i class="pbar"><i style="width:${Math.round((1 - sm.length / RP.NEEDS.summit.length) * 100)}%"></i></i></a>
-        <a href="/second-brain/"><b>Second Brain</b><small>${ready(sb, RP.NEEDS.secondBrain.length)}</small><i class="pbar"><i style="width:${Math.round((1 - sb.length / RP.NEEDS.secondBrain.length) * 100)}%"></i></i></a>
-        <span><b>Summit app</b><small>${ready(sa, RP.NEEDS.summitApp.length)} · opens before the day</small><i class="pbar"><i style="width:${Math.round((1 - sa.length / RP.NEEDS.summitApp.length) * 100)}%"></i></i></span>
-      </div></section>
     <div class="btns"><button class="go pri" data-act="preview">${ic('eye')}See what the jury sees</button><button class="go alt" data-act="edit-app">Edit my application</button><a class="go alt" href="/awards/">Back to the Awards</a></div>
     <p class="fine center"><button class="lnk" data-act="reset">Start the demo again</button></p>
   </main>`;
