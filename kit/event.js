@@ -185,7 +185,7 @@ $$('.beliefs, .people, .field, .room, .art, .close').forEach(el => { [...el.chil
 const one = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); one.unobserve(e.target); } }), { rootMargin: '0px 0px -35% 0px' });
 $$('.principles li, .day li, .path li').forEach(li => one.observe(li));
 
-/* ---------- 125 squares, 20 to 25 lit ---------- */
+/* ---------- the shortlist field, a few squares lit for the winners ---------- */
 const field = $('.field');
 if (field && !field.children.length) {
   const win = new Set(); let h = 7;

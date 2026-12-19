@@ -15,10 +15,10 @@ These are the facts Ask Repo answers from. Everything here is already public on 
 - Free to enter. Entry opens and closes: dates to be confirmed. Shortlist announced: date to be confirmed. Winners are announced at The Repo Summit, April–May 2027, Bengaluru.
 - Who can enter: early in your career; individuals and very early teams; founders and operators (your own company or inside someone else's); backed by any firm or none; building in India.
 - No public nominations. Only the jury, and people invited with a private link, can put someone forward. Everyone else applies with their own work at /awards/apply/ (sign in, check your profile, then the application).
-- Judging: each award's criteria are designed with KPMG and published before entries open (criteria per award: to be confirmed). Every entry is checked against the criteria. Category juries recommend a shortlist of about 125, made public along with who backs them. Award juries choose 20 to 25 winners and publish their reasons; if no entry clears the bar, no award is given. One Grand Jury Prize from across the shortlist. A juror with a link to an entrant steps aside. No paid placement, no public vote.
+- Judging: each award's criteria are designed with KPMG and published before entries open (criteria per award: to be confirmed). Every entry is checked against the criteria. Category juries recommend a shortlist, made public along with who backs them. Award juries choose the winners and publish their reasons; if no entry clears the bar, no award is given. One Grand Jury Prize from across the shortlist. A juror with a link to an entrant steps aside. No paid placement, no public vote.
 - Jurors: founders who have built in India, specialists in each craft, global leaders and partners from other firms. Names to be announced.
-- The shortlist (about 125) gets: a place at the Summit and Awards; a listing on The Repo; a write-up of their work, made with them; a place in The Repo community with someone on the team making introductions.
-- Winners (20 to 25) get all of that plus a year as The Repo's cohort: five or six hard problems worked on in small groups hosted by about a dozen mentors who have built companies in India; the AI labs as they sign on, with a named person inside each partner lab and early access; three gatherings over the year; for members building a company, a day with product and engineering heads who can buy. What the cohort works out goes onto The Repo, open to every founder.
+- The shortlist gets: a place at the Summit and Awards; a listing on The Repo; a write-up of their work, made with them; a place in The Repo community with someone on the team making introductions.
+- Winners get all of that plus a year as The Repo's cohort: five or six hard problems worked on in small groups hosted by about a dozen mentors who have built companies in India; the AI labs as they sign on, with a named person inside each partner lab and early access; three gatherings over the year; for members building a company, a day with product and engineering heads who can buy. What the cohort works out goes onto The Repo, open to every founder.
 - Can I enter more than one award? To be confirmed.
 - Your entry: you're told how it is used and asked for permission. Juries see only the entries they judge.
 
@@ -170,14 +170,14 @@ Every award takes applications, with two exceptions. The Grand Jury Prize has no
 See all 27 awards
 03 · What it leads to
 The award is the way in.
-The juries choose a shortlist of about 125 and, from it, 20 to 25 winners. Both join The Repo.
-The shortlist, about 125 The winners, 20 to 25
-The shortlist About 125
+The juries choose a shortlist and, from it, the winners. Both join The Repo.
+The shortlist The winners
+The shortlist
 A place at The Repo Summit and Awards, April–May 2027, Bengaluru
 A listing on The Repo
 A write-up of your work, made with you
 A place in The Repo community, with someone on our team making introductions
-The winners 20 to 25
+The winners
 Everything the shortlist gets, and a year as The Repo’s cohort:
 Five or six hard problems, worked on in small groups hosted by about a dozen mentors who have built companies in India
 The AI labs as they sign on, with a named person inside each partner lab and early access
@@ -190,8 +190,8 @@ Judged by people you’d want to be judged by.
 The Repo sets what each award rewards. The juries alone decide who wins.
 Every entry Free to enter. Each award’s criteria are designed with KPMG and published before entries open.
 Checked Every entry is checked against the criteria before a jury sees it.
-About 125 shortlisted Category juries recommend the shortlist from every entry that clears the bar. Anyone can see who was chosen, and who backs them.
-20 to 25 winners Award juries choose the winners and publish their reasons. If no entry clears the bar, no award is given.
+Shortlisted Category juries recommend the shortlist from every entry that clears the bar. Anyone can see who was chosen, and who backs them.
+Winners Award juries choose the winners and publish their reasons. If no entry clears the bar, no award is given.
 One Grand Jury Prize Chosen by the Grand Jury from across the whole shortlist.
 Juries come from outside Accel, and no Accel partner sits on a jury in 2027. A juror with a link to an entrant steps aside. There is no paid placement and no public vote. The work is the only way in.
 Recognised for the work, by people who’ve done it.
@@ -221,7 +221,7 @@ Entries open Apply with your work.
 date to come
 Entries close The last day to apply.
 date to come
-Shortlist announced About 125, made public.
+Shortlist announced Made public, with who backs each entry.
 April–May 2027
 Winners announced At The Repo Summit in Bengaluru.
 06 · Top questions
@@ -235,7 +235,7 @@ No. Entry is free.
 Can I enter more than one award?
 to be confirmed
 How are winners chosen?
-Every entry is checked against the published criteria. Category juries recommend a shortlist of about 125, and award juries choose 20 to 25 winners.
+Every entry is checked against the published criteria. Category juries recommend a shortlist, and award juries choose the winners from it.
 What do winners receive?
 A year as The Repo’s cohort, working on hard problems with mentors who have built in India and with the AI labs. See what it leads to.
 Who runs The Repo?

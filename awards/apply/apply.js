@@ -540,7 +540,7 @@ function renderDone() {
     <ol class="next">
       <li class="did"><b>Submitted</b><span>Today</span></li>
       <li><b>Eligibility check</b><span>Against KPMG’s criteria, before any juror reads it</span></li>
-      <li><b>Category jury</b><span>Recommends the shortlist, about 125 across all awards</span></li>
+      <li><b>Category jury</b><span>Recommends the shortlist across all awards</span></li>
       <li><b>Winners</b><span>Announced at The Repo Summit, Bengaluru</span></li>
     </ol>
     <section class="reuse"><h2>Your Repo profile is ready for the rest of Repo</h2><p>Anything you fixed here is already filled in elsewhere. You will not type it again.</p>

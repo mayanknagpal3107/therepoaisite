@@ -180,7 +180,7 @@ img { display: block; max-width: 100%; }
 @media (max-width: 720px) { .finder { position: static; padding: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; } }
 @media (max-width: 760px) { .suggest { grid-template-columns: 1fr; } .suggest form { flex-direction: column; } }
 
-/* ---------- what it leads to: 125 squares, 20 to 25 of them lit ---------- */
+/* ---------- what it leads to: the shortlist field, winners lit ---------- */
 .funnel { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 72px); margin-top: clamp(40px, 6vh, 64px); align-items: start; }
 .field { display: grid; grid-template-columns: repeat(25, 1fr); gap: 4px; }
 .field i { aspect-ratio: 1; background: var(--pg-3); border-radius: 1px; transition: background .4s, opacity .4s, transform .4s var(--ease); transition-delay: calc(var(--d) * 4ms); }

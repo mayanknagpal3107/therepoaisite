@@ -40,7 +40,7 @@ const awardsFaq = [
   ['Can I nominate someone?', 'Not publicly. Nominations come only from the jury, and from people we invite with a private link. Everyone else can apply.'],
   ['Does it cost anything?', 'No. Entry is free.'],
   ['Can I enter more than one award?', TBC('to be confirmed')],
-  ['How are winners chosen?', 'Every entry is checked against the published criteria. Category juries recommend a shortlist of about 125, and award juries choose 20 to 25 winners.'],
+  ['How are winners chosen?', 'Every entry is checked against the published criteria. Category juries recommend a shortlist, and award juries choose the winners from it.'],
   ['What do winners receive?', 'A year as The Repo’s cohort, working on hard problems with mentors who have built in India and with the AI labs. <a href="#leads">See what it leads to.</a>'],
   ['Who runs The Repo?', 'The Repo was founded by Accel and is open to founders and operators backed by any firm, or none. Independent juries decide who wins.'],
   ['What happens to my entry?', 'You’re told how your entry is used, and asked for your permission. Juries see only the entries they judge.'],
@@ -137,8 +137,8 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
       <ol class="path" aria-label="The path of an entry">
         <li style="--i:0"><span class="dots" aria-hidden="true"><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i></span><b>Every entry</b><span>Free to enter. Each award’s criteria are designed with KPMG and published before entries open.</span></li>
         <li style="--i:1"><span class="dots" aria-hidden="true"><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><b>Checked</b><span>Every entry is checked against the criteria before a jury sees it.</span></li>
-        <li style="--i:2"><span class="dots" aria-hidden="true"><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><b>About 125 shortlisted</b><span>Category juries recommend the shortlist from every entry that clears the bar. Anyone can see who was chosen, and who backs them.</span></li>
-        <li style="--i:3"><span class="dots" aria-hidden="true"><i class="h"></i><i class="h"></i><i class="h"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><b>20 to 25 winners</b><span>Award juries choose the winners and publish their reasons. If no entry clears the bar, no award is given.</span></li>
+        <li style="--i:2"><span class="dots" aria-hidden="true"><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><b>Shortlisted</b><span>Category juries recommend the shortlist from every entry that clears the bar. Anyone can see who was chosen, and who backs them.</span></li>
+        <li style="--i:3"><span class="dots" aria-hidden="true"><i class="h"></i><i class="h"></i><i class="h"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><b>Winners</b><span>Award juries choose the winners and publish their reasons. If no entry clears the bar, no award is given.</span></li>
         <li style="--i:4"><span class="dots" aria-hidden="true"><i class="h"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><b>One Grand Jury Prize</b><span>Chosen by the Grand Jury from across the whole shortlist.</span></li>
       </ol>
       <p class="pledge">Juries come from outside Accel, and no Accel partner sits on a jury in 2027. A juror with a link to an entrant steps aside. There is no paid placement and no public vote. <em>The work is the only way in.</em></p>
@@ -173,7 +173,7 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
       <ol class="dates" style="--n:4">
         <li><p class="eyebrow">${DATE}</p><b>Entries open</b><span>Apply with your work.</span></li>
         <li><p class="eyebrow">${DATE}</p><b>Entries close</b><span>The last day to apply.</span></li>
-        <li><p class="eyebrow">${DATE}</p><b>Shortlist announced</b><span>About 125, made public.</span></li>
+        <li><p class="eyebrow">${DATE}</p><b>Shortlist announced</b><span>Made public, with who backs each entry.</span></li>
         <li><p class="eyebrow">April–May 2027</p><b>Winners announced</b><span>At The Repo Summit in Bengaluru.</span></li>
       </ol>
       <div class="btns after"><button class="go pri" type="button" data-apply>Apply ${GO}</button></div>
@@ -217,8 +217,8 @@ write('awards/categories/index.html', head({ title: 'The awards · The Repo Awar
     <div class="wrap">
       <p class="eyebrow"><b>How judging works</b></p>
       <div class="flow" aria-label="How the juries work" style="margin-top:0">
-        <div><small>Category juries</small><b>Recommend the shortlist</b><span>About 125, from every entry that clears the bar.</span></div>
-        <div><small>Award juries</small><b>Choose the winners</b><span>20 to 25, with the reasons published.</span></div>
+        <div><small>Category juries</small><b>Recommend the shortlist</b><span>From every entry that clears the bar.</span></div>
+        <div><small>Award juries</small><b>Choose the winners</b><span>With the reasons published.</span></div>
         <div><small>The Grand Jury</small><b>Chooses the Grand Jury Prize</b><span>From across the whole shortlist.</span></div>
       </div>
       <p class="note">Each award’s criteria are designed with KPMG and published before entries open. If no entry clears the bar, no award is given.</p>
