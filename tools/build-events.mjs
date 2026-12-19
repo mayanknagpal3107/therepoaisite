@@ -57,7 +57,7 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
       <p class="label">The Repo Awards 2027</p>
       <h1 id="t" data-rise>For India’s outliers, <span data-a>found early.</span></h1>
       <p class="sub">Awards for young founders and operators building in India, judged on their work by independent juries. The shortlist joins The Repo.</p>
-      <ul class="strip"><li>Free to enter</li><li>Entries close&nbsp;${DATE}</li><li>Winners announced at The Repo Summit, April–May 2027, Bengaluru</li></ul>
+      <ul class="strip"><li>Free to enter</li><li>Entries close&nbsp;${DATE}</li><li>Winners announced at the Awards night, the evening of The Repo Summit, April–May 2027, Bengaluru</li></ul>
       <div class="btns"><button class="go pri" type="button" data-apply>Apply ${GO}</button><a class="more" href="#awards">Explore the awards ${GO.replace('<svg', '<svg width="15" height="15"')}</a></div>
     </div>
     <div class="hero-art"><div class="art" data-mosaic><div class="em"><span class="lockup" style="--lk-bg:var(--ev-l)"><img src="/kit/logo/repo.svg" alt=""><b>Awards</b></span></div></div></div>
@@ -180,7 +180,7 @@ ${crowdHTML({ id: 'circle', n: '04', eyebrow: 'The Inner Circle', title: 'Who yo
         <li><p class="eyebrow">${DATE}</p><b>Entries open</b><span>Apply with your work.</span></li>
         <li><p class="eyebrow">${DATE}</p><b>Entries close</b><span>The last day to apply.</span></li>
         <li><p class="eyebrow">${DATE}</p><b>Shortlist announced</b><span>Made public, with who backs each entry.</span></li>
-        <li><p class="eyebrow">April–May 2027</p><b>Winners announced</b><span>At The Repo Summit in Bengaluru.</span></li>
+        <li><p class="eyebrow">April–May 2027</p><b>Winners announced</b><span>At the Awards night, the evening of The Repo Summit in Bengaluru.</span></li>
       </ol>
       <div class="btns after"><button class="go pri" type="button" data-apply>Apply ${GO}</button></div>
     </div>

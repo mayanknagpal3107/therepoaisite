@@ -22,7 +22,9 @@ export const AGENDA = [
     [['Isha Bhandari', 'Founder', 'Northfield Studio'], ['Karan Sethi', 'Co-founder & CEO', 'Parcelwise']]],
   ['17:00', 'keynote', 'What the next decade asks of founders', 'A closing talk on craft, patience and the companies worth building.',
     [['Leela Mathew', 'Founder & CEO', 'Common Ground']]],
-  ['17:45', 'break', 'Drinks and dinner']
+  ['17:45', 'break', 'Break'],
+  ['19:00', 'night', 'The Repo Awards', 'The evening ceremony. Winners are announced and the juries share their reasons.'],
+  ['21:00', 'break', 'Dinner']
 ];
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -33,6 +35,7 @@ export function agendaHTML(n, rooms = '') {
   let opened = false;
   const rows = AGENDA.map(([t, ty, title, desc, sp]) => {
     if (ty === 'break') return `<li class="ag-row brk"><time>${t}</time><span class="ag-t">${esc(title)}</span></li>`;
+    if (ty === 'night') return `<li class="ag-row night"><time>${t}</time><span class="ag-k">Evening</span><a class="ag-t" href="/awards/"><b>${esc(title)}</b><small>${esc(desc)}</small></a></li>`;
     const names = sp.map(([nm, r, c]) => `<span class="ag-p"><b>${esc(nm)}</b><small>${esc(r)}<br>${esc(c)}</small></span>`).join('');
     const tiles = sp.map(([nm, r, c], i) => `<div class="ag-tile${i === 0 ? ' on' : ''}"><div><b>${esc(nm)}</b><small>${esc(r)}<br>${esc(c)}</small></div><span class="ag-av" aria-hidden="true">${ini(nm)}</span></div>`).join('');
     const op = !opened && sp.length > 2 ? (opened = true, ' open') : '';
@@ -45,7 +48,7 @@ export function agendaHTML(n, rooms = '') {
     <div class="wrap">
       <p class="eyebrow"><b>${n}</b> · Agenda</p>
       <h2>Summit 2027 <em>agenda.</em></h2>
-      <p class="lede">A day of work, built around what you’re building. Four kinds of room run through it.</p>
+      <p class="lede">One day. The Summit runs through the day, built around what you’re building, and The Repo Awards close it at night. Four kinds of room run through the day.</p>
       ${rooms}
       <div class="ag-bar"><p class="ag-day">Bengaluru · ${DATE}</p><span class="ag-note">All times in IST</span><button class="ag-all" type="button" aria-pressed="false">Expand all</button></div>
       <ol class="ag">

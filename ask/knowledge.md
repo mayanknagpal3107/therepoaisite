@@ -12,7 +12,7 @@ These are the facts Ask Repo answers from. Everything here is already public on 
 ## The Repo Awards 2027 (/awards/)
 - "For India's outliers, found early." Awards for young founders and operators building in India, mostly in their twenties, building inside scaled companies or on something of their own. Judged on the work itself by independent juries.
 - Five families, twenty-seven awards: Grand Jury, Craft, Outliers, Breakthroughs, Ecosystem. KPMG's evidence document sets the criteria and evidence for each. Every award takes applications except two: the Grand Jury Prize has no entry (the Grand Jury picks it from the shortlist), and First Angel Cheque is by private invitation.
-- Free to enter. Entry opens and closes: dates to be confirmed. Shortlist announced: date to be confirmed. Winners are announced at The Repo Summit, April–May 2027, Bengaluru.
+- Free to enter. Entry opens and closes: dates to be confirmed. Shortlist announced: date to be confirmed. Winners are announced at the Awards night, the evening of The Repo Summit, April–May 2027, Bengaluru. It is one day: the Summit runs through the day and the Awards ceremony is that night.
 - Who can enter: early in your career; individuals and very early teams; founders and operators (your own company or inside someone else's); backed by any firm or none; building in India.
 - No public nominations. Only the jury, and people invited with a private link, can put someone forward. Everyone else applies with their own work at /awards/apply/ (sign in, check your profile, then the application).
 - Judging: each award's criteria are designed with KPMG and published before entries open (criteria per award: to be confirmed). Every entry is checked against the criteria. Category juries recommend a shortlist, made public along with who backs them. Award juries choose the winners and publish their reasons; if no entry clears the bar, no award is given. One Grand Jury Prize from across the shortlist. A juror with a link to an entrant steps aside. No paid placement, no public vote.
@@ -140,8 +140,6 @@ Paragraphs on the Awards and the Summit, to be finalised.
 Most of us learned how to build from people who'd done it before us. We'd like to do the same for the founders who come next, and we hope you'll join us.
 Signed,
 Where this letter goes next Read the Repo thesis
-From India's best to the world's best. Learn more about the Summit and Awards .
-Second Brain Wisdom Circle Skills Your account
 Contact
 Privacy policy
 The thesis
@@ -156,7 +154,7 @@ For India’s outliers, found early.
 Awards for young founders and operators building in India, judged on their work by independent juries. The shortlist joins The Repo.
 Free to enter
 Entries close date to come
-Winners announced at The Repo Summit, April–May 2027, Bengaluru
+Winners announced at the Awards night, the evening of The Repo Summit, April–May 2027, Bengaluru
 Explore the awards
 Awards
 What we celebrate, we become.
@@ -166,7 +164,6 @@ Explore the awards
 02 · The awards
 Five families. Twenty-seven awards.
 Each recognises one kind of work, whether you’re building your own company or inside someone else’s. For individuals and very early teams.
-Every award takes applications, with two exceptions. The Grand Jury Prize has no entry: the Grand Jury chooses it from the shortlist. First Angel Cheque is by private invitation.
 See all 27 awards
 03 · What it leads to
 The award is the way in.
@@ -185,7 +182,16 @@ Three gatherings over the year
 For members building a company, a day with product and engineering heads who can buy
 What the cohort works out goes onto The Repo, open to every founder.
 How The Repo works
-04 · How it’s judged
+04 · The Inner Circle
+Who you join on the inside.
+The awards are the door. Inside is a circle that gets smaller and closer the further in you go.
+The Repo community Founders and operators across India and APAC who learn from The Repo.
+The shortlist Everyone the juries shortlist: a place at the Summit, a listing and a write-up of their work.
+Mentors and jurors People who have built companies, giving time to the cohort through the year.
+The winners A year as The Repo’s cohort: hard problems in small groups, the AI labs, three gatherings.
+Grand Jury Prize One, chosen by the Grand Jury from across the whole shortlist.
+Each ring is a place you earn with your work.
+05 · How it’s judged
 Judged by people you’d want to be judged by.
 The Repo sets what each award rewards. The juries alone decide who wins.
 Every entry Free to enter. Each award’s criteria are designed with KPMG and published before entries open.
@@ -205,7 +211,7 @@ Juror to be announced Role · what they’ve built
 Juror to be announced Role · what they’ve built
 Juror to be announced Role · what they’ve built
 Meet the jury How judging works
-05 · Who can enter
+06 · Who can enter
 Who can enter.
 Early in your career. Individuals and very early teams.
 Founders and operators. Building your own company, or building inside someone else’s.
@@ -221,8 +227,8 @@ Entries close The last day to apply.
 date to come
 Shortlist announced Made public, with who backs each entry.
 April–May 2027
-Winners announced At The Repo Summit in Bengaluru.
-06 · Top questions
+Winners announced At the Awards night, the evening of The Repo Summit in Bengaluru.
+07 · Top questions
 Before you enter.
 Who can enter?
 Founders and operators early in their career, individuals and very early teams, building in India and backed by any firm or none. See who can enter.
@@ -263,7 +269,7 @@ Invite only, for the most serious builders.
 Invite only
 April–May 2027, Bengaluru
 Exact date to be confirmed
-See the day
+See the agenda
 Summit
 The fastest way to grow is to learn from people who’ve done it.
 01 · Why the Summit
@@ -272,20 +278,138 @@ About ten founders to a room, led by someone who has already made the calls you 
 About ten
 to a room
 The host Founders
-See the day
-02 · The day
-The day.
-A day of work, built around what you’re building.
-Working sessions
-About ten founders and a host, working through a real decision together.
-Craft workshops
-One hour sessions on a single craft, such as hiring, pricing or go-to-market.
-Sector rooms
-Rooms by sector, for questions specific to your market.
-One-on-ones
-Conversations matched ahead of the day with people relevant to what you’re building.
-See the full programme
-03 · The hosts
+See the agenda
+02 · Agenda
+Summit 2027 agenda.
+One day. The Summit runs through the day, built around what you’re building, and The Repo Awards close it at night. Four kinds of room run through the day.
+Working sessions About ten founders and a host, working through a real decision together.
+Craft workshops One hour on a single craft, such as hiring, pricing or go-to-market.
+Sector rooms Rooms by sector, for questions specific to your market.
+One-on-ones Matched ahead of the day with people relevant to what you’re building.
+Bengaluru · April–May 2027 · date to come
+All times in IST
+09:00 Registration and breakfast
+10:00 Keynote Building for India, again Radhika Menon Founder & CEO
+Lattice Health
+Why the next decade of Indian companies will be built differently from the last, and what that asks of founders now.
+Radhika Menon Founder & CEO
+Lattice Health
+RM
+10:45 Panel The long road to deep tech Siddharth Bose Co-founder & CTO
+Ionwave Tara Kulkarni Founder
+Seedline Bio Imran Qureshi Partner
+Early-stage fund Nandini Rao CEO
+Halden Robotics
+Four founders on the decade-long build: raising patient capital, hiring scientists, and staying alive until the science works.
+Siddharth Bose Co-founder & CTO
+Ionwave
+SB
+Tara Kulkarni Founder
+Seedline Bio
+TK
+Imran Qureshi Partner
+Early-stage fund
+IQ
+Nandini Rao CEO
+Halden Robotics
+NR
+11:45 Fireside From first cheque to first factory Vikram Desai Founder & CEO
+Forgeline Motors Ananya Pillai Partner
+Seed fund
+What changes when a hardware company moves from prototype to plant, told by the founder and the investor who backed them.
+Vikram Desai Founder & CEO
+Forgeline Motors
+VD
+Ananya Pillai Partner
+Seed fund
+AP
+12:30 Lunch
+13:45 Workshop Your first enterprise deal Zoya Siddiqui Co-founder
+Ledgerly Rehan Shaikh Head of Sales
+Parcelwise Aditya Rao Head of Talent
+Tessera
+A working hour on pricing, the pilot that converts, and the procurement call nobody warns you about. Bring a live deal.
+Zoya Siddiqui Co-founder
+Ledgerly
+ZS
+Rehan Shaikh Head of Sales
+Parcelwise
+RS
+Aditya Rao Head of Talent
+Tessera
+AR
+14:45 Panel AI in a regulated sector Priya Natarajan Founder & CEO
+Clausewise Kabir Anand CTO
+Medisure Meher Gill General Counsel
+Northpay
+Shipping AI where a wrong answer has a regulator attached: health, money and law.
+Priya Natarajan Founder & CEO
+Clausewise
+PN
+Kabir Anand CTO
+Medisure
+KA
+Meher Gill General Counsel
+Northpay
+MG
+15:30 Coffee and one-on-ones
+16:00 Panel Global from India Isha Bhandari Founder
+Northfield Studio Karan Sethi Co-founder & CEO
+Parcelwise
+Selling to the world from day one: the first ten customers abroad, and the team that wins them.
+Isha Bhandari Founder
+Northfield Studio
+IB
+Karan Sethi Co-founder & CEO
+Parcelwise
+KS
+17:00 Keynote What the next decade asks of founders Leela Mathew Founder & CEO
+Common Ground
+A closing talk on craft, patience and the companies worth building.
+Leela Mathew Founder & CEO
+Common Ground
+LM
+17:45 Break
+19:00 Evening The Repo Awards The evening ceremony. Winners are announced and the juries share their reasons.
+21:00 Dinner
+An illustrative day. Sessions and speakers are examples until the programme is announced.
+03 · Speakers
+The speakers.
+Radhika Menon Founder & CEO, Lattice Health
+Siddharth Bose Co-founder & CTO, Ionwave
+Tara Kulkarni Founder, Seedline Bio
+Imran Qureshi Partner, Early-stage fund
+Nandini Rao CEO, Halden Robotics
+Vikram Desai Founder & CEO, Forgeline Motors
+Ananya Pillai Partner, Seed fund
+Zoya Siddiqui Co-founder, Ledgerly
+Rehan Shaikh Head of Sales, Parcelwise
+Aditya Rao Head of Talent, Tessera
+Priya Natarajan Founder & CEO, Clausewise
+Kabir Anand CTO, Medisure
+Meher Gill General Counsel, Northpay
+Isha Bhandari Founder, Northfield Studio
+Karan Sethi Co-founder & CEO, Parcelwise
+Leela Mathew Founder & CEO, Common Ground
+Illustrative speakers, not the real line-up. Names are announced closer to the day.
+04 · Who’s in the room
+A small room, chosen with care.
+Around three hundred people, and every one of them is there to work. Most are founders.
+~180 Founders building now From the idea stage to scaled companies, selected by the council.
+~50 Operators People who have run product, growth, hiring and finance at companies that scaled.
+~30 Hosts and speakers Founders and operators who have done it, each leading a room.
+~25 Investors Partners from firms across stages, there to help rather than to pitch.
+~15 Ecosystem builders The people behind India’s public rails, policy and communities.
+Illustrative numbers, to be confirmed. The final room is set by the council.
+05 · Once you’re in
+Selected founders get the Summit app.
+Your pass, your day and the people worth meeting, in one place from the moment you’re invited.
+Today An AI guide, what’s on now and what’s recommended for you.
+People Swipe to meet, with the reason you two should talk.
+Updates One timeline: the Repo team, your rooms, and WhatsApp, X and LinkedIn.
+You Your pass, agenda, meetings and the venue.
+Screens from the demo app. Real names and sessions appear once the programme is set.
+06 · The hosts
 Good company builds great companies.
 The rooms are hosted by founders and operators who have built and scaled companies in India and beyond.
 Host to be announced Role · the room they’ll host
@@ -302,7 +426,7 @@ Come prepared. You’ll get a short brief before the day.
 Take part. Every session is a working session.
 Pass it on. Share what you learn with the founders who come after you.
 Meet the hosts
-04 · Who it’s for
+07 · Who it’s for
 Invite only. A few seats.
 For the most serious builders: people building a company, from the idea stage to scaled founders.
 You apply, a council selects, then you’re invited. Applying doesn’t get you a seat.
@@ -321,7 +445,7 @@ Every two weeks
 The council reviews Selected founders are invited.
 April–May 2027
 The Summit One working day in Bengaluru, invite only.
-05 · Top questions
+08 · Top questions
 Before you apply.
 Who can apply?
 The most serious builders: people building a company now, from the idea stage to scaled founders. The Summit is invite only. See how it works.
@@ -336,7 +460,7 @@ If you’ve built a company before and would like to host, write to us at email 
 All questions
 Learn from the best. Let it compound.
 Invite only. A council reviews applications every two weeks.
-See the day
+See the agenda
 From India's best to the world's best.
 The Repo
 Awards
@@ -348,66 +472,9 @@ The Repo was founded by Accel and is open to founders and operators backed by an
 Invite only · a few seats
 
 ## Originals page (/originals/)
-Repo Originals · What founders only say behind closed doors
-Repo Originals Season one
-What founders only say behind closed doors.
-A documentary, a show and a market map, made slowly with the people who did it. Very few pieces. None of them on a feed.
-Start with the film
-Documentary · 2 episodes The Next Kind of Company
-The show · pilot episode Off the Record
-Market map and report India AI, mapped
-Scroll. The film is first.
-01 The documentary
-An AI documentary in two parts Working title
-The Next Kind of Company
-India is about to build companies it has never built before. This is the film of the people trying, filmed in their offices, not on stages.
-Two episodes. No talking heads reading slides.
-02 The show
-Off the Record.
-One founder. One decision they have never talked about in public. One hour to take it apart: what they knew, what they feared, what they would do now.
-Pilot episode coming
-Pilot · case file 001 OFF THE RECORD
-The founder
-A second-time founder who built a B2B software company out of Bengaluru .
-The decision
-Whether to shut down the product that paid the bills to bet on the one that nobody had asked for yet .
-What they never said
-“For three months I didn’t tell the board.”
-Illustrative. Tap a line to see it.
-03 Maps and reports
-The market, as insiders see it.
-One map and one report a year, built from conversations and data you can’t buy. Every company placed by people who know it, not by a scrape.
-India AI, mapped
-Market map 2027 · hover a layer
-Illustrative
-Names appear when the map is published.
-The Outlier Report
-Report · first edition
-Coming
-Repo · Report 01 How India’s outliers actually build
-What the fastest young founders did in their first 500 days
-Hiring, pricing and fundraising, with the numbers behind them
-Drawn from the Awards and Summit shortlist
-The data behind each map and report goes into the archive, so members can go deeper than the headline.
-04 Not another channel
-Made to be kept, not scrolled.
-What’s everywhere
-Hundreds of episodes a year
-Panels and stage talk
-The polished version of the story
-Made for reach
 Repo Originals
-Four pieces this year
-Conversations from behind the scenes
-The decision, with the doubt left in
-Made for the next founder
-05 The archive
-Before Originals, there was SeedToScale.
-Years of founder stories, series and playbooks from the SeedToScale library. It moves into the Repo, and it’s where every new piece will live after release.
-Browse seedtoscale.com
-Older pieces link to seedtoscale.com until the move is done.
-Be first in the room.
-Season one is nearly here. Sign in once and we’ll tell you the day each piece is out.
-Why the Repo exists
-© The Repo · Originals, season one Home · Awards · Summit · Thesis
-The trailer is in the edit. It lands here first, before anywhere else. Ask to be told and you’ll see it the day it’s ready.
+Repo Originals
+Watch first.
+From the SeedToScale archive
+seedtoscale.com
+© The Repo
