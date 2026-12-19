@@ -143,7 +143,6 @@ write('awards/index.html', head({ title: 'The Repo Awards 2027 · For India’s 
       </ol>
       <div class="people-h">
         <h3>Recognised for the work, by people who’ve done it.</h3>
-        <p>Founders who have built companies in India, specialists in each craft, global leaders and partners from other firms. Each juror is chosen for the time they’ll give to the work.</p>
       </div>
       ${people(10, '', 'jury')}
       <div class="btns after"><a class="go alt" href="#" data-soon="The full jury is announced before entries open.">Meet the jury</a><a class="more" href="/awards/categories/">How judging works ${GO.replace('<svg', '<svg width="15" height="15"')}</a><button class="go pri" type="button" data-apply>Apply</button></div>
