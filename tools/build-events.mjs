@@ -308,7 +308,7 @@ ${foot()}  </section>
 
 /* =========================== /summit/ =========================== */
 const summitFaq = [
-  ['Who can apply?', 'The most serious builders: founders building companies now, from seed to Series B. The Summit is invite only. <a href="#for">See how it works.</a>'],
+  ['Who can apply?', 'The most serious builders: people building a company now, from the idea stage to scaled founders. The Summit is invite only. <a href="#for">See how it works.</a>'],
   ['Does it cost anything?', TBC('to be confirmed')],
   ['How are founders selected?', 'A council reads every application every two weeks. It looks at you, the proof behind your idea, your commits, your video and what you’ve done so far. Selected founders are invited. There are only a few seats.'],
   ['Can I apply to the Summit and the Awards?', 'Yes. They’re separate applications, and applying to one doesn’t enter you for the other. <a href="/awards/">See the Awards.</a>'],
@@ -392,7 +392,7 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
       <h2>Invite only. <em>A few seats.</em></h2>
       <div class="split" style="margin-top:40px">
         <ul class="elig">
-          <li><span><b>For the most serious builders:</b> people building companies, from seed to Series B.</span></li>
+          <li><span><b>For the most serious builders:</b> people building a company, from the idea stage to scaled founders.</span></li>
           <li><span><b>You apply, a council selects, then you’re invited.</b> Applying doesn’t get you a seat.</span></li>
           <li><span><b>Apply from anywhere in India and APAC.</b></span></li>
         </ul>
