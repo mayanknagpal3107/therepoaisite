@@ -96,10 +96,10 @@ async function loadPhotos() {
 function header(opts = {}) {
   const focus = document.documentElement.dataset.focus === 'owner';
   const home = location.pathname.replace(/\/$/, '') === BASE.replace(/\/$/, '') && !/^#(people|chats|saved)/.test(location.hash);
-  const bk = focus || opts.noBack ? '' : (home ? backBtn('Repo home', '/', 'top-back') : backBtn('Back', BASE, 'top-back'));
+  const bk = focus || opts.noBack ? '' : (home ? '' : backBtn('Back', BASE, 'top-back'));
   const nChats = Object.keys(S.chats || {}).length;
   const chats = focus ? '' : `<a class="your-chats${location.hash === '#chats' ? ' on' : ''}" href="${BASE}#chats">${ic('chat')}<span>Your chats</span>${nChats ? `<i>${nChats}</i>` : ''}</a>`;
-  return window.RepoNav.html({ id: 'top', cls: opts.line ? 'rn-sc' : '', current: /\/admin\//.test(location.pathname) ? 'admin' : 'platform', modeAttrs: 'data-act="theme"', extra: `<div class="mid">${bk}${opts.mid || ''}${chats}</div>` });
+  return window.RepoNav.html({ id: 'top', cls: opts.line ? 'rn-sc' : '', current: /\/admin\//.test(location.pathname) ? 'admin' : 'platform', modeAttrs: 'data-act="theme"', noAdmin: true, extra: `<div class="mid">${bk}${opts.mid || ''}${chats}</div>` });
 }
 const BACK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>';
 function goBack(fallback) { let same = false; try { same = document.referrer && new URL(document.referrer).origin === location.origin && document.referrer !== location.href; } catch (e) {} if (same && history.length > 1) history.back(); else location.href = fallback || '/'; }
