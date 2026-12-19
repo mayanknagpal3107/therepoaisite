@@ -28,6 +28,54 @@ window.TWIN_KB = Object.assign(window.TWIN_KB || {}, {
     ['long term games', 'Play long-term games with long-term people. Returns compound.', 'Tweetstorm and podcast'],
     ['angel investing', 'AngelList made it easier for founders to raise from many small investors.', 'Interviews']
   ],
+  'ghazal-alagh': [
+    ['d2c brand consumer', 'Begin with one product that solves a real, personal problem, and earn trust before you add a range.', 'Interviews and Shark Tank India'],
+    ['marketing influencers content', 'Content and creators built early trust; performance marketing alone does not build a brand.', 'Interviews']
+  ],
+  'upasana-taku': [
+    ['profit frugal cost', 'Focus on unit economics and profitability early; it gives you control over your own timeline.', 'Interviews'],
+    ['regulation fintech rbi', 'In fintech, regulation is part of the product. Build compliance in from the start.', 'Interviews']
+  ],
+  'kiran-mazumdar-shaw': [
+    ['deep tech science biotech', 'Deep science takes decades; pick investors and partners who understand long timelines.', 'Interviews'],
+    ['women founders bias', 'Early on, banks would not lend to a young woman; persistence and results changed that.', 'Interviews']
+  ],
+  'neha-narkhede': [
+    ['open source developer', 'Let developers adopt freely; monetise reliability, security and operations for enterprises.', 'Talks and interviews'],
+    ['technical founder sales', 'Technical founders must learn to sell; the first customers are bought by the founder.', 'Interviews']
+  ],
+  'melanie-perkins': [
+    ['investors rejection pitch', 'Treat each investor no as feedback; refine the pitch around the objection.', 'Interviews'],
+    ['two step plan wedge', 'Plan big, start small: a two-step plan where step one funds and proves step two.', 'Interviews']
+  ],
+  'vijay-shekhar-sharma': [
+    ['payments upi platform', 'Platform shifts like demonetisation and UPI reward those already positioned for them.', 'Interviews'],
+    ['setback regulation', 'Regulatory setbacks force focus; fix the basics and rebuild trust.', 'Interviews']
+  ],
+  'ritesh-agarwal': [
+    ['young founder', 'Being young is an advantage: less to lose and more time to learn.', 'Interviews'],
+    ['restructure profit', 'When the market turns, focus on profitable cities and core business.', 'Interviews']
+  ],
+  'vivek-raghavan': [
+    ['ai india language', 'Indic languages and voice are the path for AI to reach a billion people.', 'Talks'],
+    ['public digital infrastructure', 'Aadhaar showed that open public rails let startups build on top at low cost.', 'Talks']
+  ],
+  'jensen-huang': [
+    ['flat org direct reports', 'Keep many direct reports and share reasoning openly so the whole company learns at once.', 'Interviews'],
+    ['resilience pain', 'Building a company was far harder than expected; resilience matters more than intelligence.', 'Stanford talk (2024)']
+  ],
+  'reid-hoffman': [
+    ['blitzscaling growth speed', 'Grow fast when network effects make the winner take most, and accept the mess that comes with it.', 'Blitzscaling (book)'],
+    ['network hiring', 'Your network is your best source of talent, advice and deals; invest in it before you need it.', 'The Start-up of You']
+  ],
+  'brian-chesky': [
+    ['founder mode details', 'Founders should know the details and review the work directly, not only through layers of managers.', 'YC talk (2024)'],
+    ['crisis layoffs', 'In a crisis, act fast, be generous to those leaving, and refocus on the core.', 'Interviews (2020)']
+  ],
+  'tobi-lutke': [
+    ['ai first memo headcount', 'Teams must show why AI cannot do a job before asking for more headcount.', 'Internal memo shared publicly (2025)'],
+    ['long term games', 'Play infinite games: optimise for decades, not quarters.', 'Interviews']
+  ],
   'elon-musk': [
     ['first principles thinking', 'Reason from first principles: break a problem into the basic physics and costs, then rebuild from there instead of copying what others do.', 'Interviews (TED 2013, others)'],
     ['hiring team talent', 'Hire for evidence of exceptional ability, not for degrees. Ask people to describe the hardest problem they solved and how.', 'Interviews'],
