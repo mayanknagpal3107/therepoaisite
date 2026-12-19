@@ -236,7 +236,6 @@ function launcher(btn) {
     ? `<span class="ra-app ra-soon" title="${esc(a.sub)}"><em>Soon</em><span class="g">${ic(a.icon)}</span>${esc(a.name)}</span>`
     : `<a class="ra-app ${cur === a.id ? 'on' : ''}" href="${a.href}" title="${esc(a.sub)}"><span class="g">${ic(a.icon)}</span>${esc(a.name)}</a>`;
   popover(btn, `<h4>Repo apps</h4><div class="ra-grid">${APPS.map(tile).join('')}</div>
-    ${U && U.admin ? `<div class="ra-hr"></div><h4>Admin</h4>${ADMIN.map(a => `<a class="ra-row" href="${a.href}">${ic(a.icon)}<span>${esc(a.name)}<small>${esc(a.sub)}</small></span></a>`).join('')}` : ''}
     <div class="ra-foot">${U ? 'One Repo account works across every app.' : '<a href="#" data-ra="signin" style="color:inherit">Sign in</a> once to use every Repo app.'}</div>`);
 }
 function accountMenu(btn) {
