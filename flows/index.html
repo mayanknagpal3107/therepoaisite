@@ -132,6 +132,9 @@ section { margin-top: clamp(56px, 8vw, 96px); scroll-margin-top: 140px; }
 @media (prefers-reduced-motion: reduce) { .jb.go, .jb.go::after { animation: none; } }
 .jb.shotb svg { width: 16px; height: 16px; }
 .jb.shotb[aria-expanded="true"] { border-color: var(--ink); }
+.jurl { display: flex; flex-direction: column; gap: 4px; margin: 12px 0 0; font-size: 13.5px; color: var(--mute); }
+.jurl code { font: 500 13px var(--mono); color: var(--ink); background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; margin-left: 4px; overflow-wrap: anywhere; }
+.jurl em { font-style: normal; margin-left: 4px; }
 .jb.sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
 .jnote { margin: 10px 0 0; font-size: 13.5px; color: var(--mute); }
 .thumb { display: block; width: 100%; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; padding: 0; margin: 2px 0 10px; background: var(--sunk); cursor: zoom-in; }
@@ -235,6 +238,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const NOM = '/nominate/?k=nm-demo.eyJuIjoiUml0dSBEZXNhaSIsIm8iOiJOb3J0aHN0YXIgQW5nZWxzIiwiYSI6W10sImwiOjMsImJ5IjoiUmVwbyB0ZWFtIn0';
 const J = [
   { id: 'awards', name: 'Founder applying for the Awards', shell: 'Full Repo', focus: false,
+    url: [['therepo.com/awards']],
     blurb: 'Hears about the Awards, applies for up to three, waits while KPMG and the jury read, and is shortlisted, wins or tries again next year.',
     arrives: 'Someone shared it with them on email or WhatsApp, or they found it online.',
     sees: 'All of Repo: Awards, Summit, Thesis, Originals, Second Brain, Ask Repo.',
@@ -258,6 +262,7 @@ const J = [
       { id: 'aw-give', ph: 'Beyond', t: 'Nominates the next cohort', tr: 'A nomination link the following year, for people who are not on the jury.', on: '/nominate/?k=<link>', shot: 'nominator-open', loop: 'Brings next year\u2019s applicants into Discover' }
     ] },
   { id: 'summit', name: 'Founder applying for the Summit', shell: 'Full Repo, then the Summit app', focus: false,
+    url: [['therepo.com/summit'], ['summit.therepo.com', 'Summit app, a PWA, once invited']],
     blurb: 'Applies for a seat at the invite-only Summit, joins the waitlist, shares to move up, and once invited lives in the Summit app.',
     arrives: 'Someone shared it with them on email or WhatsApp, or they found it online.',
     sees: 'All of Repo, their application and waitlist place. The Summit app once invited.',
@@ -284,6 +289,7 @@ const J = [
       { id: 'su-after', ph: 'Beyond', t: 'After the Summit', tr: 'Some get a circle invite; everyone keeps the platform and can nominate next year.', on: '/community/, /nominate/', shot: 'community-home', ho: ['Community journey', 'community'], loop: 'Their "I went" posts bring next year\u2019s founders' }
     ] },
   { id: 'brain', name: 'Founder using the Second Brain', shell: 'Full Repo', focus: false,
+    url: [['therepo.com/secondbrain']],
     blurb: 'Asks the second brains of founders who\u2019ve done it, picks up skills, and brings hard calls to a Wisdom Circle. Works whether they arrive here first or come from the Awards or the Summit.',
     arrives: 'Someone shared it with them on email or WhatsApp, or they found it online.',
     sees: 'All of Repo. The same account as the Awards and the Summit.',
@@ -323,6 +329,7 @@ const J = [
       { id: 'ci-intro', ph: 'Beyond', t: 'Asks for an introduction', tr: 'Repo asks the other person first; if both say yes, a WhatsApp group with the two of them.', on: '/community/#intros', shot: 'community-intro', loop: 'Members invite others, which starts a new Invite' }
     ] },
   { id: 'jury', name: 'Jury member', shell: 'Focus app · Jury', focus: true,
+    url: [['jury.therepo.com']],
     blurb: 'Reads dossiers, nominates people, confirms nominations and votes. Nothing else.',
     arrives: 'An invite on email.',
     sees: 'Only the Jury app: categories, nominees, dossiers, nominations, voting, results.',
@@ -339,6 +346,7 @@ const J = [
       { id: 'ju-results', ph: 'Results', t: 'Sees results', tr: 'The admin publishes. Grand Jury also approves, comments and tracks progress.', on: '/jury/#/jury/results', shot: 'jury-results', ho: ['Winners go to the circles', 'community'] }
     ] },
   { id: 'owner', name: 'Second Brain owner', shell: 'Their studio, plus Originals, Awards and Summit', focus: true,
+    url: [['brain.therepo.com/sridhar-vembu']],
     blurb: 'Someone who shares what they know. Repo drafts their second brain; they check the data, tell us how they speak and what they believe, add more if they like, and publish. Kept light on purpose.',
     arrives: 'An invite on email.',
     sees: 'Four tabs: Start here, Data sources (what we collected, add a source), Train your brain (voice, beliefs, belief cards, sample answers, publish) and Try it, to shape their brain\u2019s personality. Plus profile and settings, and Originals, the Awards and the Summit from the top bar.',
@@ -362,6 +370,7 @@ const J = [
       { id: 'ow-share', ph: 'Manage', t: 'Shares their /@username link', tr: '"Talk to my brain." They preview their public profile without seeing anyone else\u2019s.', on: '/@username', shot: 'owner-share', ho: ['Founders talk to it', 'brain'] }
     ] },
   { id: 'admin', name: 'Admin', shell: 'Admin portal (focus) + full site', focus: false,
+    url: [['therepo.com/admin']],
     blurb: 'The Repo team. Runs the Awards, Summit, nominations, Second Brains, Skills and Community from one portal.',
     arrives: 'The Admin link in the top bar. The portal hides the rest of Repo; "Back to site" takes them out.',
     sees: 'The admin portal, and the full Second Brain studio for any owner. The full site when they go back.',
@@ -379,6 +388,7 @@ const J = [
       { id: 'ad-comm', ph: 'Community', t: 'Invites and lets people in', tr: 'Creates invites, then checks WhatsApp, LinkedIn and ID.', on: '/admin/#community', shot: 'admin-community', ho: ['Community journey', 'community'] }
     ] },
   { id: 'nominator', name: 'Nomination from people who are not Jury', shell: 'Focus page · Nominate', focus: true,
+    url: [['therepo.com/nominate/ritu-desai']],
     blurb: 'An industry leader who isn\u2019t on the jury, with a private link to name people for the Awards.',
     arrives: 'A private link from the Repo admin.',
     sees: 'One page: who they can nominate, for which awards, and what they already sent.',
@@ -419,6 +429,7 @@ function renderJourneys() {
     return `<section id="${j.id}" style="--c:var(--c-${j.id})">
   <div class="jhead"><div><span class="tag"><span class="dot"></span>Journey ${ji + 1} · ${esc(j.shell)}</span><h2>${esc(j.name)}</h2>
     <div class="jacts">${j.live.map(([h, l], i) => `<a class="jb ${i ? '' : 'pri go'}" href="${h}" target="_blank" rel="noopener"><span>${l}</span>${OUT}</a>`).join('')}${shots.length ? `<button class="jb shotb" type="button" data-shots="${j.id}" aria-expanded="false">${CAM}<span>See journey through screenshots</span></button>` : ''}</div>
+    ${j.url ? `<p class="jurl">${j.url.map(([u, n]) => `<span>You land on <code>${esc(u)}</code>${n ? ` <em>${esc(n)}</em>` : ''}</span>`).join('')}</p>` : ''}
     ${j.note ? `<p class="jnote">${esc(j.note)}</p>` : ''}</div>
   <div class="facts"><div><small>Arrives from</small>${esc(j.arrives)}</div><div><small>Sees</small>${esc(j.sees)}</div>${j.never !== '-' ? `<div><small>Never sees</small>${esc(j.never)}</div>` : ''}</div></div>
   <ol class="cj">${PH.map((p, pi) => `<li class="cj-ph" id="${j.id}-${pi}"><span class="cj-pn">${pi + 1} · ${esc(p)}</span><div class="cj-rows">${j.steps.filter(s => s.ph === p).map(s => `<div class="cj-row ${s.off ? 'off' : ''}">
