@@ -24,7 +24,7 @@ These are the facts Ask Repo answers from. Everything here is already public on 
 
 ## The Repo Summit 2027 (/summit/)
 - "A working day with founders who've done it." One working day in Bengaluru, April–May 2027. Exact date to be confirmed. Venue is shared directly with invited founders.
-- Invite only, for the most serious builders: founders building companies now, from seed to Series B. Apply from anywhere in India and APAC.
+- Invite only, for the most serious builders: people building a company now, from the idea stage to scaled founders. Apply from anywhere in India and APAC.
 - How it works: you apply, a council reviews applications every two weeks, selected founders are invited. Applying doesn't guarantee a seat; there are only a few seats.
 - What you share when applying: who you are in your own words, proof of the idea you're working on, your GitHub commits, a short video, and behind the scenes of what you've done so far.
 - The day: working sessions (about ten founders and a host on a real decision), one-hour craft workshops (hiring, pricing, go-to-market), sector rooms, and one-on-ones matched ahead of the day. Full programme: to be confirmed.
@@ -193,9 +193,7 @@ Checked Every entry is checked against the criteria before a jury sees it.
 Shortlisted Category juries recommend the shortlist from every entry that clears the bar. Anyone can see who was chosen, and who backs them.
 Winners Award juries choose the winners and publish their reasons. If no entry clears the bar, no award is given.
 One Grand Jury Prize Chosen by the Grand Jury from across the whole shortlist.
-Juries come from outside Accel, and no Accel partner sits on a jury in 2027. A juror with a link to an entrant steps aside. There is no paid placement and no public vote. The work is the only way in.
 Recognised for the work, by people who’ve done it.
-Founders who have built companies in India, specialists in each craft, global leaders and partners from other firms. Each juror is chosen for the time they’ll give to the work.
 Juror to be announced Role · what they’ve built
 Juror to be announced Role · what they’ve built
 Juror to be announced Role · what they’ve built
@@ -306,7 +304,7 @@ Pass it on. Share what you learn with the founders who come after you.
 Meet the hosts
 04 · Who it’s for
 Invite only. A few seats.
-For the most serious builders: people building companies, from seed to Series B.
+For the most serious builders: people building a company, from the idea stage to scaled founders.
 You apply, a council selects, then you’re invited. Applying doesn’t get you a seat.
 Apply from anywhere in India and APAC.
 What you’ll share
@@ -326,7 +324,7 @@ The Summit One working day in Bengaluru, invite only.
 05 · Top questions
 Before you apply.
 Who can apply?
-The most serious builders: founders building companies now, from seed to Series B. The Summit is invite only. See how it works.
+The most serious builders: people building a company now, from the idea stage to scaled founders. The Summit is invite only. See how it works.
 Does it cost anything?
 to be confirmed
 How are founders selected?
@@ -364,16 +362,9 @@ An AI documentary in two parts Working title
 The Next Kind of Company
 India is about to build companies it has never built before. This is the film of the people trying, filmed in their offices, not on stages.
 Two episodes. No talking heads reading slides.
-We followed founders building AI from India through the months they don’t post about: the bet, the doubt, the room where it was decided. What you see is what they told us when the usual answers ran out.
-Format Two episodes, about 40 minutes each
-Status Episode 1 in the final edit
-Premiere date to be confirmed
 02 The show
 Off the Record.
 One founder. One decision they have never talked about in public. One hour to take it apart: what they knew, what they feared, what they would do now.
-01 The decision A real call, with the real numbers, picked by the founder.
-02 The room Told with someone who was there: a co-founder, an investor, the first hire.
-03 The playbook What it means for you, written up after, so it compounds in the archive.
 Pilot episode coming
 Pilot · case file 001 OFF THE RECORD
 The founder
@@ -410,9 +401,6 @@ Four pieces this year
 Conversations from behind the scenes
 The decision, with the doubt left in
 Made for the next founder
-Everyone Trailers and the map Watch the trailers and explore the market map, no sign-in.
-Signed in Full episodes Every episode and the full report, with one Repo account.
-The circles First, and deeper Shortlisted and winning founders see it first, with the data and conversations behind it.
 05 The archive
 Before Originals, there was SeedToScale.
 Years of founder stories, series and playbooks from the SeedToScale library. It moves into the Repo, and it’s where every new piece will live after release.

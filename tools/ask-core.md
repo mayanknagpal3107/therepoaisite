@@ -24,7 +24,7 @@ These are the facts Ask Repo answers from. Everything here is already public on 
 
 ## The Repo Summit 2027 (/summit/)
 - "A working day with founders who've done it." One working day in Bengaluru, April–May 2027. Exact date to be confirmed. Venue is shared directly with invited founders.
-- Invite only, for the most serious builders: founders building companies now, from seed to Series B. Apply from anywhere in India and APAC.
+- Invite only, for the most serious builders: people building a company now, from the idea stage to scaled founders. Apply from anywhere in India and APAC.
 - How it works: you apply, a council reviews applications every two weeks, selected founders are invited. Applying doesn't guarantee a seat; there are only a few seats.
 - What you share when applying: who you are in your own words, proof of the idea you're working on, your GitHub commits, a short video, and behind the scenes of what you've done so far.
 - The day: working sessions (about ten founders and a host on a real decision), one-hour craft workshops (hiring, pricing, go-to-market), sector rooms, and one-on-ones matched ahead of the day. Full programme: to be confirmed.

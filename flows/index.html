@@ -31,15 +31,24 @@ h2 { font: 500 clamp(26px, 3.4vw, 36px)/1.1 var(--font); letter-spacing: -.03em;
 section { margin-top: clamp(56px, 8vw, 96px); scroll-margin-top: 140px; }
 
 /* persona chips */
-.who { position: sticky; top: 64px; z-index: 20; display: flex; gap: 8px; overflow-x: auto; padding: 12px 0; margin: 0 0 8px; background: var(--pg); scrollbar-width: none; }
-.who::-webkit-scrollbar { display: none; }
-.who a { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px 0 12px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: 15px; white-space: nowrap; }
-.who a:hover { border-color: var(--ink); }
-.who a.on { background: var(--ink); color: var(--pg); border-color: var(--ink); }
+.who { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 8px 0 28px; }
+.who a { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 150px; padding: 18px 18px 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; overflow: hidden; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.who a::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); opacity: .85; }
+.who a .wn { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); display: flex; align-items: center; gap: 8px; }
+.who a b { font-weight: 500; font-size: 18px; line-height: 1.25; letter-spacing: -.01em; }
+.who a small { font-size: 13px; line-height: 1.4; color: var(--mute); }
+.who a .wgo { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--c); }
+.who a .wgo svg { width: 14px; height: 14px; transition: transform .2s; }
+.who a:hover { border-color: var(--ink); transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(0,0,0,.35); }
+.who a:hover .wgo svg { transform: translateX(3px); }
+.who a:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.who a.on { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); background: color-mix(in srgb, var(--c) 8%, var(--card)); }
+.who a.on .wgo { color: var(--ink); }
+@media (max-width: 1000px) { .who { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .who { gap: 8px; } .who a { min-height: 128px; padding: 14px; } .who a b { font-size: 16px; } .who a small { display: none; } }
+@media (prefers-reduced-motion: reduce) { .who a, .who a .wgo svg { transition: none; } .who a:hover { transform: none; } }
 #journeys > section { display: none; margin-top: 28px; } #journeys > section.on { display: block; }
-@media (min-width: 900px) { .who { flex-wrap: wrap; overflow: visible; } }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
-@media (max-width: 560px) { .who { top: 60px; } }
 
 /* system map */
 .map { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -254,7 +263,7 @@ const J = [
     live: [['/summit/', 'Start application']],
     steps: [
       { id: 'su-hear', ph: 'Discover', t: 'Sees someone going', tr: 'A founder\u2019s "I\u2019m going" card on LinkedIn, X or WhatsApp, or a Repo Original.', on: 'Social, /originals/', shot: 'summitapp-share' },
-      { id: 'su-page', ph: 'Discover', t: 'Reads the Summit page', tr: '"A working day with founders who\u2019ve done it." Invite only, seed to Series B.', on: '/summit/', shot: 'founder-summit' },
+      { id: 'su-page', ph: 'Discover', t: 'Reads the Summit page', tr: '"A working day with founders who\u2019ve done it." Invite only, for people building a company, from the idea stage to scaled founders.', on: '/summit/', shot: 'founder-summit' },
       { id: 'su-signin', ph: 'Join', t: 'Presses Apply, then signs in', tr: 'Apply on the Summit page. One Repo account: LinkedIn, ChatGPT or email. Already signed in? This step is skipped.', on: '/summit/apply/', shot: 'summit-signin' },
       { id: 'su-mode', ph: 'Apply', t: 'Sees what Repo knows, picks how to apply', tr: 'Their name, role, company and city from sign-in or an Awards application. Then talk it through with AI, fill in the form, or draft it with their own ChatGPT or Claude.', on: '/summit/apply/', shot: 'summit-mode' },
       { id: 'su-ai', ph: 'Apply', t: 'Talks it through', tr: 'AI mode asks only what\u2019s still empty, by voice or text, and fills the form as they go.', on: '/summit/apply/ (AI mode)', shot: 'summit-ai' },
@@ -383,7 +392,7 @@ const COLS = [['Repo menu', ''], ['Apps launcher', ''], ['Ask Repo', ''], ['Orig
 const SEES = { awards: [1, 1, 1, 1, 1, 1, 0], summit: [1, 1, 1, 1, 1, 1, 0], brain: [1, 1, 1, 1, 1, 1, 0], community: [1, 1, 1, 1, 1, 1, 0], jury: [0, 0, 0, 0, 0, 0, 0], owner: [1, 0, 0, 1, 1, 0, 0], admin: [1, 1, 0, 1, 1, 1, 1], nominator: [0, 0, 0, 0, 0, 0, 0] };
 const OWN = { awards: 'The whole site and their application', summit: 'The whole site, their waitlist place, then the Summit app', brain: 'The whole site', community: 'All of Repo, plus upgraded Second Brain and Originals, the community forum, the WhatsApp group, a profile on Repo and closed-door events', jury: 'Jury app', owner: 'Their studio to shape their brain\u2019s personality, plus Originals, the Awards and the Summit', admin: 'Admin portal with Back to site, and the full owner studio', nominator: 'One nomination page' };
 
-document.getElementById('who').innerHTML = J.map(j => `<a href="#${j.id}" role="tab" style="--c:var(--c-${j.id})"><span class="dot"></span>${esc(j.name)}</a>`).join('');
+document.getElementById('who').innerHTML = J.map((j, i) => `<a href="#${j.id}" role="tab" style="--c:var(--c-${j.id})"><span class="wn"><span class="dot"></span>Journey ${i + 1}</span><b>${esc(j.name)}</b><small>${esc(j.shell)}</small><span class="wgo"><span>See this journey</span>${ARR}</span></a>`).join('');
 document.getElementById('mx').innerHTML = `<thead><tr><th>Person</th>${COLS.map(c => `<th>${c[0]}</th>`).join('')}<th>Their own app</th></tr></thead><tbody>${J.map(j => `<tr><td><span style="display:inline-flex;gap:8px;align-items:center;--c:var(--c-${j.id})"><span class="dot"></span>${esc(j.name)}</span></td>${(SEES[j.id] || COLS.map(() => '?')).map(v => v === '?' ? '<td class="own">tbc</td>' : `<td>${v ? '<span class="y" aria-label="Yes"></span>' : '<span class="n" aria-label="No"></span>'}</td>`).join('')}<td class="own">${OWN[j.id]}</td></tr>`).join('')}</tbody>`;
 
 const SHOT = id => `/flows/shots/${id}.jpg`;
@@ -452,11 +461,11 @@ document.addEventListener('click', e => { const g = e.target.closest('[data-gal]
 /* chips are tabs: one journey at a time (Mayank, 19 Dec). #<journey> opens it; #<journey>-<n> opens it at that phase. */
 function select(scroll) {
   const h = location.hash.slice(1), m = h.match(/^([a-z]+)(?:-(\d+))?$/), j = m && J.find(x => x.id === m[1]) ? m[1] : J[0].id;
-  document.querySelectorAll('#who a').forEach(c => { const on = c.getAttribute('href') === '#' + j; c.classList.toggle('on', on); c.setAttribute('aria-selected', on); if (on && scroll) c.scrollIntoView({ block: 'nearest', inline: 'center' }); });
+  document.querySelectorAll('#who a').forEach(c => { const on = c.getAttribute('href') === '#' + j; c.classList.toggle('on', on); c.setAttribute('aria-selected', on); const g = c.querySelector('.wgo span'); if (g) g.textContent = on ? 'Showing below' : 'See this journey'; });
   document.querySelectorAll('#journeys > section').forEach(sec => sec.classList.toggle('on', sec.id === j));
   if (!scroll) return;
   const el = m && m[2] != null ? document.getElementById(h) : document.getElementById('journeys');
-  if (el) { const y = el.getBoundingClientRect().top + scrollY - document.getElementById('who').offsetHeight - 84; scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }
+  if (el) { const y = el.getBoundingClientRect().top + scrollY - 84; scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }
 }
 function observe() { select(false); }
 addEventListener('hashchange', () => select(true));
