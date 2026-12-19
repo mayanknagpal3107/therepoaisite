@@ -67,12 +67,17 @@ const R = {
   founder: { account: null, steps: {
     'founder-home': async p => { await go(p, '/', 400); await p.mouse.wheel(0, 1); await p.keyboard.press('Shift'); await wait(1600); await p.evaluate(() => scrollTo(0, 0)); await wait(400); },
     'founder-ask': p => go(p, '/ask/', 900),
-    'awards-page': p => go(p, '/awards/', 1000),
+    'awards-page': p => go(p, '/awards/', 2600),
     'founder-award': p => go(p, '/awards/categories/builder-of-the-year/', 900),
+    'awards-apply-landing': p => go(p, '/awards/apply/?award=builder-of-the-year', 1200),
+    'awards-login': async p => { await p.click('[data-act=sso][data-via=LinkedIn]'); await wait(700); },
     'founder-signin': async p => { await go(p, '/awards/', 600); await p.evaluate(() => Repo.signIn()); await wait(500); },
     'founder-apply': async p => { await p.evaluate(a => localStorage.setItem('repo-account', JSON.stringify(a)), AISHA); await go(p, '/awards/apply/?award=builder-of-the-year', 9000); },
+    'awards-consent': async p => { await p.click('[data-act=profile-ok]'); await wait(900); },
+    'awards-mode': async p => { await p.click('[data-act=consent-ok]'); await wait(900); },
+    'awards-form': async p => { await p.click('[data-act=pick-mode][data-mode=form]'); await wait(1200); },
     'awards-done': async p => { await p.evaluate(() => { RepoProfile.setApp('awards', { stage: 'done', cats: ['builder-of-the-year', 'first-angel-cheque'], ref: 'RA27-K4Q2M', submittedAt: new Date().toISOString() }); }); await go(p, '/awards/apply/', 1500); },
-    'founder-summit': p => go(p, '/summit/', 1000),
+    'founder-summit': p => go(p, '/summit/', 2600),
     'founder-learn': p => go(p, '/second-brain/', 1200),
     'founder-handle': p => go(p, '/@sridharvembu', 1200),
     'founder-invited': p => go(p, '/community/?invite=RC-OUTER-4M9P', 700)
@@ -145,6 +150,7 @@ const R = {
   } },
   summit: { account: null, steps: {
     'summit-signin': p => go(p, '/summit/apply/', 900),
+    'summit-login': async p => { await p.click('[data-act=sso][data-via=LinkedIn]'); await wait(700); },
     'summit-mode': async p => { await p.evaluate(a => localStorage.setItem('repo-account', JSON.stringify(a)), AISHA); await go(p, '/summit/apply/', 4200); },
     'summit-profile': async p => { await p.click('[data-act=pick][data-mode=form]'); await wait(4200); await p.fill('[data-profile="person.phone"]', '+91 98450 21734'); await wait(300); },
     'summit-stage': async p => { await p.click('.nav-b .go.pri'); await wait(300); await p.click('[data-stage=seed]'); await wait(400); },

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T09:32:39.871Z",
+ "at": "2026-12-19T09:36:07.043Z",
  "shots": [
   "admin-awards",
   "admin-brains",
@@ -10,7 +10,12 @@
   "admin-skills",
   "admin-summit",
   "admin-summit-app",
+  "awards-apply-landing",
+  "awards-consent",
   "awards-done",
+  "awards-form",
+  "awards-login",
+  "awards-mode",
   "awards-page",
   "brain-chat",
   "brain-circle",
@@ -67,6 +72,7 @@
   "summit-build",
   "summit-eco",
   "summit-invited",
+  "summit-login",
   "summit-mode",
   "summit-profile",
   "summit-proof",
