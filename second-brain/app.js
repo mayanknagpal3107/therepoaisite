@@ -186,12 +186,27 @@ function talkToReal(p, preset) {
 }
 
 /* ---------- share ---------- */
+function loadQR(cb) { if (window.qrcode) return cb(); const s = document.createElement('script'); s.src = '/kit/qrcode.js'; s.onload = cb; s.onerror = cb; document.head.appendChild(s); }
+function qrSvg(text) { if (!window.qrcode) return `<svg class="qr" viewBox="0 0 29 29" shape-rendering="crispEdges">${qr(text)}</svg>`; const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }).replace('<svg ', '<svg class="qr" '); }
 function shareTwin(p) {
-  const url = handleUrl(p);
-  modal(`<svg class="qr" viewBox="0 0 29 29" shape-rendering="crispEdges">${qr(p.id)}</svg><h3>${esc(p.n)}\u2019s second brain</h3><p class="sub">${esc(p.role)}</p>
-    <div class="copy"><span>${esc(url)}</span><button class="btn soft sm" id="cp">${ic('copy')}Copy</button></div>
-    <div class="share-row">${['chat', 'mail', 'link', 'share'].map(i => `<button class="circ" aria-label="Share">${ic(i)}</button>`).join('')}</div>`);
-  $('#cp').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); toast('Link copied'); };
+  const url = handleUrl(p), handle = '@' + p.h, first = p.n.split(' ')[0];
+  const text = `Talk to ${first}\u2019s brain on Repo`;
+  const enc = encodeURIComponent, links = [
+    ['WhatsApp', `https://wa.me/?text=${enc(text + ' ' + url)}`, '#25D366', 'W'],
+    ['X', `https://x.com/intent/post?text=${enc(text)}&url=${enc(url)}`, '#111', 'X'],
+    ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`, '#0A66C2', 'in'],
+    ['Email', `mailto:?subject=${enc(text)}&body=${enc(url)}`, '#5f6368', '@']];
+  loadQR(() => {
+    const m = modal(`<div class="sh-card"><div class="sh-who">${av(p, 56)}<div><b>${esc(p.n)}</b><span class="sh-h">${esc(handle)}</span></div></div>
+      <div class="sh-qr">${qrSvg(url)}</div>
+      <p class="sub" style="margin:0">Scan to talk to ${esc(first)}\u2019s brain</p></div>
+      <div class="copy"><span>${esc(url.replace(/^https?:\/\//, ''))}</span><button class="btn soft sm" id="cp">${ic('copy')}Copy</button></div>
+      <div class="share-row">${navigator.share ? `<button class="btn dark sm" id="nshare">${ic('share')}Share</button>` : ''}${links.map(([n, h, c, l]) => `<a class="sh-l" href="${h}" target="_blank" rel="noopener" aria-label="Share on ${n}"><i style="background:${c}">${l}</i><span>${n}</span></a>`).join('')}</div>
+      <p class="fine">Demo second brain from public sources; not affiliated with or endorsed by ${esc(p.n)}.</p>`, 'share-m');
+    typeof loadPhotos === "function" && loadPhotos(m);
+    $('#cp', m).onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Link copied'), () => { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('Link copied'); }); };
+    const ns = $('#nshare', m); if (ns) ns.onclick = () => navigator.share({ title: text, text, url }).catch(() => {});
+  });
 }
 /* ---------- take this brain to where you work ---------- */
 const MCP_HOW = 'Add the URL below as a custom connector (MCP). Then ask: \u201cWhat would {f} do about my pricing?\u201d';

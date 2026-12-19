@@ -221,6 +221,7 @@ function route() {
 window.addEventListener('hashchange', route);
 route();
 })();
+document.addEventListener('click', e => { const c = e.target.closest('.tw'); if (c && !e.target.closest('a,button')) { const l = c.querySelector('a.btn'); if (l) location.href = l.href; } });
 document.addEventListener('click', e => { const b = e.target.closest('#ddMore'); if (!b) return; const hid = [...document.querySelectorAll('#ddg .dd-more')]; hid.slice(0, 4).forEach(x => x.classList.remove('dd-more')); if (hid.length <= 4) b.parentNode.remove(); });
 </script>
 </body>

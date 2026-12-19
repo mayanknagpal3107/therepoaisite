@@ -630,3 +630,18 @@ a.qs, a.dd, a.who-chip, a.cl-item, a.task, .pv a.head, a.opt { text-decoration: 
   .rn .mid .top-back { padding: 0 9px; margin-right: 6px; } .your-chats { padding: 0 10px; margin-left: 6px; }
   .fab { bottom: 22px; }
 }
+/* whole person card is clickable (stretched link) */
+.tw { position: relative; cursor: pointer; transition: transform .2s var(--ease); }
+.tw:hover { transform: translateY(-3px); }
+/* share sheet: real QR, name, @handle */
+.prof .share { z-index: 3; }
+.share-m .sh-card { text-align: center; padding: 6px 0 14px; }
+.share-m .sh-who { display: flex; align-items: center; gap: 12px; justify-content: center; text-align: left; }
+.share-m .sh-who b { font-weight: 500; font-size: 18px; display: block; }
+.share-m .sh-h { font-family: var(--mono); font-size: 13px; color: var(--t-blue); }
+.share-m .sh-qr { width: 200px; height: 200px; margin: 16px auto 10px; padding: 10px; background: #fff; border-radius: 18px; border: 1px solid var(--t-line-2); }
+.share-m .sh-qr svg { width: 100%; height: 100%; display: block; }
+.share-m .share-row { flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.sh-l { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--t-mute); font-size: 11px; width: 58px; }
+.sh-l i { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-style: normal; font-weight: 600; font-size: 14px; }
+.share-m .fine { font-size: 11px; color: var(--t-faint); text-align: center; margin: 12px 0 0; }
