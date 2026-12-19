@@ -491,3 +491,28 @@ body.ev-summit { --sp-k: #570729; --sp-p: #42cbfb; --sp-w: #a8e6fd; --sp-f: #b55
 .sp-list:not([data-f=all]) li { display: none; }
 .sp-list[data-f=keynote] li.keynote, .sp-list[data-f=panel] li.panel, .sp-list[data-f=workshop] li.workshop, .sp-list[data-f=fireside] li.fireside { display: grid; }
 @media (max-width: 700px) { .sp-list { display: block; } .sp-ring text { display: none; } }
+
+/* agenda: the four kinds of room */
+.ag-rooms { list-style: none; margin: 28px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ag-rooms li { display: grid; gap: 6px; align-content: start; padding: 16px; border: 1px solid var(--pg-line); border-radius: 14px; background: var(--pg-card); }
+.ag-rooms .viz { margin-bottom: 8px; }
+.ag-rooms b { font: 500 17px/1.25 var(--font); letter-spacing: -.015em; }
+.ag-rooms span { font-size: 14px; line-height: 1.45; color: var(--pg-ink-2); }
+@media (max-width: 860px) { .ag-rooms { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .ag-rooms { grid-template-columns: 1fr; } }
+
+/* the Summit app, once you're in */
+.sa-shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); margin-top: 36px; }
+.sa-shots figure { margin: 0; display: grid; gap: 14px; }
+.sa-ph { border-radius: 30px; padding: 7px; background: var(--pg-ink); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .35); }
+.sa-ph img { display: block; width: 100%; height: auto; border-radius: 24px; }
+.sa-ph .dk { display: none; }
+:root[data-theme=dark] .sa-ph { background: #2a2a2e; }
+:root[data-theme=dark] .sa-ph .lt { display: none; }
+:root[data-theme=dark] .sa-ph .dk { display: block; }
+.sa-shots figcaption b { display: block; font: 500 17px var(--font); }
+.sa-shots figcaption span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--pg-ink-2); }
+@media (max-width: 860px) { .sa-shots { grid-template-columns: repeat(4, 72%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; } .sa-shots figure { scroll-snap-align: start; } }
+.ag-rooms .viz { display: flex; flex-wrap: wrap; gap: 4px; }
+.ag-rooms .viz i { width: 12px; height: 12px; background: var(--pg-ink); }
+.ag-rooms .viz i.h { background: var(--ev-acc); }

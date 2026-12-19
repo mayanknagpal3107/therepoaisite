@@ -17,7 +17,7 @@ export const AGENDA = [
     [['Zoya Siddiqui', 'Co-founder', 'Ledgerly'], ['Rehan Shaikh', 'Head of Sales', 'Parcelwise'], ['Aditya Rao', 'Head of Talent', 'Tessera']]],
   ['14:45', 'panel', 'AI in a regulated sector', 'Shipping AI where a wrong answer has a regulator attached: health, money and law.',
     [['Priya Natarajan', 'Founder & CEO', 'Clausewise'], ['Kabir Anand', 'CTO', 'Medisure'], ['Meher Gill', 'General Counsel', 'Northpay']]],
-  ['15:30', 'break', 'Coffee'],
+  ['15:30', 'break', 'Coffee and one-on-ones'],
   ['16:00', 'panel', 'Global from India', 'Selling to the world from day one: the first ten customers abroad, and the team that wins them.',
     [['Isha Bhandari', 'Founder', 'Northfield Studio'], ['Karan Sethi', 'Co-founder & CEO', 'Parcelwise']]],
   ['17:00', 'keynote', 'What the next decade asks of founders', 'A closing talk on craft, patience and the companies worth building.',
@@ -29,7 +29,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const ini = n => n.split(' ').map(w => w[0]).slice(0, 2).join('');
 const DATE = '<span class="tbc">April–May 2027 · date to come</span>';
 
-export function agendaHTML(n) {
+export function agendaHTML(n, rooms = '') {
   let opened = false;
   const rows = AGENDA.map(([t, ty, title, desc, sp]) => {
     if (ty === 'break') return `<li class="ag-row brk"><time>${t}</time><span class="ag-t">${esc(title)}</span></li>`;
@@ -45,6 +45,8 @@ export function agendaHTML(n) {
     <div class="wrap">
       <p class="eyebrow"><b>${n}</b> · Agenda</p>
       <h2>Summit 2027 <em>agenda.</em></h2>
+      <p class="lede">A day of work, built around what you’re building. Four kinds of room run through it.</p>
+      ${rooms}
       <div class="ag-bar"><p class="ag-day">Bengaluru · ${DATE}</p><span class="ag-note">All times in IST</span><button class="ag-all" type="button" aria-pressed="false">Expand all</button></div>
       <ol class="ag">
       ${rows}

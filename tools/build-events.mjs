@@ -324,7 +324,7 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
       <h1 id="t" data-rise>A working day with founders <span data-a>who’ve done it.</span></h1>
       <p class="sub">Invite only, for the most serious builders.</p>
       <ul class="strip"><li>Invite only</li><li>April–May 2027, Bengaluru</li><li>Exact date&nbsp;<span class="tbc">to be confirmed</span></li></ul>
-      <div class="btns"><button class="go pri" type="button" data-apply>Apply ${GO}</button><a class="go alt" href="#day">See the day</a></div>
+      <div class="btns"><button class="go pri" type="button" data-apply>Apply ${GO}</button><a class="go alt" href="#agenda">See the agenda</a></div>
     </div>
     <div class="hero-art"><div class="art" data-mosaic><div class="em"><span class="lockup" style="--lk-bg:var(--ev-d)"><img src="/kit/logo/repo.svg" alt=""><b>Summit</b></span></div></div></div>
   </section>
@@ -346,27 +346,29 @@ write('summit/index.html', head({ title: 'The Repo Summit 2027 · A working day 
           <div class="room-key"><span class="h">The host</span><span>Founders</span></div>
         </div>
       </div>
-      <p class="after"><a class="more" href="#day">See the day ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
+      <p class="after"><a class="more" href="#agenda">See the agenda ${GO.replace('<svg', '<svg width="15" height="15"')}</a></p>
     </div>
   </section>
 
-  <!-- Fold 3 · The day -->
-  <section class="sec" id="day">
+${agendaHTML('02', `<ol class="ag-rooms">
+        <li>${viz(11, 1)}<b>Working sessions</b><span>About ten founders and a host, working through a real decision together.</span></li>
+        <li>${viz(8, 1)}<b>Craft workshops</b><span>One hour on a single craft, such as hiring, pricing or go-to-market.</span></li>
+        <li>${viz(12, 3)}<b>Sector rooms</b><span>Rooms by sector, for questions specific to your market.</span></li>
+        <li>${viz(2, 1)}<b>One-on-ones</b><span>Matched ahead of the day with people relevant to what you’re building.</span></li>
+      </ol>`)}${speakersHTML('03')}
+  <!-- Fold · Once you're in: the Summit app -->
+  <section class="sec" id="app">
     <div class="wrap">
-      <p class="eyebrow"><b>02</b> · The day</p>
-      <h2>The <em>day.</em></h2>
-      <p class="lede">A day of work, built around what you’re building.</p>
-      <ol class="day">
-        <li><h3>Working sessions</h3><div><p>About ten founders and a host, working through a real decision together.</p>${viz(11, 1)}</div></li>
-        <li><h3>Craft workshops</h3><div><p>One hour sessions on a single craft, such as hiring, pricing or go-to-market.</p>${viz(8, 1)}</div></li>
-        <li><h3>Sector rooms</h3><div><p>Rooms by sector, for questions specific to your market.</p>${viz(12, 3)}</div></li>
-        <li><h3>One-on-ones</h3><div><p>Conversations matched ahead of the day with people relevant to what you’re building.</p>${viz(2, 1)}</div></li>
-      </ol>
-      <div class="btns after"><a class="more" href="#" data-soon="The full programme is coming soon.">See the full programme ${GO.replace('<svg', '<svg width="15" height="15"')}</a><button class="go pri" type="button" data-apply>Apply</button></div>
+      <p class="eyebrow"><b>04</b> · Once you’re in</p>
+      <h2>Selected founders get <em>the Summit app.</em></h2>
+      <p class="lede">Your pass, your day and the people worth meeting, in one place from the moment you’re invited.</p>
+      <div class="sa-shots">
+        ${[['today', 'Today', 'An AI guide, what’s on now and what’s recommended for you.'], ['people', 'People', 'Swipe to meet, with the reason you two should talk.'], ['feed', 'Updates', 'One timeline: the Repo team, your rooms, and WhatsApp, X and LinkedIn.'], ['you', 'You', 'Your pass, agenda, meetings and the venue.']].map(([k, t, d]) => `<figure><div class="sa-ph"><img class="lt" src="/summit/shots/${k}-light.jpg" alt="The Summit app, ${t} screen" loading="lazy" width="390" height="844"><img class="dk" src="/summit/shots/${k}-dark.jpg" alt="" loading="lazy" width="390" height="844"></div><figcaption><b>${t}</b><span>${d}</span></figcaption></figure>`).join('')}
+      </div>
+      <p class="ag-ill">Screens from the demo app. Real names and sessions appear once the programme is set.</p>
     </div>
   </section>
 
-${agendaHTML('03')}${speakersHTML('04')}
   <!-- Fold 4 · The hosts, and what the day asks of you -->
   <section class="sec tight" id="hosts">
     <div class="wrap">
@@ -432,7 +434,7 @@ ${agendaHTML('03')}${speakersHTML('04')}
     <img class="mark" src="/kit/logo/repo.svg" alt="">
     <p class="big">Learn from the best. <span data-a>Let it compound.</span></p>
     <p class="line">Invite only. A council reviews applications every two weeks.</p>
-    <div class="btns"><button class="go pri" type="button" data-apply>Apply</button><a class="go alt" href="#day">See the day</a></div>
+    <div class="btns"><button class="go pri" type="button" data-apply>Apply</button><a class="go alt" href="#agenda">See the agenda</a></div>
 ${foot()}  </section>
 </main>
 ` + mbar(`Invite only · a few seats`) + tail('summit', 'Summit'));
