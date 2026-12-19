@@ -616,3 +616,17 @@ a.qs, a.dd, a.who-chip, a.cl-item, a.task, .pv a.head, a.opt { text-decoration: 
 .skcard .circ { margin-top: auto; align-self: flex-end; }
 #sk { grid-auto-columns: calc((100% - 32px) / 3); }
 @media (max-width: 900px) { #sk { grid-auto-columns: 82%; } }
+
+/* top bar: back + Your chats (rail removed) */
+.rn .mid .top-back { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--t-line-2); color: var(--t-ink); text-decoration: none; font-size: 14px; margin-right: 10px; flex: none; }
+.rn .mid .top-back .tip { display: none; }
+.rn .mid .top-back:hover { background: var(--t-sunk); }
+.your-chats { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; color: var(--t-ink); text-decoration: none; font-size: 14px; margin-left: 10px; flex: none; background: var(--t-sunk); }
+.your-chats:hover, .your-chats.on { background: var(--t-blue-bg); color: var(--t-blue); }
+.your-chats svg { width: 16px; height: 16px; }
+.your-chats i { font-style: normal; font-size: 11px; background: var(--t-blue); color: #fff; min-width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; padding: 0 5px; }
+@media (max-width: 760px) {
+  .rn .mid .top-back .lbl, .your-chats span { display: none; }
+  .rn .mid .top-back { padding: 0 9px; margin-right: 6px; } .your-chats { padding: 0 10px; margin-left: 6px; }
+  .fab { bottom: 22px; }
+}
