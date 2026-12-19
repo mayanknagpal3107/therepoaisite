@@ -173,8 +173,12 @@ const R = {
     'summitapp-summary': async p => { await p.click('.v-bar [data-go=summary]'); await wait(500); },
     'summitapp-today': async p => { await p.click('[data-act=mine]'); await wait(300); await p.click('[data-ask]'); await wait(3200); },
     'summitapp-people': async p => { await p.click('.tabs [data-tab=people]'); await wait(500); },
-    'summitapp-updates': async p => { await p.click('[data-act=meet]'); await wait(3400); await p.click('.tabs [data-tab=feed]'); await wait(500); },
-    'summitapp-you': async p => { await p.click('.tabs [data-tab=you]'); await wait(500); }
+    'summitapp-updates': async p => { await p.click('[data-act=meet]'); await wait(3400); await p.click('.sx-top [data-tab=feed]'); await wait(500); },
+    'summitapp-you': async p => { await p.click('.tabs [data-tab=you]'); await wait(500); },
+    'summitapp-agenda': async p => { await p.click('.tabs [data-tab=agenda]'); await wait(500); await p.click('.g-s[data-ses=s3]'); await wait(500); },
+    'summitapp-meetings': async p => { await p.keyboard.press('Escape'); await p.click('.tabs [data-tab=meet]'); await wait(500); },
+    'summitapp-scan': async p => { await p.click('.sx-top [data-act=scan]'); await wait(600); },
+    'summitapp-ai': async p => { await p.keyboard.press('Escape'); await p.click('.tabs [data-tab=you]'); await wait(300); await p.click('.tabm [data-tab=ai]'); await wait(300); await p.click('[data-ai=claude]'); await wait(400); await p.click('[data-ok]'); await wait(300); await p.click('[data-try]'); await wait(400); await p.evaluate(() => document.querySelector('.try').scrollIntoView({ block: 'center' })); await wait(3400); }
   } }
 };
 
