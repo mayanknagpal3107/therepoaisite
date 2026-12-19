@@ -26,6 +26,18 @@
    strips the Repo platform: no apps launcher, no links to other apps in the account
    menu, a sign-in sheet without the app chips, and no "Tell us about you" step.
    ===================================================================== */
+/* Keep the connection to the site warm. Measured 19 Dec 2026 in Mayank's Chrome: after about a
+   minute idle, the next click waited exactly 10 s on a dropped connection before Chrome opened a
+   new one. A tiny cached HEAD every 25 s while the tab is visible keeps the connection alive, and
+   returning to the tab re-warms it before the next click. */
+(() => {
+  if (window.__repoWarm || location.protocol !== 'https:') return; window.__repoWarm = 1;
+  let last = Date.now();
+  const ping = () => { last = Date.now(); fetch('/kit/logo/repo.svg', { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' }).catch(() => {}); };
+  setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - last > 24e3) ping(); }, 25e3);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - last > 20e3) ping(); });
+  addEventListener('pageshow', e => { if (e.persisted) ping(); });
+})();
 (() => {
 if (window.Repo) return;
 const KEY = 'repo-account';
