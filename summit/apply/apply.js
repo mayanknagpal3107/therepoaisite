@@ -321,7 +321,7 @@ const shareUrl = () => `${location.origin}/summit/?ref=${refCode()}`;
 function renderDone() {
   const first = (RP.val('person.name') || Repo.user().name || '').split(' ')[0];
   let rev = ''; try { rev = ((JSON.parse(localStorage.getItem('repo-summit-review') || '{}'))[(RP.val('person.email') || '').toLowerCase()] || {}).status || ''; } catch {}
-  const p = placeNow(), b = Math.ceil(p / BATCH), total = S.total, approved = S.status === 'approved' || rev === 'invited';
+  const p = placeNow(), b = Math.min(3, Math.ceil(p / BATCH)), total = S.total, approved = S.status === 'approved' || rev === 'invited';
   const toB1 = Math.max(0, p - BATCH);
   A.className = 'sa sa-done';
   A.innerHTML = siteNav() + `<main class="dn">
@@ -331,8 +331,7 @@ function renderDone() {
         <p class="lead">The council said yes. Your invitation, your pass and the people worth meeting are waiting in the Summit app.</p>
         <div class="btns"><a class="go acc" href="/summit-app/">${ic('phone')}Open the Summit app ${ic('arrow')}</a><button class="go alt" data-act="unapprove">Back to the waitlist (demo)</button></div>`
       : rev === 'declined' ? `<h1>Not this time, <span>${esc(first)}.</span></h1><p class="lead">The council couldn\u2019t offer you a seat this year. Seats are very limited and it was a hard call. Everything below is still yours.</p>`
-      : `<h1>You\u2019re on <span>the waitlist.</span></h1>
-        <p class="lead">Thanks, ${esc(first)}. Your application is with the Summit council. Seats are very limited, and every application is read by a person.</p>`}
+      : `<h1>You\u2019re on <span>the waitlist.</span></h1>`}
     </section>
     ${approved || rev === 'declined' ? '' : `<section class="wl">
       <div class="wl-num">
@@ -343,14 +342,12 @@ function renderDone() {
       </div>
       <div class="wl-how">
         <h2>We read applications <span>in batches.</span></h2>
-        <p>The council reads a batch every two weeks, in waitlist order. Earlier batches are read while there are still seats to give. You hear back either way, by email and WhatsApp.</p>
-        <ol class="batches">${[1, 2, 3, 4].map(n => `<li class="${n === b ? 'you' : ''} ${n < b ? 'past' : ''}"><b>Batch ${n}</b><span>${n === 1 ? 'Read first' : `${(n - 1) * 2} weeks later`}</span><small>Places ${((n - 1) * BATCH + 1).toLocaleString('en-IN')}–${(n * BATCH).toLocaleString('en-IN')}</small>${n === b ? '<em>You</em>' : ''}</li>`).join('')}</ol>
+        <ol class="batches">${[1, 2, 3].map(n => `<li class="${n === b ? 'you' : ''} ${n < b ? 'past' : ''}"><b>Batch ${n}</b><span>${n === 1 ? 'Read first' : `${(n - 1) * 2} weeks later`}</span><small>Places ${((n - 1) * BATCH + 1).toLocaleString('en-IN')}${n === 3 ? ' and after' : `–${(n * BATCH).toLocaleString('en-IN')}`}</small>${n === b ? '<em>You</em>' : ''}</li>`).join('')}</ol>
         <p class="fine">Batch dates <span class="tbc">to be confirmed</span> · Waitlist numbers are a demo.</p>
       </div>
     </section>
     <section class="sh">
       <div class="sh-l"><h2>Share it, <span>move up.</span></h2>
-        <p>Share that you\u2019ve applied and you move up the waitlist, into an earlier batch. Every founder who applies with your link moves you up again. Seats are very limited, so earlier batches matter.</p>
         <div class="sh-prev"><p>${esc(shareText())}</p><span>${esc(shareUrl())}</span></div></div>
       <div class="sh-r">${SHARES.map(s => { const done = S.shares[s.k]; return `<button class="sh-b ${done ? 'on' : ''}" data-share="${s.k}">${s.icon}<span><b>${esc(s.t)}</b><small>${done ? `Shared · moved up ${s.up} places` : `Move up ${s.up} places`}</small></span>${done ? ic('check') : ic('arrow')}</button>`; }).join('')}
         <p class="fine">${ic('lock')} We only check that the post exists. We never post for you.</p></div>
@@ -368,21 +365,6 @@ function countTo(el, from, to) { const t0 = performance.now(), d = 900; const f 
 
 function ecosystem(approved) {
   return `<section class="eco">
-    <div class="eco-h"><p class="eyebrow"><b>While you wait</b> · The Repo</p>
-      <h2>The Summit is one door <span>into Repo.</span></h2>
-      <p class="lead">Repo is built by founders for the founders who come next: what one generation learned the hard way, the next one starts with. Here\u2019s how it fits together, and what you can use today.</p></div>
-    <div class="eco-g">
-      <div class="circles" role="img" aria-label="Three circles: Repo for everyone, the Outer Circle, the Inner Circle">
-        <svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190" class="c1"/><circle cx="200" cy="200" r="128" class="c2"/><circle cx="200" cy="200" r="64" class="c3"/>
-          <text x="200" y="40" class="t1">Repo · everyone</text><text x="200" y="104" class="t2">Outer Circle</text><text x="200" y="196" class="t3">Inner</text><text x="200" y="214" class="t3">Circle</text>
-          <circle cx="${approved ? 200 : 316}" cy="${approved ? 128 : 300}" r="9" class="you"/><text x="${approved ? 200 : 316}" y="${approved ? 154 : 326}" class="ty">You${approved ? '' : ' now'}</text></svg>
-      </div>
-      <ol class="rings-l">
-        <li><i class="r1"></i><div><b>Repo, for everyone</b><span>Where you are now. Your Repo account opens the platform: second brains, the skills library, Wisdom Circles and Originals.</span></div></li>
-        <li><i class="r2"></i><div><b>The Outer Circle · 150 to 200</b><span>The Awards and Summit shortlist. Invite only: a private WhatsApp circle, introductions, more of the platform and the events. Outer Circle members can invite others into Repo.</span></div></li>
-        <li><i class="r3"></i><div><b>The Inner Circle · 30 to 50</b><span>Mostly Award winners, and people the jury and members invite. ID verified, small on purpose, the closest access to the people who\u2019ve done it. Inner Circle members can nominate.</span></div></li>
-      </ol>
-    </div>
     <h3 class="eco-u">What you can use today</h3>
     <div class="tools">
       <a class="tool" href="/second-brain/"><span class="ti">${ic('brain')}</span><b>Second Brain</b><span>Ask the second brains of founders, operators and investors. Their thinking, with a source for every claim. Their time doesn\u2019t scale; their second brain does.</span><em>Open ${ic('arrow')}</em></a>
@@ -702,7 +684,7 @@ A.addEventListener('click', e => {
       /* Mayank, 19 Dec: nothing is mandatory in this version; people can explore and send with gaps */
       S.status = 'sent'; S.sentAt = Date.now();
       S.total = 1180 + (hash(RP.val('person.email') || 'x') % 240);
-      S.place = 520 + (hash((RP.val('person.email') || 'x') + 'p') % 180);
+      S.place = 430 + (hash((RP.val('person.email') || 'x') + 'p') % 160);
       S.shares = {}; S.lastShown = 0;
       try { const inbox = JSON.parse(localStorage.getItem('repo-summit-inbox') || '[]').filter(x => x.email !== RP.val('person.email')); inbox.push({ email: RP.val('person.email'), name: RP.val('person.name'), company: RP.val('company.name'), stage: stageName(), band: band(), a: S.a, proofs: S.proofs, video: S.video, at: S.sentAt }); localStorage.setItem('repo-summit-inbox', JSON.stringify(inbox)); } catch {}
       persist(); renderDone(); scrollTo({ top: 0 }); break;
@@ -721,7 +703,7 @@ function share(k) {
   else navigator.clipboard && navigator.clipboard.writeText(txt + ' ' + url).catch(() => {});
   if (S.shares[k]) { toast(k === 'copy' ? 'Link copied again.' : 'Already counted. Thanks for sharing again.'); return; }
   const from = placeNow(); S.shares[k] = s.up; persist();
-  const to = placeNow(), b0 = Math.ceil(from / BATCH), b1 = Math.ceil(to / BATCH);
+  const to = placeNow(), b0 = Math.min(3, Math.ceil(from / BATCH)), b1 = Math.min(3, Math.ceil(to / BATCH));
   S.lastShown = from; renderDone();
   toast(b1 < b0 ? `You moved into batch ${b1}.` : `You moved up ${s.up} places.`);
 }
