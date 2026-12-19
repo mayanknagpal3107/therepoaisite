@@ -30,6 +30,12 @@ const I = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
 };
+Object.assign(I, {
+  calp: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>', down: '<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>',
+  bm: '<path d="M6 3h12v18l-6-4-6 4z"/>', bmf: '<path d="M6 3h12v18l-6-4-6 4z" fill="currentColor"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/>',
+  agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17h7"/>', meet: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20a6 6 0 0 1 12 0M10 20a6 6 0 0 1 12 0"/>'
+});
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || ''}</svg>`;
 
 /* ---------- the person (shared profile), with the demo founder as fallback ---------- */
@@ -254,34 +260,242 @@ function summary() {
 }
 
 /* ---------- the app ---------- */
-const TABS = [['today', 'Today'], ['people', 'People'], ['feed', 'Updates'], ['you', 'You']];
+const TABS = [['today', 'Home'], ['agenda', 'Agenda'], ['meet', 'Meetings'], ['people', 'People'], ['you', 'You']];
 function app() {
   const w = who(), unread = S.seen ? 0 : 3;
   A.className = 'sx inapp';
   A.innerHTML = `<header class="sx-top"><span class="sx-mk"><img class="mark" src="/kit/logo/repo.svg" alt=""></span><b>Summit</b><span class="sp"></span>
-      <button class="sx-ib bell" data-tab="feed" aria-label="Updates${unread ? `, ${unread} new` : ''}">${ic('bell')}${unread ? `<em>${unread}</em>` : ''}</button><button class="av" data-tab="you" aria-label="You">${esc(w.ini)}</button></header>
-    <main class="tabm">${({ today, people, feed, you }[S.tab] || today)(w)}</main>
-    <nav class="tabs" aria-label="Summit app">${TABS.map(([k, t]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}<span>${t}</span>${k === 'feed' && unread ? '<em></em>' : ''}</button>`).join('')}</nav>`;
+      <button class="sx-ib" data-act="scan" aria-label="Scan to connect">${ic('scan')}</button><button class="sx-ib bell" data-tab="feed" aria-label="Updates${unread ? `, ${unread} new` : ''}">${ic('bell')}${unread ? `<em>${unread}</em>` : ''}</button><button class="av" data-tab="you" aria-label="You">${esc(w.ini)}</button></header>
+    <main class="tabm">${({ today, agenda, meet, people, feed, you, ai: aiPage }[S.tab] || today)(w)}</main>
+    <nav class="tabs" aria-label="Summit app">${TABS.map(([k, t]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}<span>${t}</span>${k === 'meet' && meetings().some(m => m.state === 'requested') ? '<em></em>' : ''}</button>`).join('')}</nav>`;
   if (S.tab === 'people') bindSwipe();
+  const gw = $('#gw'); if (gw && !gw.dataset.set) { gw.scrollLeft = Math.max(0, (NOW - T0) * PX - 60); gw.dataset.set = 1; }
 }
-function today(w) {
-  const recs = [
-    { b: 'Meeting', t: 'Arjun Mehta at 12:00', why: 'Hardware investor. Booked from what you told me.', cta: 'See why', tab: 'people' },
-    { b: 'Room', t: 'Craft workshop: selling to government', why: '14:00, Room A. Meera Rao is in it.', cta: S.joined.gov ? 'Added' : 'Add to my day', act: 'join-gov' },
-    { b: 'Discussion', t: 'Manufacturing a device under \u20b92,000?', why: '9 replies. Farah Iqbal is here until 17:00.', cta: 'Open', thread: 'f1' }
-  ];
+/* ---------- programme, calendar and contacts (one-day Summit; demo date for calendar files) ---------- */
+const NOW = 10 * 60 + 40;                       // the demo "now": 10:40
+const DEMO_DAY = [2027, 4, 24];                 // calendar entries use this demo date until the real one is confirmed
+const ROOMS = ['Main stage', 'Room A', 'Room B', 'Room C', 'Lounge'];
+const TOPICS = ['AI', 'Hardware', 'Government', 'Fundraising', 'Hiring', 'Bharat'];
+const SESSIONS = [
+  { id: 's1', room: 'Main stage', s: '09:30', e: '10:15', title: 'Opening: why this room', who: 'The Repo founders', tags: ['Bharat'], d: 'Why 300 founders, one day, and what we hope you leave with.' },
+  { id: 's2', room: 'Room B', s: '10:30', e: '11:15', title: 'Working session: hardware at scale', who: 'Farah Iqbal · Ritu Chauhan', tags: ['Hardware'], d: 'From 10,000 units to a million: suppliers, quality, cash.' },
+  { id: 's3', room: 'Room A', s: '10:45', e: '11:45', title: 'Fundraising clinic: your Series A story', who: 'Arjun Mehta · Kabir Sethi', tags: ['Fundraising'], d: 'Bring your one-page story. Investors mark it up live.' },
+  { id: 's4', room: 'Main stage', s: '11:30', e: '12:15', title: 'Fireside: from first cheque to IPO', who: 'A founder who has done it (to be announced)', tags: ['Fundraising'], d: 'The decisions that mattered, in the order they came.' },
+  { id: 's5', room: 'Room C', s: '11:00', e: '11:45', title: 'Voice and vernacular AI', who: 'Neha Joshi · Yash Kapoor', tags: ['AI', 'Bharat'], d: 'What works in 14 languages, and what still breaks.' },
+  { id: 's6', room: 'Lounge', s: '12:30', e: '13:30', title: 'Lunch', who: 'Garden lounge', tags: [], d: 'Long tables, mixed by sector.' },
+  { id: 's7', room: 'Room C', s: '13:00', e: '13:45', title: 'AI agents in production', who: 'Harsh Vora · Aditya Gupta', tags: ['AI'], d: 'Evals, guardrails and the bill at the end of the month.' },
+  { id: 's8', room: 'Room A', s: '14:00', e: '15:00', title: 'Craft workshop: selling to government', who: 'Meera Rao', tags: ['Government'], d: 'District pilot first, the paperwork nobody tells you about, and how long it really takes.' },
+  { id: 's9', room: 'Room B', s: '15:00', e: '16:00', title: 'Hiring your first managers', who: 'Rohan Malhotra · Ananya Pillai', tags: ['Hiring'], d: 'When to promote, when to hire in, and how to help without taking over.' },
+  { id: 's10', room: 'Main stage', s: '16:30', e: '17:15', title: 'Panel: building for Bharat', who: 'Lakshmi Das · Priya Nair · Vikram Reddy', tags: ['Bharat'], d: 'Customers who will never type, and the companies built for them.' },
+  { id: 's11', room: 'Room C', s: '16:30', e: '17:30', title: 'Sector room: AI for India', who: 'Hosted by Repo', tags: ['AI'], d: 'Small room, one table, everyone talks.' },
+  { id: 's12', room: 'Main stage', s: '19:00', e: '21:00', title: 'The Repo Awards night', who: 'Smart casual', tags: [], d: 'The winners, and dinner.' }
+];
+const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const SES = id => SESSIONS.find(x => x.id === id);
+const MEET_INFO = { a: { s: '12:00', table: 'Lounge, table 4', fit: 'High', co: { what: 'Partner, Kiln Ventures. Seed to Series A in devices and voice.', nums: [['Fund', '\u20b9600 crore'], ['Cheque', '\u20b98\u201320 crore'], ['Devices backed', '2 past Series A']], team: ['Arjun Mehta, Partner', 'Diya Sen, Principal'] } },
+  b: { s: '15:30', table: 'Room A foyer', fit: 'High', co: { what: 'CivicStack: software for state welfare schemes.', nums: [['ARR', '\u20b911 crore'], ['States', '4'], ['Team', '58']], team: ['Meera Rao, Founder', 'Ishaan Roy, CTO'] } },
+  c: { s: '16:00', table: 'Lounge', fit: 'Medium', co: { what: 'Ran operations for a consumer device maker.', nums: [['Units shipped', '1.2 million'], ['Suppliers managed', '40+']], team: ['Farah Iqbal'] } },
+  d: { s: '13:30', table: 'Garden lounge', fit: 'High', co: { what: 'KhetSense: soil sensors sold through state programmes.', nums: [['Revenue', '\u20b94 crore'], ['States', '3'], ['Raised', '\u20b912 crore']], team: ['Ritu Chauhan, Founder', 'Om Prakash, COO'] } },
+  e: { s: '15:00', table: 'Co-founder table', fit: 'Medium', co: { what: 'Speech recognition engineer, 8 years. Exploring her next role.', nums: [['Experience', '8 years'], ['Languages', 'Hindi, Kannada, Tamil']], team: ['Neha Joshi'] } } };
+S.bm = S.bm || { s2: 1, s8: S.joined.gov ? 1 : 0, s11: 1, s12: 1 };
+S.mdone = S.mdone || {}; S.contacts = S.contacts || []; S.ai = S.ai || { on: {}, perms: { agenda: 'on', people: 'on', meet: 'ask', bm: 'on', cal: 'on', sum: 'on' }, log: [] };
+const PERSON = id => PEOPLE.find(y => y.id === id) || MEMBERS.find(y => y.id === id);
+/* every meeting the founder has, with its state */
+function meetings() {
+  return [...PEOPLE, ...MEMBERS].filter(p => S.met[p.id]).map(p => { const i = MEET_INFO[p.id] || {}; return { p, s: i.s, table: i.table, fit: i.fit, co: i.co, state: S.mdone[p.id] ? 'done' : i.s ? 'confirmed' : 'requested' }; });
+}
+/* my day: bookmarked sessions plus confirmed meetings, in time order */
+function myDay() {
+  const ses = SESSIONS.filter(x => S.bm[x.id]).map(x => ({ k: 'ses', id: x.id, s: x.s, e: x.e, title: x.title, place: x.room, sub: x.who }));
+  const mt = meetings().filter(m => m.state === 'confirmed').map(m => ({ k: 'meet', id: m.p.id, s: m.s, e: hhmm(mins(m.s) + 25), title: 'Meeting: ' + m.p.name, place: m.table, sub: m.p.role }));
+  return [...ses, ...mt].sort((a, b) => mins(a.s) - mins(b.s));
+}
+/* calendar: a Google Calendar link and an .ics file, both real; the date is a demo until confirmed */
+const utc = t => { const [y, mo, d] = DEMO_DAY, m = mins(t) - 330, dt = new Date(Date.UTC(y, mo - 1, d, 0, m)); return dt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+const gcal = it => `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(it.title + ' · The Repo Summit')}&dates=${utc(it.s)}/${utc(it.e)}&location=${encodeURIComponent(it.place + ', Bengaluru')}&details=${encodeURIComponent((it.sub || '') + '\nThe Repo Summit 2027. Demo date: the real date is still to be confirmed.')}`;
+function icsFile(items, name) {
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Repo//Summit app//EN', 'CALSCALE:GREGORIAN'];
+  items.forEach((it, k) => lines.push('BEGIN:VEVENT', `UID:${it.k}-${it.id}-${k}@summit.therepo`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}`, `DTSTART:${utc(it.s)}`, `DTEND:${utc(it.e)}`, `SUMMARY:${(it.title + ' · The Repo Summit').replace(/[,;]/g, '\\$&')}`, `LOCATION:${(it.place + ', Bengaluru').replace(/[,;]/g, '\\$&')}`, `DESCRIPTION:${((it.sub || '') + ' — Demo date until the Summit date is confirmed.').replace(/[,;]/g, '\\$&')}`, 'END:VEVENT'));
+  lines.push('END:VCALENDAR');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+const itemOf = (k, id) => k === 'ses' ? (x => ({ k, id, s: x.s, e: x.e, title: x.title, place: x.room, sub: x.who }))(SES(id)) : (m => ({ k, id, s: m.s, e: hhmm(mins(m.s) + 25), title: 'Meeting: ' + m.p.name, place: m.table, sub: m.p.role }))(meetings().find(m => m.p.id === id));
+const calBtn = (k, id, cls = '') => `<button class="sx-ib cal ${cls}" data-cal="${k}:${id}" aria-label="Add to calendar">${ic('calp')}</button>`;
+
+/* ---------- sheets (bottom sheets inside the phone) ---------- */
+function sheet(html, cls = '') {
+  closeSheet(); const d = document.createElement('div'); d.className = 'sh-scrim'; d.innerHTML = `<div class="sh ${cls}" role="dialog" aria-modal="true"><span class="sh-grab"></span>${html}</div>`;
+  A.parentElement.appendChild(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) closeSheet(); }); return d.firstChild;
+}
+function closeSheet() { const d = document.querySelector('.sh-scrim'); if (d) d.remove(); stopCam(); }
+function calSheet(k, id) {
+  const it = itemOf(k, id);
+  const m = sheet(`<b class="sh-t">Add to calendar</b><p class="mut sm">${esc(it.title)} · ${it.s}\u2013${it.e} · ${esc(it.place)}</p>
+    <div class="stack"><a class="btn ghost" href="${gcal(it)}" target="_blank" rel="noopener">${ic('calp')}Google Calendar</a><button class="btn ghost" data-ics>${ic('down')}Apple, Outlook or any calendar (.ics)</button></div>
+    <p class="mut xs">${ic('lock')} Uses a demo date until the Summit date is confirmed.</p>`);
+  $('[data-ics]', m).onclick = () => { icsFile([it], 'repo-summit-' + id + '.ics'); toast('Calendar file downloaded.'); closeSheet(); };
+}
+function sessionSheet(id) {
+  const x = SES(id), on = !!S.bm[id], live = mins(x.s) <= NOW && NOW < mins(x.e);
+  const m = sheet(`<small class="kick">${x.s}\u2013${x.e} · ${esc(x.room)}${live ? ' · Now' : ''}</small><b class="sh-t">${esc(x.title)}</b><p class="mut sm">${esc(x.who)}</p><p class="sh-d">${esc(x.d)}</p>
+    ${x.tags.length ? `<div class="tags">${x.tags.map(t => `<span>${t}</span>`).join('')}</div>` : ''}
+    <div class="grid2"><button class="btn ${on ? 'ghost' : 'pri'}" data-bm="${id}">${ic(on ? 'check' : 'bm')}${on ? 'In my agenda' : 'Add to my agenda'}</button><button class="btn ghost" data-cal="ses:${id}">${ic('calp')}Calendar</button></div>`);
+  m.addEventListener('click', e => { const b = e.target.closest('[data-bm]'); if (b) { toggleBm(id); sessionSheet(id); } const c = e.target.closest('[data-cal]'); if (c) calSheet('ses', id); });
+}
+function toggleBm(id) { S.bm[id] = S.bm[id] ? 0 : 1; save(); app(); toast(S.bm[id] ? 'Added to your agenda.' : 'Removed from your agenda.'); }
+function personSheet(id) {
+  const p = PERSON(id), i = MEET_INFO[id] || {}, co = i.co || { what: p.role, nums: [['Stage', p.stage || '\u2014']], team: [p.name] }, tab = S.ptab || 'over';
+  const m = sheet(`<div class="ph"><i class="pav c${p.c}">${esc(p.ini)}</i><div><b class="sh-t">${esc(p.name)}</b><span class="mut sm">${esc(p.role)}</span></div>${i.fit ? `<em class="fit ${i.fit.toLowerCase()}">Fit: ${i.fit.toLowerCase()}</em>` : ''}</div>
+    <div class="seg" role="tablist">${[['over', 'Overview'], ['nums', 'Numbers'], ['team', 'Team']].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" data-ptab="${k}">${t}</button>`).join('')}</div>
+    ${tab === 'over' ? `<p class="sh-d">${esc(co.what)}</p>${p.why ? `<div class="cd hear"><small>${ic('spark')}Why you two</small><p>${esc(p.why)}</p></div>` : ''}`
+      : tab === 'nums' ? `<dl class="nums">${co.nums.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="mut xs">Shared by them for the Summit (demo).</p>`
+      : `<ul class="plist">${co.team.map(t => `<li class="pr"><i class="pav c${p.c}">${esc(t.split(' ').map(w => w[0]).slice(0, 2).join(''))}</i><span class="pr-t"><b>${esc(t.split(',')[0])}</b><small>${esc(t.split(',')[1] || '')}</small></span></li>`).join('')}</ul>`}
+    ${S.met[id] ? '' : `<button class="btn pri" data-meet="${id}">Request a meeting</button>`}`);
+  m.addEventListener('click', e => { const t = e.target.closest('[data-ptab]'); if (t) { S.ptab = t.dataset.ptab; personSheet(id); } const r = e.target.closest('[data-meet]'); if (r) { S.met[id] = true; save(); closeSheet(); app(); toast(`Intro requested. Your guide will find a time with ${p.name.split(' ')[0]}.`); } });
+}
+
+/* ---------- scan to connect: my QR, or the camera ---------- */
+function qrSvg(seed, n = 25) {
+  let h = (seed * 2654435761) >>> 0; const cells = [];
+  const finder = (x, y) => [[0, 0], [n - 7, 0], [0, n - 7]].some(([a, b]) => x >= a && x < a + 7 && y >= b && y < b + 7);
+  const ring = (x, y) => [[0, 0], [n - 7, 0], [0, n - 7]].some(([a, b]) => { const dx = x - a, dy = y - b; return dx >= 0 && dx < 7 && dy >= 0 && dy < 7 && (dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4)); });
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { h = (h ^ (h << 13)) >>> 0; h = (h ^ (h >>> 17)) >>> 0; h = (h ^ (h << 5)) >>> 0; if (finder(x, y) ? ring(x, y) : h % 2 === 0) cells.push(`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`); }
+  return `<svg class="qr" viewBox="-2 -2 ${n + 4} ${n + 4}" role="img" aria-label="Your Summit QR code">${cells.join('')}</svg>`;
+}
+let CAM = null;
+function stopCam() { if (CAM) { CAM.getTracks().forEach(t => t.stop()); CAM = null; } }
+function scanSheet() {
+  const mode = S.smode || 'qr', w = who();
+  const m = sheet(`<div class="sc-h"><b class="sh-t">Scan to connect</b><span class="mut xs">${S.contacts.length} / 50 scans</span><button class="sx-ib" data-close aria-label="Close">${ic('x')}</button></div>
+    <div class="sc-box">${mode === 'qr' ? `<div class="sc-qr">${qrSvg(PASS_NO + 7)}<b>${esc(w.name)}</b><span>${esc(w.company)} · \u2116 ${PASS_NO}</span></div>`
+      : `<div class="sc-cam"><video id="scv" playsinline muted></video><span class="sc-f" aria-hidden="true"></span><p id="scs">Point at someone\u2019s Summit QR</p></div>`}
+      <div class="seg sc-seg" role="tablist"><button role="tab" aria-selected="${mode === 'qr'}" data-smode="qr">My QR</button><button role="tab" aria-selected="${mode === 'scan'}" data-smode="scan">Scan</button></div></div>
+    ${mode === 'scan' ? `<button class="btn ghost" data-sim>${ic('plus')}Simulate a scan (demo)</button>` : ''}
+    <div class="sc-c"><div class="sc-ch"><b>Your contacts</b>${S.contacts.length ? `<button class="lnk" data-csv>${ic('down')}Export CSV</button>` : ''}</div>
+      ${S.contacts.length ? `<div class="sc-l">${S.contacts.map(id => { const p = PERSON(id); return `<button class="sc-p" data-person="${id}"><i class="pav c${p.c}">${esc(p.ini)}</i><span>${esc(p.name)}</span></button>`; }).join('')}</div>` : '<p class="mut sm">People you scan show up here, with their company and how to reach them.</p>'}</div>`, 'tall');
+  m.addEventListener('click', e => {
+    const t = e.target.closest('[data-smode]'); if (t) { S.smode = t.dataset.smode; save(); stopCam(); scanSheet(); return; }
+    if (e.target.closest('[data-sim]')) { addContact(); return; }
+    if (e.target.closest('[data-csv]')) { csv(); return; }
+    const p = e.target.closest('[data-person]'); if (p) personSheet(p.dataset.person);
+  });
+  if (mode === 'scan') startCam();
+}
+function addContact(id) {
+  const pool = [...MEMBERS, ...PEOPLE].filter(p => !S.contacts.includes(p.id)); const p = id ? PERSON(id) : pool[0]; if (!p) return toast('You\u2019ve scanned everyone here.');
+  S.contacts.unshift(p.id); save(); toast(`Connected with ${p.name}.`); scanSheet();
+}
+async function startCam() {
+  const s = $('#scs'), v = $('#scv'); if (!v) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { s.textContent = 'No camera here. Use the demo button below.'; return; }
+  try { CAM = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); } catch { s.textContent = 'Camera not allowed. Use the demo button below.'; return; }
+  v.srcObject = CAM; v.play().catch(() => {});
+  if (!('BarcodeDetector' in window)) { s.textContent = 'This browser can\u2019t read QR codes yet. Use the demo button below.'; return; }
+  const det = new BarcodeDetector({ formats: ['qr_code'] });
+  const loop = async () => { if (!CAM) return; try { const r = await det.detect(v); if (r[0]) { const m = /repo-summit:(\w+)/.exec(r[0].rawValue); stopCam(); addContact(m && PERSON(m[1]) ? m[1] : undefined); return; } } catch {} requestAnimationFrame(loop); };
+  loop();
+}
+function csv() {
+  const rows = [['Name', 'Role', 'Stage'], ...S.contacts.map(id => { const p = PERSON(id); return [p.name, p.role, p.stage || '']; })];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'repo-summit-contacts.csv'; document.body.appendChild(a); a.click(); a.remove();
+  toast('Contacts downloaded.');
+}
+
+/* ---------- your AI (MCP): a demo of connecting ChatGPT, Claude or Gemini ---------- */
+const AIS = [['chatgpt', 'ChatGPT', 'gpt'], ['claude', 'Claude', 'cl'], ['gemini', 'Gemini', 'gm']];
+const TOOLS = [['agenda', 'Read my agenda', 'Sessions, meetings, rooms and times.'], ['people', 'Find people', 'Search who\u2019s coming, with why you\u2019d meet.'], ['meet', 'Request meetings', 'Asks the guide to book a time and table.'], ['bm', 'Bookmark sessions', 'Adds or removes sessions in your agenda.'], ['cal', 'Add to calendar', 'Sends sessions and meetings to your calendar.'], ['sum', 'Summarise my day', 'Who you met, notes, and follow-ups.']];
+const mcpUrl = () => location.origin + '/mcp/summit';
+function aiPage() {
+  const on = AIS.filter(([k]) => S.ai.on[k]);
   return `<section class="pad">
-    <h1 class="hi">Morning, ${esc(w.first)}.</h1>
+    <button class="lnk" data-tab="you">${ic('back')}You</button>
+    <p class="kick">Your AI · demo</p>
+    <h1 class="hi">Bring your own AI <span>to the Summit.</span></h1>
+    <p class="mut">Connect the AI you already use. It can read your agenda, find people and plan your day. It never sends a message for you without your OK.</p>
+    <div class="ais">${AIS.map(([k, n, c]) => `<div class="ai-c ${S.ai.on[k] ? 'on' : ''}"><span class="ai-l ${c}">${n[0]}</span><div><b>${n}</b><span>${S.ai.on[k] ? 'Connected (demo)' : 'Not connected'}</span></div><button class="btn sm ${S.ai.on[k] ? 'ghost' : 'pri'}" data-ai="${k}">${S.ai.on[k] ? 'Disconnect' : 'Connect'}</button></div>`).join('')}</div>
+    <h3 class="lbl">What it can do</h3>
+    <div class="perms">${TOOLS.map(([k, t, d]) => { const v = S.ai.perms[k]; return `<div class="pm"><div><b>${t}</b><span>${d}</span></div><div class="tri" role="group" aria-label="${t}">${[['on', 'On'], ['ask', 'Ask me'], ['off', 'Off']].map(([o, l]) => `<button data-perm="${k}:${o}" aria-pressed="${v === o}">${l}</button>`).join('')}</div></div>`; }).join('')}</div>
+    <h3 class="lbl">What your AI did</h3>
+    ${S.ai.log.length ? `<ol class="alog">${S.ai.log.map(l => `<li><b>${esc(l.who)}</b> ${esc(l.t)}<small>${esc(l.at)}</small></li>`).join('')}</ol>` : `<p class="mut sm">${on.length ? 'Nothing yet.' : 'Connect an AI to see what it does here.'}</p>`}
+    ${on.length ? `<div class="cd try"><small>${ic('spark')}Try asking ${esc(on[0][1])}</small><div class="chp">${['What\u2019s my afternoon?', 'Who should I meet about hardware?', 'Add the government workshop'].map(q => `<button data-try="${esc(q)}">${esc(q)}</button>`).join('')}</div>${S.aiAns ? `<p class="ans">${S.aiAns}</p>` : ''}</div>` : ''}
+    <p class="mut xs">${ic('lock')} Demo. The real version is a Repo MCP server: you approve each AI once, and can switch it off here at any time.</p>
+  </section>`;
+}
+function connectSheet(k) {
+  const n = AIS.find(a => a[0] === k)[1];
+  const steps = { chatgpt: ['Open ChatGPT, then Settings, then Connectors.', 'Add a custom connector and paste the link below.', 'Sign in with your Repo account and approve.'], claude: ['Open Claude, then Settings, then Connectors.', 'Add a custom connector and paste the link below.', 'Sign in with your Repo account and approve.'], gemini: ['Open Gemini and add an MCP server (where your plan supports it).', 'Paste the link below.', 'Sign in with your Repo account and approve.'] }[k];
+  const m = sheet(`<b class="sh-t">Connect ${n}</b><ol class="steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <div class="mcp"><code>${esc(mcpUrl())}</code><button class="sx-ib" data-copy aria-label="Copy link">${ic('copy')}</button></div>
+    <p class="mut xs">${ic('lock')} Demo link: the Summit MCP server isn\u2019t live yet.</p>
+    <button class="btn pri" data-ok>I\u2019ve connected ${n} (demo)</button>`);
+  $('[data-copy]', m).onclick = () => { navigator.clipboard && navigator.clipboard.writeText(mcpUrl()).catch(() => {}); toast('Link copied.'); };
+  $('[data-ok]', m).onclick = () => { S.ai.on[k] = true; S.ai.log.unshift({ who: n, t: 'read your agenda (6 items)', at: 'just now' }); save(); closeSheet(); app(); toast(`${n} connected (demo).`); };
+}
+const TRY = {
+  'What\u2019s my afternoon?': () => myDay().filter(x => mins(x.s) >= 12 * 60).map(x => `<b>${x.s}</b> ${esc(x.title)}, ${esc(x.place)}`).join('<br>') || 'Nothing booked after noon yet.',
+  'Who should I meet about hardware?': () => 'Farah Iqbal (took a device to a million units) and Ritu Chauhan (sells hardware to state programmes). Want me to request both?',
+  'Add the government workshop': () => { if (S.ai.perms.bm === 'off') return 'I\u2019m not allowed to change your agenda. Turn on "Bookmark sessions" first.'; if (S.ai.perms.bm === 'ask') return 'I\u2019d like to add "Craft workshop: selling to government" (14:00, Room A). Tap the session in Agenda to confirm.'; S.bm.s8 = 1; return 'Done: "Craft workshop: selling to government", 14:00 in Room A, is in your agenda.'; }
+};
+
+/* ---------- Home ---------- */
+function today(w) {
+  const day = myDay(), next = day.filter(x => mins(x.e) > NOW), live = SESSIONS.filter(x => mins(x.s) <= NOW && NOW < mins(x.e));
+  const anyAI = AIS.some(([k]) => S.ai.on[k]);
+  return `<section class="pad home">
+    <div class="hello"><div><h1 class="hi">Hello, ${esc(w.first)}.</h1><p class="mut">A working day with founders who\u2019ve done it.</p></div><span class="pav big-av">${esc(w.ini)}</span></div>
+    ${S.calOn ? '' : `<button class="cd row-c" data-act="cal-connect"><span class="ri2">${ic('calp')}</span><div><b>Connect your calendar</b><span>See your Summit day next to everything else.</span></div>${ic('arrow')}</button>`}
+    <div class="sec-h"><h3>Your day <span>· ${next.length} to go</span></h3><button class="lnk" data-tab="agenda" data-av="mine">All ${ic('arrow')}</button></div>
+    <div class="hs">${next.map(x => `<div class="dc ${x.k} ${mins(x.s) <= NOW ? 'now' : ''}"><button class="dc-b" ${x.k === 'ses' ? `data-ses="${x.id}"` : `data-person="${x.id}"`}><small>${x.s}\u2013${x.e}${mins(x.s) <= NOW ? ' · Now' : ''}</small><b>${esc(x.title)}</b><span>${esc(x.place)}</span></button>${calBtn(x.k, x.id)}</div>`).join('') || '<p class="mut sm">Nothing left today. Add sessions from the Agenda.</p>'}</div>
+    <div class="sec-h"><h3>Happening now</h3><button class="lnk" data-tab="agenda" data-av="prog">Programme ${ic('arrow')}</button></div>
+    <div class="hs">${live.map(x => `<button class="lc" data-ses="${x.id}"><small><i class="dot"></i>${esc(x.room)} · until ${x.e}</small><b>${esc(x.title)}</b><span>${esc(x.who)}</span></button>`).join('')}</div>
     <div class="askg ${S.answer ? 'open' : ''}"><div class="askg-h">${ic('spark')}<b>Ask your guide</b></div>
       ${S.answer ? `<p class="ans">${esc(S.answer)}</p><button class="lnk" data-act="ask-done">Done</button>` : `<div class="chp">${Object.keys(ASKS).map(k => `<button data-ask>${esc(k)}</button>`).join('')}</div>`}
     </div>
-    <div class="nowc"><small>${ic('clock')}10:30 · Now</small><b>Working session: hardware at scale</b><span>Room B · ends 11:15</span></div>
+    <button class="cd row-c ai-row" data-tab="ai"><span class="ri2 ai">${ic('spark')}</span><div><b>${anyAI ? 'Your AI is connected' : 'Bring your own AI'}</b><span>${anyAI ? AIS.filter(([k]) => S.ai.on[k]).map(a => a[1]).join(', ') + ' can read your agenda (demo).' : 'Let ChatGPT, Claude or Gemini manage your meetings and agenda.'}</span></div>${ic('arrow')}</button>
     <div class="cd wa"><span class="wai">${ic('wa')}</span><div><b>Summit WhatsApp group</b><span>${S.wa ? 'You\u2019re in. 212 founders.' : '212 founders are in it today.'}</span></div><button class="btn sm ${S.wa ? 'ghost' : 'pri'}" data-act="wa">${S.wa ? 'Open' : 'Join'}</button></div>
-    <h3 class="lbl">Recommended for you</h3>
-    ${recs.map(r => `<div class="cd rec"><small>${esc(r.b)}</small><b>${esc(r.t)}</b><span>${esc(r.why)}</span><button class="lnk" ${r.tab ? `data-tab="${r.tab}"` : r.thread ? `data-thread="${r.thread}"` : `data-act="${r.act}"`}>${esc(r.cta)} ${ic('arrow')}</button></div>`).join('')}
-    <h3 class="lbl">Your day</h3>${agendaList()}
   </section>`;
 }
+
+/* ---------- Agenda: the programme grid, or my agenda ---------- */
+const PX = 3, T0 = 9 * 60, T1 = 21 * 60;
+function agenda() {
+  const av = S.av || 'prog', q = (S.aq || '').toLowerCase(), tf = S.at || '';
+  const match = x => (!q || (x.title + ' ' + x.who + ' ' + x.room).toLowerCase().includes(q)) && (!tf || x.tags.includes(tf));
+  const head = `<section class="pad ag"><h1 class="hi">Agenda.</h1>
+    <div class="seg" role="tablist">${[['prog', 'Programme'], ['mine', `My agenda · ${myDay().length}`]].map(([k, t]) => `<button role="tab" aria-selected="${av === k}" data-av="${k}">${t}</button>`).join('')}</div>`;
+  if (av === 'mine') {
+    const d = myDay();
+    return head + `${d.length ? `<ol class="agenda">${d.map(x => `<li class="${mins(x.s) <= NOW && NOW < mins(x.e) ? 'cur' : ''}"><time>${x.s}</time><button class="ag-b" ${x.k === 'ses' ? `data-ses="${x.id}"` : `data-person="${x.id}"`}><b>${esc(x.title)}</b><span>${esc(x.place)}</span></button>${calBtn(x.k, x.id, 'sm')}</li>`).join('')}</ol>
+      <button class="btn ghost" data-act="ics-all">${ic('down')}Add my whole day to my calendar</button>` : `<div class="cd emp"><b>Nothing in your agenda yet.</b><span>Bookmark sessions in the programme.</span></div>`}
+      <p class="mut xs">${ic('lock')} Calendar entries use a demo date until the Summit date is confirmed.</p></section>`;
+  }
+  const hours = []; for (let t = T0; t <= T1; t += 60) hours.push(t);
+  return head + `<div class="ag-tools"><label class="srch">${ic('search')}<input id="aq" value="${esc(S.aq || '')}" placeholder="Search sessions or people" aria-label="Search"></label></div>
+    <div class="chp tf">${['', ...TOPICS].map(t => `<button data-at="${t}" class="${tf === t ? 'on' : ''}" aria-pressed="${tf === t}">${t || 'All'}</button>`).join('')}</div>
+  </section>
+  <div class="grid-w" id="gw"><div class="grid" style="--w:${(T1 - T0) * PX}px">
+    <div class="g-hd"><span class="g-rm"></span><div class="g-t">${hours.map(t => `<span style="left:${(t - T0) * PX}px">${hhmm(t)}</span>`).join('')}<i class="g-now" style="left:${(NOW - T0) * PX}px"></i></div></div>
+    ${ROOMS.map(r => `<div class="g-row"><span class="g-rm">${esc(r)}</span><div class="g-l">${SESSIONS.filter(x => x.room === r).map(x => `<button class="g-s ${S.bm[x.id] ? 'bm' : ''} ${match(x) ? '' : 'dim'} ${mins(x.s) <= NOW && NOW < mins(x.e) ? 'live' : ''}" data-ses="${x.id}" style="left:${(mins(x.s) - T0) * PX}px;width:${(mins(x.e) - mins(x.s)) * PX - 6}px"><small>${x.s}\u2013${x.e}</small><b>${esc(x.title)}</b>${S.bm[x.id] ? `<i class="g-bm">${ic('bmf')}</i>` : ''}</button>`).join('')}</div></div>`).join('')}
+  </div></div>
+  <p class="mut xs g-note">Tap a session to add it to your agenda or calendar. Scroll sideways for the rest of the day.</p>`;
+}
+
+/* ---------- Meetings ---------- */
+function meet() {
+  const mv = S.mv || 'confirmed', all = meetings(), list = all.filter(m => m.state === mv);
+  const card = m => `<div class="cd mtc"><div class="mt-h"><i class="pav c${m.p.c}">${esc(m.p.ini)}</i><button class="mt-n" data-person="${m.p.id}"><b>${esc(m.p.name)}</b><span>${esc(m.p.role)}</span></button>${m.fit ? `<em class="fit ${m.fit.toLowerCase()}">Fit: ${m.fit.toLowerCase()}</em>` : ''}</div>
+    ${m.state === 'requested' ? `<p class="mut sm">Your guide is finding a time that works for both of you.</p>` : `<p class="mt-w">${ic('clock')}${m.s}\u2013${hhmm(mins(m.s) + 25)} · ${esc(m.table)}</p>`}
+    ${m.p.why ? `<p class="mut sm">${esc(m.p.why)}</p>` : ''}
+    <div class="mt-a">${m.state === 'confirmed' ? `<button class="btn sm ghost" data-cal="meet:${m.p.id}">${ic('calp')}Calendar</button><button class="btn sm ghost" data-resched="${m.p.id}">Reschedule</button><button class="btn sm ghost" data-done="${m.p.id}">${ic('check')}Done</button>`
+      : m.state === 'done' ? `<button class="btn sm ghost" data-note="${m.p.id}">${S['note_' + m.p.id] ? 'Edit note' : 'Add a note'}</button>` : `<button class="btn sm ghost" data-cancel="${m.p.id}">Cancel request</button>`}</div>
+    ${m.state === 'done' && S['note_' + m.p.id] ? `<p class="mt-note">${esc(S['note_' + m.p.id])}</p>` : ''}</div>`;
+  return `<section class="pad"><h1 class="hi">Meetings.</h1>
+    <div class="seg" role="tablist">${[['confirmed', 'Confirmed'], ['requested', 'Requested'], ['done', 'Done']].map(([k, t]) => `<button role="tab" aria-selected="${mv === k}" data-mv="${k}">${t} · ${all.filter(m => m.state === k).length}</button>`).join('')}</div>
+    ${list.length ? list.map(card).join('') : `<div class="cd emp"><b>${mv === 'done' ? 'No meetings done yet.' : mv === 'requested' ? 'No open requests.' : 'No confirmed meetings yet.'}</b><span>Find people worth meeting, or scan someone\u2019s QR.</span><button class="btn pri sm" data-tab="people">Find people</button></div>`}
+  </section>`;
+}
+
 const agendaList = () => `<ol class="agenda">${AGENDA.filter(d => !d.pid || S.met[d.pid]).map(d => (d.t === '14:00' && S.joined.gov ? { ...d, tag: 'Added' } : d)).map(d => `<li class="${d.now ? 'cur' : ''}"><time>${d.t}</time><div><b>${esc(d.title)}</b><span>${esc(d.place)}</span></div>${d.tag ? `<em>${esc(d.tag)}</em>` : ''}</li>`).join('')}</ol>`;
 function people() {
   const left = PEOPLE.filter(p => !S.met[p.id] && !S.passed[p.id]), p = left[0], met = [...PEOPLE, ...MEMBERS].filter(x => S.met[x.id]), n = met.length;
@@ -350,13 +564,17 @@ function thread(f) {
   </section>`;
 }
 function you(w) {
-  const yt = S.ytab || 'agenda', met = [...PEOPLE, ...MEMBERS].filter(p => S.met[p.id]);
+  const ms = meetings(), anyAI = AIS.filter(([k]) => S.ai.on[k]);
   return `<section class="pad">
     ${passCard(w)}
-    <div class="stats"><span><b>${met.length}</b>meetings</span><span><b>${AGENDA.length}</b>sessions</span><span><b>${Object.keys(S.mine).length}</b>discussions</span></div>
-    <div class="seg" role="tablist">${[['agenda', 'Agenda'], ['meetings', 'Meetings'], ['guide', 'Venue']].map(([k, t]) => `<button role="tab" aria-selected="${yt === k}" data-ytab="${k}">${t}</button>`).join('')}</div>
-    ${yt === 'agenda' ? agendaList() : yt === 'meetings' ? (met.length ? `<div class="mlist">${met.map(p => `<div class="cd mt"><i class="pav c${p.c}">${p.ini}</i><div><b>${esc(p.name)}</b><span>${esc(p.when || 'Your guide is finding a time')}</span></div><em>${p.when ? 'Confirmed' : 'Requested'}</em></div>`).join('')}</div>` : `<div class="cd emp"><b>No meetings yet.</b><span>Swipe right on someone in People.</span><button class="btn pri sm" data-tab="people">Find people</button></div>`)
-    : `<dl class="guide">${GUIDE.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`}
+    <div class="stats"><span><b>${ms.filter(m => m.state !== 'requested').length}</b>meetings</span><span><b>${myDay().filter(x => x.k === 'ses').length}</b>sessions</span><span><b>${S.contacts.length}</b>contacts</span></div>
+    <div class="ylist">
+      <button class="cd row-c" data-tab="ai"><span class="ri2 ai">${ic('spark')}</span><div><b>Your AI</b><span>${anyAI.length ? anyAI.map(a => a[1]).join(', ') + ' connected (demo)' : 'Connect ChatGPT, Claude or Gemini'}</span></div>${ic('arrow')}</button>
+      <button class="cd row-c" data-act="scan"><span class="ri2">${ic('scan')}</span><div><b>Scan to connect</b><span>${S.contacts.length ? S.contacts.length + ' contacts · export as CSV' : 'Your QR, and people you scan'}</span></div>${ic('arrow')}</button>
+      <button class="cd row-c" data-act="cal-connect"><span class="ri2">${ic('calp')}</span><div><b>Calendar</b><span>${S.calOn ? esc(S.calOn) + ' connected (demo)' : 'Connect your calendar'}</span></div>${ic('arrow')}</button>
+    </div>
+    <h3 class="lbl">Venue</h3>
+    <dl class="guide">${GUIDE.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     <div class="setr"><span>Appearance</span><button class="btn ghost sm" data-act="theme">${ic(root.dataset.theme === 'dark' ? 'sun' : 'moon')}${root.dataset.theme === 'dark' ? 'Light' : 'Dark'}</button></div>
     <a class="lnk" href="/summit/">About the Summit ${ic('arrow')}</a>
   </section>`;
@@ -370,7 +588,7 @@ A.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
   const pvb = e.target.closest('[data-pv]'); if (pvb) { S.pv = pvb.dataset.pv; save(); app(); return; }
   const mb = e.target.closest('[data-meet]'); if (mb) { const x = PEOPLE.find(y => y.id === mb.dataset.meet) || MEMBERS.find(y => y.id === mb.dataset.meet); S.met[x.id] = true; save(); app(); toast(`Intro requested. Your guide will find a time with ${x.name.split(' ')[0]}.`); return; }
-  const tb = e.target.closest('[data-tab]'); if (tb) { S.tab = tb.dataset.tab; S.thread = ''; S.answer = ''; if (tb.dataset.ytab) S.ytab = tb.dataset.ytab; if (S.tab === 'feed') S.seen = true; save(); app(); A.scrollTop = 0; return; }
+  const tb = e.target.closest('[data-tab]'); if (tb) { S.tab = tb.dataset.tab; S.thread = ''; S.answer = ''; if (tb.dataset.ytab) S.ytab = tb.dataset.ytab; if (tb.dataset.av) S.av = tb.dataset.av; S.aiAns = ''; if (S.tab === 'feed') S.seen = true; save(); app(); A.scrollTop = 0; return; }
   const ut = e.target.closest('[data-utab]'); if (ut) { S.utab = ut.dataset.utab; save(); app(); return; }
   const yt = e.target.closest('[data-ytab]'); if (yt) { S.ytab = yt.dataset.ytab; save(); app(); return; }
   const th = e.target.closest('[data-thread]'); if (th) { S.tab = 'feed'; S.thread = th.dataset.thread; S.seen = true; save(); app(); A.scrollTop = 0; return; }
@@ -382,6 +600,19 @@ A.addEventListener('click', e => {
     if (open) window.open(open, '_blank', 'noopener'); else { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); toast('Copied.'); }
     S['sh_' + k] = true; save(); share(); return;
   }
+  const sb = e.target.closest('[data-ses]'); if (sb) { sessionSheet(sb.dataset.ses); return; }
+  const psb = e.target.closest('[data-person]'); if (psb) { S.ptab = 'over'; personSheet(psb.dataset.person); return; }
+  const cb = e.target.closest('[data-cal]'); if (cb) { const [k, id] = cb.dataset.cal.split(':'); calSheet(k, id); return; }
+  const avb = e.target.closest('[data-av]'); if (avb) { S.av = avb.dataset.av; save(); app(); return; }
+  const atb = e.target.closest('[data-at]'); if (atb) { S.at = atb.dataset.at; save(); app(); return; }
+  const mvb = e.target.closest('[data-mv]'); if (mvb) { S.mv = mvb.dataset.mv; save(); app(); return; }
+  const rsb = e.target.closest('[data-resched]'); if (rsb) { const p = PERSON(rsb.dataset.resched); toast(`Your guide will ask ${p.name.split(' ')[0]} for another time (demo).`); return; }
+  const dnb = e.target.closest('[data-done]'); if (dnb) { S.mdone[dnb.dataset.done] = 1; S.mv = 'done'; save(); app(); toast('Marked as done. Add a note while it\u2019s fresh.'); return; }
+  const ntb = e.target.closest('[data-note]'); if (ntb) { const id = ntb.dataset.note, p = PERSON(id); const m = sheet(`<b class="sh-t">Note on ${esc(p.name)}</b><textarea id="ntx" rows="4" placeholder="What you talked about, and what happens next">${esc(S['note_' + id] || '')}</textarea><button class="btn pri" data-sv>Save note</button>`); $('[data-sv]', m).onclick = () => { S['note_' + id] = $('#ntx').value.trim(); save(); closeSheet(); app(); }; return; }
+  const cnb = e.target.closest('[data-cancel]'); if (cnb) { delete S.met[cnb.dataset.cancel]; save(); app(); toast('Request cancelled.'); return; }
+  const aib = e.target.closest('[data-ai]'); if (aib) { const k = aib.dataset.ai; if (S.ai.on[k]) { delete S.ai.on[k]; save(); app(); toast('Disconnected.'); } else connectSheet(k); return; }
+  const pmb = e.target.closest('[data-perm]'); if (pmb) { const [k, v] = pmb.dataset.perm.split(':'); S.ai.perms[k] = v; save(); app(); return; }
+  const tyb = e.target.closest('[data-try]'); if (tyb) { const q = tyb.dataset.try, n = AIS.find(([k]) => S.ai.on[k])[1]; S.aiAns = TRY[q] ? TRY[q]() : ''; S.ai.log.unshift({ who: n, t: q === 'Add the government workshop' && S.ai.perms.bm === 'on' ? 'added a session to your agenda' : q === 'Who should I meet about hardware?' ? 'searched people for hardware' : 'read your agenda', at: 'just now' }); S.ai.log = S.ai.log.slice(0, 6); save(); app(); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   switch (b.dataset.act) {
     case 'preview': S.preview = true; save(); render(); break;
@@ -389,20 +620,25 @@ A.addEventListener('click', e => {
     case 'more': S.q = 0; S.log = []; save(); go('ask'); break;
     case 'ask-done': S.answer = ''; app(); break;
     case 'wa': if (S.wa) toast('Opens the WhatsApp group (demo).'); S.wa = true; save(); app(); break;
-    case 'join-gov': S.joined.gov = true; save(); app(); toast('Added to your day: 14:00, Room A.'); break;
+    case 'join-gov': S.joined.gov = true; S.bm.s8 = 1; save(); app(); toast('Added to your day: 14:00, Room A.'); break;
     case 'meet': swipe(1); break;
     case 'pass': swipe(-1); break;
     case 'ppl-reset': S.met = {}; S.passed = {}; S.pv = 'suggest'; save(); app(); break;
     case 'unthread': S.thread = ''; save(); app(); break;
     case 'topic': toast('Starting a topic opens here at the Summit (demo).'); break;
+    case 'scan': S.smode = 'qr'; scanSheet(); break;
+    case 'ics-all': icsFile(myDay(), 'repo-summit-my-day.ics'); toast('Your day is in a calendar file.'); break;
+    case 'cal-connect': { const m = sheet(`<b class="sh-t">Connect your calendar</b><p class="mut sm">Your Summit sessions and meetings show up next to everything else, and update if a time moves.</p><div class="stack">${['Google Calendar', 'Outlook', 'Apple Calendar'].map(c => `<button class="btn ghost" data-c="${c}">${ic('calp')}${c}</button>`).join('')}</div><p class="mut xs">${ic('lock')} Demo: nothing is connected. Use “Add my whole day” in Agenda for a real calendar file.</p>`); m.addEventListener('click', e2 => { const c = e2.target.closest('[data-c]'); if (c) { S.calOn = c.dataset.c; save(); closeSheet(); app(); toast(`${c.dataset.c} connected (demo).`); } }); break; }
     case 'theme': { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = t; localStorage.setItem('repo-theme', t); app(); break; }
   }
 });
+A.addEventListener('input', e => { if (e.target.id === 'aq') { S.aq = e.target.value; const pos = e.target.selectionStart, gx = $('#gw') && $('#gw').scrollLeft; app(); const n = $('#aq'); n.focus(); n.setSelectionRange(pos, pos); if ($('#gw')) $('#gw').scrollLeft = gx; } });
 A.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.dataset.form === 'ask') answer($('#ain').value);
   if (e.target.dataset.form === 'reply') { const v = $('#rin').value.trim(); if (!v) return; (S.mine[S.thread] = S.mine[S.thread] || []).push(v); save(); app(); }
 });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 addEventListener('keydown', e => { if (S.stage === 'app' && S.tab === 'people' && !e.target.closest('input')) { if (e.key === 'ArrowRight') swipe(1); if (e.key === 'ArrowLeft') swipe(-1); } });
 const rs = document.querySelector('[data-reset]'); if (rs) rs.onclick = () => { RP.get().apps.summitApp = {}; RP.setApp('summitApp', { stage: 'invite', tab: 'today', met: {}, passed: {}, idx: 0, log: [], q: 0, mine: {}, joined: {}, preview: S.preview }); location.reload(); };
 render();
